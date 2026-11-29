@@ -1,4 +1,21 @@
-# ORBIT DJ — QA report (v4.4.0)
+# ORBIT DJ — QA report (v4.5.0)
+
+## v4.5.0 automated results (DDJ-FLX4 / DDJ-400 preset)
+
+| Suite | Result |
+|---|---|
+| `tests/qa-midi.js` (simulated controllers; new group: DDJ-FLX4 preset, 12 checks) | 34 / 34 |
+| `tests/qa-mix.js` | 84 / 84 |
+| `tests/qa-v4.js` | 51 / 51 |
+| `tests/qa.js` | 112 / 112 |
+| `tests/phone-layout.js` | 10 / 10 screens |
+
+**Date:** 2026-11-29 · **Tested:** the repo root served locally, headless Chrome via Playwright. The preset checks connect a fake MIDI port named `DDJ-FLX4` (and one named `DDJ-400`) that sends the message numbers listed in `docs/CONTROLLERS.md` and records every message ORBIT sends back.
+
+What the new checks cover: recognition by name with all 71 controls mapped and lights found; a learned mapping is kept and the preset offered instead; PLAY auto-load, jog ring animation, PLAY / loop / level-meter lights; 14-bit tempo (centre pick-up, steps finer than 7 bits, direction); one platter turn = 1.8 s; pad mode buttons and per-mode pads switching ORBIT's pad mode; loop pads, ½, RELOOP / EXIT and their lights; hot cue set and SHIFT-clear with the pad light; PAD FX1 pads playing the current mode; 14-bit EQ, fader, crossfader, filter; headphone cue light; Beat FX on / level / select; LOAD to the other deck; all lights off on page close; Play-tab pads in any mode.
+
+**Not tested:** a real DDJ-FLX4 or DDJ-400. Message numbers come from the Mixxx project's mappings, not from Pioneer's own list; PAD FX1 / PAD FX2 pad notes are unknown, and the tempo direction and level-meter curve are inferred (see `docs/CONTROLLERS.md`).
+
 
 ## v4.4.0 automated results (real controller prototype)
 

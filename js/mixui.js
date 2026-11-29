@@ -149,7 +149,8 @@
   // one button steps through the FX presets: echo at half / one / two beats, reverb, flanger
   const FX_PRESETS = [['echo', 0.5, 'ECHO ½'], ['echo', 1, 'ECHO 1'], ['echo', 2, 'ECHO 2'], ['reverb', 1, 'REVERB'], ['flanger', 1, 'FLANGE']];
   const fxIndex = () => Math.max(0, FX_PRESETS.findIndex(p => p[0] === D.mixer.fx.type && (p[0] !== 'echo' || p[1] === D.mixer.fx.beats)));
-  $('#fx-type').addEventListener('click', () => { const p = FX_PRESETS[(fxIndex() + 1) % FX_PRESETS.length]; D.setFx({ type: p[0], beats: p[1] }); });
+  const nextFx = () => { const p = FX_PRESETS[(fxIndex() + 1) % FX_PRESETS.length]; D.setFx({ type: p[0], beats: p[1] }); return p[2]; };
+  $('#fx-type').addEventListener('click', nextFx);
   [0, 1].forEach(i => {
     $('#fx-' + i).addEventListener('click', () => D.set(i, 'fx', !D.decks[i].ch.fx));
     $('#hp-' + i).addEventListener('click', () => { D.set(i, 'cue', !D.decks[i].ch.cue); if (D.decks[i].ch.cue && !D.mixer.split) O.toast('Headphone cue is heard in SPLIT mode: turn SPLIT on with headphones in.'); });
@@ -399,7 +400,7 @@
   O.on('bp-change', fxLabel); fxLabel();
 
   O.mixui = {
-    level: () => level, setLevel, openRigs, loadRig,
+    level: () => level, setLevel, openRigs, loadRig, nextFx,
     enter() { if (level === null && !SC.active) ui.openOverlay('ov-level'); applyLevel(); sizeWave(); D.preload(); dk.forEach(renderDeck); renderMixer(); coachKey = ''; renderCoach(); wake(); },
     frame() {
       dk.forEach(frameDeck); frameMeters(); drawWave();

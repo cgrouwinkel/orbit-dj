@@ -1,4 +1,4 @@
-# ORBIT DJ — Claude handoff (after v4.4.0, 2026-11-20)
+# ORBIT DJ — Claude handoff (after v4.5.0, 2026-11-29)
 
 ## Source of truth
 - This source bundle (`ORBIT-DJ-v2.1.0-source.zip`) replaces earlier bundles and `ORBIT-Arcade-Final-Prototype.zip`.
@@ -38,6 +38,14 @@ Sounds: `python3 tools/make_sounds.py` regenerates `sounds/` and `js/sounds-mani
 - Research note: gamified pad-drumming training is an established product category (Melodics, founded 2014, partnered with Pioneer DJ). One search did not surface an equivalent game for two-deck mixing; that is not proof none exists.
 - Tone she asked for: humour. Most DJs start out messing about at home for their friends; the first venue is that, and the first locked-in streak is the "ohhhh" moment.
 
+## v4.5 DDJ-FLX4 / DDJ-400 preset
+- Owner does not own a controller; she asked for a typical model. Preset `pioneer-flx4` in `PRESETS` (js/midi.js); full table, sources and unconfirmed points in `docs/CONTROLLERS.md`.
+- Recognition by port name in `attach()`; never overwrites a learned mapping (sets `M.hint` and the sheet offers the preset).
+- Bindings can carry `lsb` (14-bit: the MSB is stored, the LSB acts once seen) and `res` (jog ticks per turn; FLX4 720).
+- Pads on preset controllers go through `padMessage()`: channel → deck / shift, note high nibble → pad mode (confirmed blocks only); unknown blocks play ORBIT's current mode.
+- Lights: `lightsTick()` every 60 ms sends only changes (`sent` cache); `lightsOff()` on `pagehide`, CLEAR and preset changes.
+- Controls grew to 71 (`CONTROLS`; extras have no `ask`, so the wizard is still 31 steps). `O.mixui.nextFx()` is shared with the screen's FX button.
+
 ## v4.4 real controller (js/midi.js), prototype
 - Owner will demo on a borrowed laptop (her boyfriend's). Her own devices: iPhone only; her work laptop is locked down and must not be used.
 - Web MIDI only exists in Chrome, Edge and Firefox on computers. `O.midi.supported` is false in Safari and on iPhone; the sheet says so.
@@ -46,7 +54,7 @@ Sounds: `python3 tools/make_sounds.py` regenerates `sounds/` and `js/sounds-mani
 - Absolute controls use soft takeover (`picked`), re-armed when the screen or SYNC moves the value.
 - Routing: on the Play tab only pads 1–4 act (`O.ui.lanePress`); elsewhere everything drives the decks.
 - `tests/qa-midi.js` injects a fake MIDI input and a made-up Pioneer-like layout. A real controller's quirks (jog resolution, shift layers, pad mode channels, LEDs) are untested.
-- Next for the demo: a preset for whichever controller she borrows, from its published MIDI message list; MIDI out for button lights.
+- Next for the demo (v4.5 did the DDJ-FLX4 / DDJ-400): presets for other common models if she borrows one (Numark Mixtrack, Hercules DJControl Inpulse), from their published MIDI lists.
 
 ## v4.3 live-show scene (js/scene.js)
 - Both themes since v4.3.1. `drawHighway()` in ui.js reserves a strip (`bandH`, 20 % of the canvas, 32 to 84 pt, none when the canvas is under 150 pt tall) and calls `O.scene.draw(c, W, H, { top, horizon, aero }, G, reduce)` before the lanes; the highway then gets a ~90 % dark surface (navy in Aero) so the room shows through slightly. `topY` moves down by the strip, so notes travel a shorter distance.

@@ -1,5 +1,21 @@
 # ORBIT DJ — Changelog
 
+## v4.5.0 — 2026-11-29 (Pioneer DDJ-FLX4 / DDJ-400 preset, with lights)
+
+Owner request: she does not own a controller, so build support for a typical model. Chosen: the Pioneer DDJ-FLX4, Pioneer's current entry-level two-deck controller, which sends the same messages as the DDJ-400 it replaced. Message numbers come from the Mixxx project's published mappings; sources and open points are in `docs/CONTROLLERS.md`.
+
+### Real controller
+- **Plug and play for a DDJ-FLX4 or DDJ-400.** CONNECT recognises it by name and loads the preset: all 71 ORBIT controls mapped, nothing to learn. A mapping the player learned is kept, and the sheet offers the preset with one tap.
+- **More of the controller does something:** LOAD (next track), LOOP OUT, RELOOP / EXIT, loop ½ and ×2, the pad mode buttons, Beat FX ON (follows CH SELECT), LEVEL / DEPTH and SELECT. Pads in each of the controller's modes switch ORBIT to the same pad mode (hot cue, beat jump, sampler, beat loop); SHIFT + a hot-cue pad clears it.
+- **14-bit faders and knobs** on the preset: tempo, trim, EQ, filter, channel faders and crossfader move in 16,384 steps instead of 128, so beatmatching by ear is as fine as on the hardware.
+- **The jog matches the hardware:** one full turn of the FLX4 platter moves the same 1.8 s as one turn of the on-screen platter.
+- **Lights (MIDI out):** PLAY and CUE (blinking when paused, as on club players), SYNC, headphone CUE, loop buttons (blinking in a loop), pad mode buttons, hot-cue and loop pads, Beat FX, the channel level meters, and the jog ring's track-loaded animation. All lights go off when the page closes.
+- The extra controls can also be learned on any other controller (they are listed under MORE and FX, not in the 31-step wizard).
+
+### Not done
+- PAD FX1 / PAD FX2 pad notes are not published; those pads play ORBIT's current pad mode.
+- No real controller has been connected yet; everything was tested with a simulated DDJ-FLX4.
+
 ## v4.4.0 — 2026-11-20 (prototype: a real DJ controller over USB)
 
 Owner request: a prototype of real controller support, to demo on a borrowed laptop. Works in Chrome, Edge or Firefox on a computer (Web MIDI). Safari and every iPhone browser have no Web MIDI, so on the phone the sheet explains that instead.
