@@ -1,5 +1,14 @@
 # ORBIT DJ — Changelog
 
+## v4.5.1 — 2026-12-08 (close buttons at the top of every dialog)
+
+Owner request: "make the close buttons at the top instead of the bottom right so users can more easily access and close them" (screenshot: Quick Play in Cyber Aero, Close at the bottom right, below a long song list).
+
+- **Every dialog closes from the top right.** Quick Play, Load a Track, DJ School, results, gig results, Rigs, Real Controller, briefings, Tap Test and the controller map all have a 44 px X pinned to the top right corner. It stays put while the dialog scrolls, so a long song list no longer hides the way out. The bottom Close / Cancel buttons that only closed are gone; action buttons (Import Audio, Build a Song, Free Mix, Got It, Start Set, Retry) stay where they were. Results and gig results had no close at all before; they now do.
+- Titles keep clear of the X in both themes; the X has a solid background so it reads over the list behind it.
+- Unchanged on purpose: the first-run intro, the audio unlock, the tutorial cards (they have Skip the tutorial) and the Reset confirmation (Cancel / Reset stay side by side).
+- **Fix:** on an upright iPhone the SONG button (VENUE SONG) was drawn on top of the difficulty buttons (ROOKIE / CLUB / HEADLINER). They now sit side by side.
+
 ## v4.5.0 — 2026-11-29 (Pioneer DDJ-FLX4 / DDJ-400 preset, with lights)
 
 Owner request: she does not own a controller, so build support for a typical model. Chosen: the Pioneer DDJ-FLX4, Pioneer's current entry-level two-deck controller, which sends the same messages as the DDJ-400 it replaced. Message numbers come from the Mixxx project's published mappings; sources and open points are in `docs/CONTROLLERS.md`.

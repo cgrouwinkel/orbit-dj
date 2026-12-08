@@ -741,6 +741,15 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 .sheet-small { width: min(420px, 100%); text-align: center; }
 .sheet-small p { color: var(--muted); }
 .sheet-x { position: absolute; top: 10px; right: 10px; }
+/* Close button pinned to the top right of a dialog: it stays in reach while the dialog scrolls. The bar has no height,
+   so the dialog's content starts where it did; titles keep clear of the button. */
+.sheet-top { position: sticky; top: 0; z-index: 4; height: 0; display: flex; justify-content: flex-end; pointer-events: none; }
+.sheet-top .sheet-x { position: static; pointer-events: auto; width: 44px; height: 44px; margin: -8px -8px 0 0; font-size: 20px; background: #17141b; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.theme-aero .sheet-top .sheet-x { background: linear-gradient(180deg, #3f8fd0, #0d4f93); border-color: rgba(255,255,255,.6); }
+.sheet-top + h2, .sheet-top + .eyebrow, .sheet-top + .eyebrow + h2 { padding-right: 46px; }
+.sheet-top + h2 { min-height: 38px; } /* the next line starts below the button */
+.sheet-results > .sheet-top, .sheet-intro > .sheet-top { grid-column: 1 / -1; align-self: start; margin-bottom: -18px; }
+.sheet-tut > .sheet-top { margin-bottom: -9px; }
 .sheet-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
 .sheet-brief .sheet-actions { position: sticky; bottom: -18px; margin: 12px -18px -18px; padding: 10px 18px; background: inherit; border-top: 1px solid var(--line-soft); }
 .sheet-small .sheet-actions { justify-content: center; }
@@ -881,12 +890,14 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
   .view-play { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; grid-template-areas: "stage" "left" "right"; gap: 7px; padding: 7px; }
   .stage { grid-area: stage; } .deck-left { grid-area: left; } .deck-right { grid-area: right; }
   .deck { padding: 8px; }
-  .deck-left { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr); grid-template-areas: "start row" "prog prog" "diff diff"; gap: 6px; }
+  .deck-left { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr); grid-template-areas: "start row" "prog prog" "song diff"; gap: 6px; }
   .deck-left .btn-start { grid-area: start; min-height: 46px; font-size: 19px; }
   .deck-left .btn-row { grid-area: row; }
   .deck-left .btn-row .btn { min-height: 46px; }
   .deck-left .progress { grid-area: prog; }
   .deck-left .field:not(.field-inline) { grid-area: diff; }
+  .deck-left .field.quick-field:not(.field-inline) { grid-area: song; } /* was sharing the difficulty cell, drawn on top of it */
+  .deck-left .quick-field #quick-open { min-height: 36px; }
   .deck-left .field-label { display: none; }
   .only-roomy, .only-tall { display: none !important; }
   .is-playing .deck-left .field { display: none; }

@@ -431,7 +431,7 @@
 
   <div class="overlay" id="ov-map" role="dialog" aria-modal="true" aria-labelledby="map-title" hidden>
     <div class="sheet sheet-tut sheet-map">
-      <button class="icon-btn sheet-x" id="map-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+      <div class="sheet-top"><button class="icon-btn sheet-x" id="map-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
       <div class="eyebrow" id="map-eyebrow">CONTROLLER MAP</div>
       <h2 class="tut-h" id="map-title">WHAT EACH CONTROL IS FOR</h2>
       <p class="note" id="map-note"></p>
@@ -471,7 +471,7 @@
 
   <div class="overlay" id="ov-rigs" role="dialog" aria-modal="true" aria-labelledby="rigs-title" hidden>
     <div class="sheet sheet-tut sheet-rigs">
-      <button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+      <div class="sheet-top"><button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
       <div class="eyebrow">RIGS</div>
       <h2 class="tut-h" id="rigs-title">THE GEAR BEHIND THE SOUND</h2>
       <p class="note">Four kinds of rig behind UK garage, grime, house and rap production, and where each one lives in ORBIT. Gear is as reported in interviews and live footage; artists change their setups.</p>
@@ -481,7 +481,7 @@
 
   <div class="overlay" id="ov-midi" role="dialog" aria-modal="true" aria-labelledby="midi-title" hidden>
     <div class="sheet sheet-tut sheet-midi">
-      <button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+      <div class="sheet-top"><button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
       <div class="eyebrow">BETA</div>
       <h2 class="tut-h" id="midi-title">REAL CONTROLLER</h2>
       <div id="midi-unsupported" hidden>
@@ -519,7 +519,7 @@
 
   <div class="overlay" id="ov-brief" role="dialog" aria-modal="true" aria-labelledby="brief-name" hidden>
     <div class="sheet sheet-brief">
-      <button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+      <div class="sheet-top"><button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
       <div class="eyebrow" id="brief-eyebrow">NEW EQUIPMENT</div>
       <div class="brief-tabs" id="brief-tabs"></div>
       <h2 class="display" id="brief-name"></h2>
@@ -552,6 +552,7 @@
 
   <div class="overlay" id="ov-results" role="dialog" aria-modal="true" aria-labelledby="res-grade" hidden>
     <div class="sheet sheet-results">
+      <div class="sheet-top"><button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
       <div class="res-left">
         <div class="eyebrow" id="res-venue"></div>
         <div class="res-grade" id="res-grade">A</div>
@@ -584,7 +585,7 @@
 
   <div class="overlay" id="ov-calib" role="dialog" aria-modal="true" aria-labelledby="calib-title" hidden>
     <div class="sheet sheet-small">
-      <button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+      <div class="sheet-top"><button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
       <h2 class="display" id="calib-title">TAP TEST</h2>
       <p id="calib-msg">Listen, don’t look. Tap the big button on every click you hear. 12 clicks.</p>
       <button class="calib-pad" id="calib-pad">TAP</button>
@@ -594,6 +595,7 @@
 
   <div class="overlay" id="ov-quick" role="dialog" aria-modal="true" aria-labelledby="quick-title" hidden>
     <div class="sheet sheet-school">
+      <div class="sheet-top"><button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
       <h2 class="display" id="quick-title">QUICK PLAY</h2>
       <div class="seg" id="quick-diff" role="radiogroup" aria-label="Difficulty"><button role="radio" data-diff="easy">ROOKIE</button><button role="radio" data-diff="normal">CLUB</button><button role="radio" data-diff="expert">HEADLINER</button></div>
       <div class="school-cols">
@@ -601,34 +603,37 @@
         <div><div class="eyebrow">MY MUSIC</div><div class="track-list" id="quick-mine"></div></div>
       </div>
       <p class="note">Any song at any difficulty. Quick Play keeps its own best scores and does not change your career.</p>
-      <div class="sheet-actions"><button class="btn" data-import>IMPORT AUDIO</button><button class="btn" id="quick-studio">BUILD A SONG</button><button class="btn" data-close>Close</button></div>
+      <div class="sheet-actions"><button class="btn" data-import>IMPORT AUDIO</button><button class="btn" id="quick-studio">BUILD A SONG</button></div>
     </div>
   </div>
 
   <div class="overlay" id="ov-tracks" role="dialog" aria-modal="true" aria-labelledby="tracks-title" hidden>
     <div class="sheet">
+      <div class="sheet-top"><button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
       <h2 class="display" id="tracks-title">LOAD A TRACK</h2>
       <p class="note">Tracks within about 10% of each other’s tempo can be beatmatched.</p>
       <div class="track-list" id="track-list"></div>
       <p class="note">Import your own audio (MP3, M4A, WAV). Files stay on this device.</p>
-      <div class="sheet-actions"><button class="btn" data-import>IMPORT AUDIO</button><button class="btn" data-close>Cancel</button></div>
+      <div class="sheet-actions"><button class="btn" data-import>IMPORT AUDIO</button></div>
     </div>
   </div>
 
   <div class="overlay" id="ov-school" role="dialog" aria-modal="true" aria-labelledby="school-title" hidden>
     <div class="sheet sheet-school">
+      <div class="sheet-top"><button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
       <h2 class="display" id="school-title">DJ SCHOOL</h2>
       <div class="school-cols">
         <div><div class="eyebrow">LESSONS · ONE PER CONTROL</div><div class="lesson-list" id="mix-lessons"></div></div>
         <div><div class="eyebrow">GIGS · SCORED TRANSITIONS</div><div class="gig-list" id="mix-gigs"></div>
           <p class="note">A gig starts with Deck A playing. Mix into Deck B before A runs out. You are scored on beatmatching, phrasing, bass swap, levels and the finish.</p></div>
       </div>
-      <div class="sheet-actions"><button class="btn" id="school-free">FREE MIX</button><button class="btn" data-close>Close</button></div>
+      <div class="sheet-actions"><button class="btn" id="school-free">FREE MIX</button></div>
     </div>
   </div>
 
   <div class="overlay" id="ov-gig" role="dialog" aria-modal="true" aria-labelledby="gig-grade" hidden>
     <div class="sheet sheet-results">
+      <div class="sheet-top"><button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
       <div class="res-left"><div class="eyebrow" id="gig-name"></div><div class="res-grade" id="gig-grade">A</div><div class="res-title" id="gig-title"></div></div>
       <div class="res-right">
         <div class="res-score"><small>MIX SCORE</small><b id="gig-score">0</b><span class="badge" id="gig-pb" hidden>NEW BEST</span></div>

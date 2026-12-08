@@ -1,4 +1,16 @@
-# ORBIT DJ — QA report (v4.5.0)
+# ORBIT DJ — QA report (v4.5.1)
+
+## v4.5.1 automated results (close buttons at the top)
+
+| Suite | Result |
+|---|---|
+| `tests/qa.js` | 112 / 112 (run on its own; a run with three suites in parallel on this machine timed out on 4 timing checks, then passed alone) |
+| `tests/qa-v4.js` | 51 / 51 |
+| `tests/qa-mix.js` | 84 / 84 |
+| `tests/qa-midi.js` | 34 / 34 |
+| `tests/phone-layout.js` | 10 / 10 screens |
+
+**Date:** 2026-12-08 · **Tested:** headless Chrome via Playwright. A separate script opened all 10 dialogs at 395×702 (upright iPhone) and 737×287 (sideways) in both themes and checked that the top X exists, sits in the top-right corner before and after scrolling the dialog to the bottom, is the element under a tap at its centre, and closes the dialog. Screenshots were reviewed for the X against titles and the Play panel row. Not tested: a real iPhone in Safari.
 
 ## v4.5.0 automated results (DDJ-FLX4 / DDJ-400 preset)
 

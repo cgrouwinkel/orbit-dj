@@ -1,4 +1,4 @@
-# ORBIT DJ — Claude handoff (after v4.5.0, 2026-11-29)
+# ORBIT DJ — Claude handoff (after v4.5.1, 2026-12-08)
 
 ## Source of truth
 - This source bundle (`ORBIT-DJ-v2.1.0-source.zip`) replaces earlier bundles and `ORBIT-Arcade-Final-Prototype.zip`.
@@ -37,6 +37,10 @@ Sounds: `python3 tools/make_sounds.py` regenerates `sounds/` and `js/sounds-mani
 - She personally wants to learn the beat pad, but to sell the idea the product should lean on **gamifying standard two-deck controller mixing**. Treat the Mix tab's lessons, gigs and Club Night as the core game from here; keep the beat pad as the second track.
 - Research note: gamified pad-drumming training is an established product category (Melodics, founded 2014, partnered with Pioneer DJ). One search did not surface an equivalent game for two-deck mixing; that is not proof none exists.
 - Tone she asked for: humour. Most DJs start out messing about at home for their friends; the first venue is that, and the first locked-in streak is the "ohhhh" moment.
+
+## v4.5.1 dialog close buttons
+- Pattern for any new dialog: put `<div class="sheet-top"><button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>` as the first child of `.sheet`. `.sheet-top` is sticky with zero height, so content does not move and the X stays in view while the sheet scrolls. Do not add a bottom button that only closes.
+- Owner said the music "still sucks" (2026-12-08): sounds cheap / like a toy ringtone, nothing builds or drops in a special way, genres sound like toy music. She chose **real recorded samples** (free, open licence) over AI-made songs or her own imports. See the music section when that work lands.
 
 ## v4.5 DDJ-FLX4 / DDJ-400 preset
 - Owner does not own a controller; she asked for a typical model. Preset `pioneer-flx4` in `PRESETS` (js/midi.js); full table, sources and unconfirmed points in `docs/CONTROLLERS.md`.
