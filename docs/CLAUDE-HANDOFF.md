@@ -1,4 +1,13 @@
-# ORBIT DJ — Claude handoff (after v4.6.1, 2026-12-08)
+# ORBIT DJ — Claude handoff (after v4.7.0, 2026-12-09)
+
+## v4.7.0: produced songs (2026-12-09)
+
+- 18 finished songs generated with the owner's ElevenLabs Music account (flow `z9a05BvpSAGHw4pFsnle`, model eleven_music_v2_5, 15 credits per second). Prompts name styles and eras, never artists. The workspace cannot download from ElevenLabs; the owner downloads each MP3 and attaches it.
+- To add one: `python3 tools/add_song.py SRC.mp3 --id x --title "X" --style <existing STYLES key> --sub "label" --bpm N > tools/ai-songs/x.json`, add the id to ORDER in `tools/build_songs_ai.py`, run it, bump the count in `tools/build.py` and `tests/qa-mix.js`.
+- `lead` is seconds from the first audible sample to beat 1; the browser finds the first loud sample itself because MP3 decoders pad differently. `tools/add_song.py` mis-reads the old rendered garage track (tonic) by 2.5 beats; it is only meant for new songs, so check each new one with the grid test in `tests/qa-mix.js`.
+- `qa.js` needs about 9 minutes alone; run suites one or two at a time or timing checks fail.
+- Open: venue songs on the Play tab still use the in-code music; the owner should confirm her ElevenLabs plan's terms before any commercial use.
+
 
 ## Source of truth
 - This source bundle (`ORBIT-DJ-v2.1.0-source.zip`) replaces earlier bundles and `ORBIT-Arcade-Final-Prototype.zip`.

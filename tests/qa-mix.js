@@ -31,14 +31,17 @@ async function newPage(browser, viewport) {
       // the mix-in is drums only: kicks should sit on the beat grid. Compare bass level on beats 1 and 3 with the bass level just before them.
       // the sharpest rise in level near each predicted downbeat should sit on the grid
       let sum = 0, n = 0, worst = 0; for (let bar = 0; bar < 8; bar++) { const t = d.track.first + bar * 4 * d.track.beat, j0 = Math.floor((t - 0.05) * per), j1 = Math.floor((t + 0.05) * per); let best = j0, rise = -1; for (let j = Math.max(1, j0); j <= j1; j++) { const r = pk[j] - pk[j - 1]; if (r > rise) { rise = r; best = j; } } const off = best / per - t; sum += off; n++; worst = Math.max(worst, Math.abs(off)); }
-      out.push({ id: T.id, bpm: T.bpm, first: +d.track.first.toFixed(3), dur: +d.buf.duration.toFixed(1), bars: T.bars, gridMs: Math.round(sum / n * 1000), worstMs: Math.round(worst * 1000), sections: T.sections.map(s => s.sec).join('>') });
+      out.push({ id: T.id, ai: T.made === 'ai', bpm: T.bpm, first: +d.track.first.toFixed(3), dur: +d.buf.duration.toFixed(1), bars: T.bars, gridMs: Math.round(sum / n * 1000), worstMs: Math.round(worst * 1000), sections: T.sections.map(s => s.sec).join('>') });
     }
     return out;
   });
-  check('Seven tracks load and decode', tracks.length === 7 && tracks.every(t => t.dur > 100 && t.dur < 140), tracks.map(t => t.id + ' ' + t.dur + 's'));
-  check('Beat 1 is found after the MP3 padding (0.04–0.12 s in)', tracks.every(t => t.first > 0.04 && t.first < 0.12), tracks.map(t => t.first));
-  check('Downbeats in the drums-only mix-in sit on the detected beat grid (within 12 ms on average)', tracks.every(t => Math.abs(t.gridMs) <= 12), tracks.map(t => t.id + ' ' + t.gridMs + ' ms (worst ' + t.worstMs + ')'));
-  check('Every track has a drums-only mix-in and mix-out and 8-bar phrasing', tracks.every(t => /^mixin>/.test(t.sections) && />mixout$/.test(t.sections) && t.bars % 8 === 0), tracks.map(t => t.sections)[0]);
+  const old = tracks.filter(t => !t.ai), made = tracks.filter(t => t.ai);
+  check('The seven rendered tracks and the 18 produced songs load and decode', old.length === 7 && made.length === 18 && tracks.every(t => t.dur > 95 && t.dur < 140), tracks.map(t => t.id + ' ' + t.dur + 's'));
+  check('Rendered tracks: beat 1 is found after the MP3 padding (0.04–0.12 s in)', old.every(t => t.first > 0.04 && t.first < 0.12), old.map(t => t.first));
+  check('Produced songs: beat 1 is at the start of the song (within 0.2 s)', made.every(t => t.first >= 0 && t.first < 0.2), made.map(t => t.first));
+  check('Rendered tracks: downbeats in the drums-only mix-in sit on the detected beat grid (within 12 ms on average)', old.every(t => Math.abs(t.gridMs) <= 12), old.map(t => t.id + ' ' + t.gridMs + ' ms (worst ' + t.worstMs + ')'));
+  check('Produced songs: the sharpest rise near each of the first 8 downbeats is within 20 ms of the grid on average', made.every(t => Math.abs(t.gridMs) <= 20), made.map(t => t.id + ' ' + t.gridMs + ' ms (worst ' + t.worstMs + ')'));
+  check('Rendered tracks have a drums-only mix-in and mix-out and 8-bar phrasing; produced songs are mapped mix-in to mix-out', old.every(t => /^mixin>/.test(t.sections) && />mixout$/.test(t.sections) && t.bars % 8 === 0) && made.every(t => /^mixin>/.test(t.sections) && />mixout$/.test(t.sections)), tracks.map(t => t.sections)[0]);
 
   // ---------------------------------------------------------------- transport
   current = 'Decks';

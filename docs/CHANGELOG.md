@@ -1,5 +1,16 @@
 # ORBIT DJ — Changelog
 
+## v4.7.0 — 2026-12-09 (18 produced songs)
+
+Owner on v4.6.1: "Bass isn't heavy enough, tempos and riffs are too generic, overall sound still way too flat and 8-bit sounding." Three rounds of tuning the in-code music had not got there, so she chose finished songs made with her ElevenLabs Music account from prompts written in this chat, approved each by ear, and asked for all of them in the app.
+
+- **18 produced songs** in `tracks/` (about 2.3 MB each, 41 MB together), listed first in the Mix tab's track library and in Quick Play. Each shows its own subtitle (for example "UK garage · sung hook").
+- **Mix lessons and gigs use them:** lessons run on Low Ceiling (124) and Wobble Tax (126); the gigs pair NY boom bap with soul boom bap at 90, UK garage with grime (132 to 140), and grime with UK trap at 140. The seven rendered tracks stay in the library after the new ones.
+- **Quick Play:** a produced song plays its finished audio through a clean path (no sweep, saturation or EQ from the song engine) with a chart built from its own onsets, and keeps its own best score. The in-code songs sit under "PRACTICE BEATS · MADE IN CODE".
+- **`tools/add_song.py`** levels a song to -13 dB RMS, measures tempo, beat 1, bars and 8-bar sections, and writes the MP3 and manifest entry; `tools/build_songs_ai.py` writes `js/songs-ai.js`. Beat position comes from the kick's body band (90-200 Hz): broadband onsets lock to off-beat hats and sub onsets to off-beat bass, both half a beat late.
+- Not changed: the Play tab's venue songs still use the in-code music.
+- Known limits: beat 1 for Cold Slide is the least certain (kicks split between the beat and a third of a beat later). Section labels are by loudness, not by ear. Lyrics are AI-written and were not reviewed line by line. The first load of the Mix tab downloads more audio than before.
+
 ## v4.6.1 — 2026-12-08 (warmth and thickness; less ring)
 
 Owner on the v4.6.0 clip: "still is way too ringy and doesn't have the same warmth or thickness in quality or sound."

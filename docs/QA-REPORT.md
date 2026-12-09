@@ -1,4 +1,10 @@
-# ORBIT DJ — QA report (v4.6.1)
+# ORBIT DJ — QA report (v4.7.0)
+
+## v4.7.0 automated results (produced songs)
+
+Headless Chrome on 2026-12-09, each suite run to completion: `qa.js` 112 / 112, `qa-v4.js` 52 / 52, `qa-mix.js` 86 / 86, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. Tests changed for 25 deck tracks: produced songs must decode, have beat 1 within 0.2 s of the start, and have the sharpest level rise near each of the first 8 downbeats within 20 ms of the grid on average (measured: -17 to +1 ms); Quick Play must list 29 built-in rows and play a produced song with its own audio and chart.
+
+Not tested: any real iPhone, iPad or speaker; how the songs sound in the app (the owner approved them by ear on ElevenLabs, not in ORBIT); the live site after this push; whether beat 1 is the true bar start in every song (checked by kick energy and song start, not by ear).
 
 ## v4.6.1 automated results (warmth and thickness)
 

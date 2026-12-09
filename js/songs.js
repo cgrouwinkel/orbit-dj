@@ -179,8 +179,8 @@
     O.toast('Quick Play: ' + custom.name + '. Tap START SET.');
   };
   function renderQuick() {
-    const row = c => { const best = G.quickBests[c.id + ':' + G.difficulty]; const b = el('button', 'track-row', '<b></b><span>' + M.STYLES[c.style].label + ' · ' + c.bpm + ' BPM</span><em>' + (best ? '★'.repeat(best.stars) + ' ' + best.score : 'NEW') + '</em>'); b.firstChild.textContent = c.name; b.addEventListener('click', () => { E.unlock(); SG.quickPlay(c); }); return b; };
-    const a = $('#quick-built'), m = $('#quick-mine'); a.replaceChildren(...SG.builtin().map(row)); m.replaceChildren(...SG.list.map(s => row(SG.custom(s))));
+    const row = c => { const best = G.quickBests[c.id + ':' + G.difficulty]; const b = el('button', 'track-row', '<b></b><span>' + (c.sub || M.STYLES[c.style].label) + ' · ' + c.bpm + ' BPM</span><em>' + (best ? '★'.repeat(best.stars) + ' ' + best.score : 'NEW') + '</em>'); b.firstChild.textContent = c.name; b.addEventListener('click', () => { E.unlock(); SG.quickPlay(c); }); return b; };
+    const a = $('#quick-built'), m = $('#quick-mine'); a.replaceChildren(...(SG.produced ? SG.produced().map(row) : []), ...(SG.produced && SG.produced().length ? [el('div', 'eyebrow quick-sub', 'PRACTICE BEATS · MADE IN CODE')] : []), ...SG.builtin().map(row)); m.replaceChildren(...SG.list.map(s => row(SG.custom(s))));
     if (SG.imports) SG.imports().forEach(c => m.append(row(c)));
     a.append(el('div', 'eyebrow quick-sub', 'ECHO BATTLES · REPEAT THE RIVAL’S PHRASE'));
     G.RIVALS.forEach((r, i) => a.append(row(G.battle(i))));
@@ -192,6 +192,6 @@
   $('#quick-studio').addEventListener('click', () => { O.ui.closeOverlay('ov-quick'); O.ui.showView('songs'); });
   $$('[data-open-quick]').forEach(b => b.addEventListener('click', SG.openQuick));
   $('#quick-exit').addEventListener('click', () => { G.select(G.stage); });
-  O.on('imports', () => { if (!$('#ov-quick').hidden) renderQuick(); if (G.custom && G.custom.audio && !O.imports.list.some(m => m.id === G.custom.audio.id)) G.setCustom(null); });
-  O.on('songs', () => { if (G.custom && !G.custom.id.startsWith('style:') && !G.custom.audio && !SG.get(G.custom.id)) G.setCustom(null); });
+  O.on('imports', () => { if (!$('#ov-quick').hidden) renderQuick(); if (G.custom && G.custom.audio && !G.custom.produced && !O.imports.list.some(m => m.id === G.custom.audio.id)) G.setCustom(null); });
+  O.on('songs', () => { if (G.custom && !G.custom.id.startsWith('style:') && !G.custom.audio && !G.custom.produced && !SG.get(G.custom.id)) G.setCustom(null); });
 })();

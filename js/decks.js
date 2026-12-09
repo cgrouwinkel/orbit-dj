@@ -10,6 +10,9 @@
   'use strict';
   const O = window.ORBIT, E = O.engine, Synth = O.synth;
   const TRACKS = window.ORBIT_TRACKS || [];
+  const has = id => TRACKS.some(t => t.id === id);
+  // v4.7: lessons and default decks use the produced songs when they are present, the code-made ones otherwise
+  const LESSON_TRACKS = [has('lowceiling') ? 'lowceiling' : 'neon', has('wobbletax') ? 'wobbletax' : 'glass'];
   let RANGE = 0.10; // tempo fader: plus or minus 10 % by default; D.setRange switches to 6 or 16 %
   const clamp = O.clamp, frac = x => x - Math.floor(x);
   const wrapHalf = x => { x = frac(x); return x > 0.5 ? x - 1 : x; };
@@ -21,7 +24,7 @@
       stats: { plays: 0, cuePreview: 0, cueReturn: 0, hotJumps: 0, rolls: 0, jumps: 0, samples: 0, nudges: 0, scrubs: 0, brakes: 0, spins: 0, reloads: 0, echoOuts: 0, kills: 0, startAt: null } };
   }
   const D = (O.decks = {
-    TRACKS, RANGE, RANGES: [0.06, 0.10, 0.16], decks: [newDeck(0), newDeck(1)],
+    TRACKS, LESSON_TRACKS, RANGE, RANGES: [0.06, 0.10, 0.16], decks: [newDeck(0), newDeck(1)],
     mixer: { xf: 0.5, master: 0.8, split: false, fx: { type: 'echo', beats: 1, amount: 0.5 } },
     vinyl: false, quantize: true, syncLocked: false, g: null
   });
@@ -156,6 +159,7 @@
     }
     return { buf, first: first / rate, peaks: { per, pk, lo } };
   }
+  D.decode = decodeTrack; // Quick Play uses the same decoded audio for finished songs
   D.load = async function (i, id) {
     const d = D.decks[i], T = D.track(id); if (!T) return false;
     if (!(await E.ensureRunning())) { O.emit('needs-audio', 'mix'); return false; }
@@ -165,16 +169,16 @@
     try {
       const r = await decodeTrack(id);
       if (d.wanted !== id) return false;
-      d.track = Object.assign({}, T, { first: T.imported ? T.first : r.first, beat: 60 / T.bpm }); // imported audio: beat 1 comes from the tempo analysis
+      d.track = Object.assign({}, T, { first: T.imported ? T.first : r.first + (T.lead || 0), beat: 60 / T.bpm }); // imported audio: beat 1 comes from the tempo analysis; finished songs (v4.7): first sound + measured lead
       d.buf = r.buf; d.peaks = r.peaks;
-      d.pos = d.cue = r.first; d.hot = d.hot.map(() => null); d.loop = null; d.loopBeats = 4; d.slip = null; d.tempo = 0; d.bend = 0; d.sync = false; d.rate = 1;
+      d.pos = d.cue = T.lead ? d.track.first : r.first; d.hot = d.hot.map(() => null); d.loop = null; d.loopBeats = 4; d.slip = null; d.tempo = 0; d.bend = 0; d.sync = false; d.rate = 1;
       d.stats = { plays: 0, cuePreview: 0, cueReturn: 0, hotJumps: 0, rolls: 0, jumps: 0, samples: 0, nudges: 0, scrubs: 0, brakes: 0, spins: 0, reloads: 0, echoOuts: 0, kills: 0, startAt: null }; d.hold = {};
       return true;
     } catch (e) { O.toast('Could not load the track. Check your connection and try again.'); return false; }
     finally { d.loading = false; O.emit('deck', { deck: i, type: 'loaded' }); }
   };
   // Fetch only the two lesson tracks ahead of time; the rest load when picked (each is about 2.5 MB).
-  D.preload = () => { ['neon', 'glass'].forEach(id => { if (D.track(id)) D.fetchTrack(id).catch(() => {}); }); O.assets.prefetch(SAMPLER.map(s => s.path).filter(Boolean)); };
+  D.preload = () => { LESSON_TRACKS.forEach(id => { if (D.track(id)) D.fetchTrack(id).catch(() => {}); }); O.assets.prefetch(SAMPLER.map(s => s.path).filter(Boolean)); };
 
   // ---------- time ----------
   D.posOf = function (d, t) {

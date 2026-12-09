@@ -201,7 +201,7 @@
   };
 
   // ---------- doing things ----------
-  const DEFAULT_TRACK = ['neon', 'glass'];
+  const DEFAULT_TRACK = D.LESSON_TRACKS;
   const picked = {}; // soft takeover: an absolute control acts only once the hardware meets the value on screen
   let playHint = false;
   function audio() { if (E.isRunning()) return true; E.unlock(); E.ensureRunning().then(ok => { if (!ok) O.emit('needs-audio', 'midi'); }); return E.isRunning(); }

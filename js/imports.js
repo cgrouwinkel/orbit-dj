@@ -116,6 +116,14 @@
   IM.custom = m => ({ id: 'imp:' + m.id, name: m.name, style: 'house', bpm: m.bpm, rows: null, song: null, audio: { id: m.id, first: m.first }, bars: Math.min(bars(m), Math.max(8, Math.round(90 / (240 / m.bpm) / 4) * 4)),
     prepare: async function () { const r = await decode(m.id); this.audio.buffer = r.buf; this.onsets = r.an.onsets; }, chart: function (diff, leadIn) { return IM.chart(m, this.onsets, leadIn, this.bars, diff); } });
   SG.imports = () => IM.list.map(IM.custom);
+  // v4.7 produced songs (finished audio shipped with the app): same Quick Play path as an import, audio from the deck library
+  const prodCache = new Map();
+  IM.produced = T => ({ id: 'song:' + T.id, name: T.title, style: T.style, sub: T.sub, bpm: T.bpm, rows: null, song: null, produced: true, audio: { id: T.id, first: T.first, gain: 0.8 },
+    bars: Math.min(T.bars, Math.max(8, Math.round(90 / (240 / T.bpm) / 4) * 4)),
+    prepare: async function () { const r = await D.decode(T.id); let on = prodCache.get(T.id); if (!on) { on = IM.analyse(r.buf).onsets; prodCache.set(T.id, on); }
+      this.audio.buffer = r.buf; this.audio.first = r.first + (T.lead || 0); this.onsets = on; },
+    chart: function (diff, leadIn) { return IM.chart({ bpm: T.bpm, first: this.audio.first }, this.onsets, leadIn, this.bars, diff); } });
+  SG.produced = () => D.TRACKS.filter(T => T.made === 'ai').map(IM.produced);
 
   // ---------- UI: one hidden file input, opened from the track picker and Quick Play ----------
   const input = document.createElement('input'); input.type = 'file'; input.accept = 'audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac'; input.hidden = true; input.id = 'import-file'; document.body.append(input);

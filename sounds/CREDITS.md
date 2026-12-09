@@ -131,3 +131,28 @@ Sounds not listed here (synth basses, supersaws, plucks, pads, risers, crowd) ar
 | `Woodwinds/Flute/susNV/LDFlute_susNV_C3_v3_1.wav` | inst/flute-60.wav |
 | `Woodwinds/Flute/susNV/LDFlute_susNV_C5_v2_1.wav` | inst/flute-84.wav |
 | `Woodwinds/Flute/susNV/LDFlute_susNV_E4_v3_1.wav` | inst/flute-76.wav |
+
+## Produced songs (v4.7.0)
+
+The 18 songs below were generated with ElevenLabs Music (model eleven_music_v2_5) on the project owner's account from text prompts that describe styles and eras. They are original generations, not recordings or samples of existing songs; vocals and lyrics are AI-generated. Use is subject to the ElevenLabs terms for the owner's plan; check those before any commercial use. They are not CC0 and are not covered by the licences listed above.
+
+| Title | Style | BPM | File |
+|---|---|---|---|
+| After Dark | Deep tech house | 124.0 | tracks/afterdark.mp3 |
+| Back On Top | Grime x electronic · rap | 140.0 | tracks/backontop.mp3 |
+| Bucharest Nights | Accordion club pop | 126.99 | tracks/bucharest.mp3 |
+| Cold Slide | UK trap / drill | 140.0 | tracks/coldslide.mp3 |
+| Glitter Riot | 2010 electropop · party vocal | 120.0 | tracks/glitterriot.mp3 |
+| Hands Up High | 2010s Euro dance-pop | 128.0 | tracks/handsuphigh.mp3 |
+| Laser Heart | 2000s Eurodance | 137.99 | tracks/laserheart.mp3 |
+| Last Bus Home | UK garage · sung hook | 132.0 | tracks/lastbus.mp3 |
+| Loud Mouth | Hard UK garage · rap | 132.0 | tracks/loudmouth.mp3 |
+| Low Ceiling | Tech house · vocal hook | 124.0 | tracks/lowceiling.mp3 |
+| Midnight Terrace | Accordion + sax club | 126.0 | tracks/midnightterrace.mp3 |
+| Old Photos | UK bassline · nostalgic vocal | 138.0 | tracks/oldphotos.mp3 |
+| Smoke and Sax | Dark sax club · sultry vocal | 126.0 | tracks/smokeandsax.mp3 |
+| Stoop Cypher | NY boom bap · rap | 90.0 | tracks/stoopcypher.mp3 |
+| Sunday Crates | Soul boom bap · vocal chops | 90.0 | tracks/sundaycrates.mp3 |
+| Sweat Equity | Dirty Euro club | 138.0 | tracks/sweatequity.mp3 |
+| Velvet Rope | 2000s club pop | 116.0 | tracks/velvetrope.mp3 |
+| Wobble Tax | Bass house | 126.0 | tracks/wobbletax.mp3 |

@@ -17,66 +17,69 @@
   // ================= controller lessons =================
   // Setup keys: a, b (track ids) · playA / playB · at (section to start from) · synced (B matched to A)
   // · offset (B late by this many beats) · xf · init(A, B)
+  // v4.7: lessons and gigs play the produced songs (with the code-made ones as a fallback if a file is missing)
+  const [L0, L1] = D.LESSON_TRACKS, pick = (n, o) => (D.TRACKS.some(t => t.id === n) ? n : o);
+  const T_GARAGE = pick('lastbus', 'tonic'), T_GRIME = pick('backontop', 'final'), T_TRAP = pick('coldslide', 'night'), T_BOOM = pick('stoopcypher', 'groove'), T_SOUL = pick('sundaycrates', 'bounce');
   const LESSONS = [
-    { id: 'transport', name: 'PLAY + CUE', a: 'neon', at: 'mixin', steps: [
+    { id: 'transport', name: 'PLAY + CUE', a: L0, at: 'mixin', steps: [
       { t: 'Press PLAY on Deck A.', ok: a => a.playing && !a.cueHeld },
       { t: 'Press CUE. The deck jumps back to its cue point (beat 1 of the track) and stops.', ok: a => a.stats.cueReturn >= 1 },
       { t: 'Now hold CUE: it plays from the cue point while you hold, and snaps back when you let go. DJs use this to check a starting point.', ok: a => a.stats.cuePreview >= 1 },
       { t: 'Press PLAY to let it run.', ok: a => a.playing && !a.cueHeld }] },
-    { id: 'levels', name: 'GAIN + CHANNEL FADER', a: 'neon', playA: true, steps: [
+    { id: 'levels', name: 'GAIN + CHANNEL FADER', a: L0, playA: true, steps: [
       { t: 'Pull Deck A’s channel fader all the way down. The deck keeps running, silently.', ok: a => a.ch.fader < 0.05 },
       { t: 'Push the fader back to the top.', ok: a => a.ch.fader > 0.95 },
       { t: 'GAIN sets how hot a track comes into the mixer. Turn A’s GAIN up and watch its meter go red.', ok: a => a.ch.gain > 0.8 },
       { t: 'Red means distortion. Bring GAIN back to the middle (double-tap any knob to reset it).', ok: a => near(a.ch.gain, 0.5) }] },
-    { id: 'xf', name: 'CROSSFADER', a: 'neon', b: 'glass', playA: true, playB: true, synced: true, steps: [
+    { id: 'xf', name: 'CROSSFADER', a: L0, b: L1, playA: true, playB: true, synced: true, steps: [
       { t: 'Both decks are playing in time. Slide the crossfader all the way to B.', ok: () => D.mixer.xf > 0.95 },
       { t: 'Now all the way to A.', ok: () => D.mixer.xf < 0.05 },
       { t: 'Rest it in the middle: both decks are in the mix.', ok: () => near(D.mixer.xf, 0.5, 0.06) }] },
-    { id: 'tempo', name: 'TEMPO FADER', a: 'neon', b: 'glass', playA: true, steps: [
+    { id: 'tempo', name: 'TEMPO FADER', a: L0, b: L1, playA: true, steps: [
       { t: 'The two decks are at different tempos: compare the BPM readouts. Slide Deck B’s TEMPO fader until B reads the same as A.', hold: 0.7, ok: (a, b) => !b.sync && Math.abs(D.bpm(b) - D.bpm(a)) < 0.12 }] },
-    { id: 'jog', name: 'JOG WHEEL + NUDGE', a: 'neon', b: 'glass', playA: true, playB: true, synced: true, offset: 0.3, steps: [
+    { id: 'jog', name: 'JOG WHEEL + NUDGE', a: L0, b: L1, playA: true, playB: true, synced: true, offset: 0.3, steps: [
       { t: 'Same tempo, but B’s beats land late: you can hear a double kick. Drag B’s jog wheel forward (or hold +) to speed it up for a moment until the beat marks on the two waveforms line up.', hold: 1.5, ok: () => { const p = D.phaseMs(); return p !== null && Math.abs(p) < 28; } },
       { t: 'Locked in. Now pause Deck B and drag its jog wheel: on a stopped deck the platter scrubs through the track.', ok: (a, b, m) => { if (!b.playing && m.s0 === undefined) m.s0 = b.stats.scrubs; return !b.playing && b.stats.scrubs > m.s0; } }] },
-    { id: 'sync', name: 'SYNC', a: 'neon', b: 'glass', playA: true, playB: true, offset: 0.4, steps: [
+    { id: 'sync', name: 'SYNC', a: L0, b: L1, playA: true, playB: true, offset: 0.4, steps: [
       { t: 'Deck B is at its own tempo and out of time. Press SYNC on B: it copies A’s tempo and lines up the beats.', ok: (a, b) => { const p = D.phaseMs(); return b.sync && p !== null && Math.abs(p) < 20; } },
       { t: 'SYNC is a tool, but learn to match by hand too. Press SYNC again to switch it off.', ok: (a, b) => !b.sync }] },
-    { id: 'eq', name: '3-BAND EQ + BASS SWAP', a: 'neon', b: 'glass', playA: true, playB: true, synced: true, init: (a, b) => { D.set(1, 'low', 0); }, steps: [
+    { id: 'eq', name: '3-BAND EQ + BASS SWAP', a: L0, b: L1, playA: true, playB: true, synced: true, init: (a, b) => { D.set(1, 'low', 0); }, steps: [
       { t: 'Turn Deck A’s LOW all the way down. The kick and bassline vanish.', ok: a => a.ch.low < 0.08 },
       { t: 'Double-tap LOW to snap it back to the middle.', ok: a => near(a.ch.low, 0.5) },
       { t: 'HI is hats and sparkle. Turn A’s HI all the way down, then reset it.', ok: downUp(a => a.ch.hi) },
       { t: 'MID is chords and melody. Kill A’s MID, then reset it.', ok: downUp(a => a.ch.mid) },
       { t: 'Bass swap: two basslines together sound muddy, so B’s LOW starts off. Turn A’s LOW down and B’s LOW up to the middle.', ok: (a, b) => a.ch.low < 0.1 && near(b.ch.low, 0.5, 0.08) }] },
-    { id: 'filter', name: 'FILTER', a: 'neon', playA: true, steps: [
+    { id: 'filter', name: 'FILTER', a: L0, playA: true, steps: [
       { t: 'Turn A’s FILTER left: a low-pass filter strips the highs, like hearing the club from outside.', ok: a => a.ch.filter < 0.15 },
       { t: 'Now turn it right, past the middle: a high-pass filter strips the bass and thins the track out.', ok: a => a.ch.filter > 0.85 },
       { t: 'Centre it to switch the filter off (double-tap).', ok: a => near(a.ch.filter, 0.5, 0.03) }] },
-    { id: 'loop', name: 'LOOPS', a: 'neon', playA: true, steps: [
+    { id: 'loop', name: 'LOOPS', a: L0, playA: true, steps: [
       { t: 'Press LOOP on Deck A. It repeats the next 4 beats.', ok: a => !!a.loop && !a.loop.roll },
       { t: 'Press ½ twice to shrink the loop to 1 beat. DJs do this to build tension.', ok: a => !!a.loop && a.loop.beats <= 1 },
       { t: 'Press ×2 twice to grow it back to 4 beats.', ok: a => !!a.loop && a.loop.beats >= 4 },
       { t: 'Press LOOP again to exit. The track carries on.', ok: a => !a.loop }] },
-    { id: 'hotcue', name: 'PADS: HOT CUES', a: 'neon', playA: true, pads: 'hotcue', steps: [
+    { id: 'hotcue', name: 'PADS: HOT CUES', a: L0, playA: true, pads: 'hotcue', steps: [
       { t: 'Deck A’s pads are open in HOT CUE mode. While it plays, tap pad 1 to drop a marker right there.', ok: a => a.hot[0] !== null },
       { t: 'Wait a few beats, then tap pad 1 again. The deck jumps straight back to the marker.', ok: a => a.stats.hotJumps >= 1 },
       { t: 'Store a second marker on pad 2, then jump between pads 1 and 2 a couple of times.', ok: a => a.hot[1] !== null && a.stats.hotJumps >= 3 }] },
-    { id: 'roll', name: 'PADS: ROLL, JUMP, SAMPLER', a: 'neon', playA: true, pads: 'roll', steps: [
+    { id: 'roll', name: 'PADS: ROLL, JUMP, SAMPLER', a: L0, playA: true, pads: 'roll', steps: [
       { t: 'ROLL mode: hold a pad and the beat stutters. Let go and the track is where it would have been. Do it twice.', ok: a => a.stats.rolls >= 2 && !a.slip },
       { t: 'Switch the pads to JUMP and tap +4: the deck skips ahead four beats and stays in time.', ok: a => a.stats.jumps >= 1 },
       { t: 'Switch to SAMPLER and fire three different one-shots over the track.', ok: a => [0, 1, 2, 3, 4, 5, 6, 7].filter(n => a.stats['s' + n]).length >= 3 }] },
-    { id: 'fx', name: 'FX: ECHO OUT', a: 'neon', playA: true, init: () => D.setFx({ type: 'echo', beats: 1, amount: 0.3 }), steps: [
+    { id: 'fx', name: 'FX: ECHO OUT', a: L0, playA: true, init: () => D.setFx({ type: 'echo', beats: 1, amount: 0.3 }), steps: [
       { t: 'Press FX A to send Deck A into the echo, and turn the FX knob up past halfway.', ok: a => a.ch.fx && D.mixer.fx.amount > 0.55 },
       { t: 'Echo out: pull A’s channel fader to zero. The track is gone but its echoes trail away.', ok: a => a.ch.fx && a.ch.fader < 0.05 },
       { t: 'Bring the fader back up, then switch FX A off.', ok: a => a.ch.fader > 0.9 && !a.ch.fx }] },
-    { id: 'release', name: 'PAD FX: KILL, ECHO OUT, RELOAD', a: 'tonic', playA: true, pads: 'padfx', steps: [
+    { id: 'release', name: 'PAD FX: KILL, ECHO OUT, RELOAD', a: T_GARAGE, playA: true, pads: 'padfx', steps: [
       { t: 'The pads are in PAD FX mode. Hold LOW KILL for a beat, then let go: the bass drops out and slams back in.', ok: a => a.stats.kills >= 1 && !a.hold.low },
       { t: 'Tap ECHO OUT. One beat is caught in an echo and the track stops under it. It is the cleanest exit from a rap or garage tune.', ok: a => a.stats.echoOuts >= 1 && !a.playing },
       { t: 'Press PLAY, let it run a bar, then tap RELOAD: a backspin, and the deck lands back on its cue point. That is the wheel-up.', ok: a => a.stats.reloads >= 1 },
       { t: 'Press PLAY to drop it from the top again, then tap BRAKE for a turntable stop.', ok: a => a.stats.brakes >= 1 && !a.playing }] },
-    { id: 'cue', name: 'HEADPHONE CUE', a: 'neon', b: 'glass', playA: true, playB: true, synced: true, init: () => D.set(1, 'fader', 0), steps: [
+    { id: 'cue', name: 'HEADPHONE CUE', a: L0, b: L1, playA: true, playB: true, synced: true, init: () => D.set(1, 'fader', 0), steps: [
       { t: 'Deck B is playing with its fader down, so the room can’t hear it. Put headphones in, turn SPLIT on, then press the headphone button for B.', ok: (a, b) => D.mixer.split && b.ch.cue },
       { t: 'Left ear: Deck B alone. Right ear: what the room hears. This is how DJs line up the next track in private. Now raise B’s fader to bring it in.', ok: (a, b) => b.ch.fader > 0.9 },
       { t: 'Turn SPLIT off to return to normal stereo.', ok: () => !D.mixer.split }] },
-    { id: 'mix', name: 'YOUR FIRST TRANSITION', a: 'neon', b: 'glass', playA: true, at: 'drop', xf: 0, steps: [
+    { id: 'mix', name: 'YOUR FIRST TRANSITION', a: L0, b: L1, playA: true, at: 'drop', xf: 0, steps: [
       { t: 'Deck A is live. Prepare B: press SYNC on Deck B and turn B’s LOW all the way down.', ok: (a, b) => b.sync && b.ch.low < 0.1 },
       { t: 'Phrasing: music moves in 8-bar blocks, so start B at the top of one. Watch A’s bar counter and press PLAY on B just as it rolls over to bar 1.', ok: (a, b, m) => {
         if (!b.playing) { m.judged = false; return false; }
@@ -134,11 +137,11 @@
 
   // ================= gigs: scored transitions =================
   const GIGS = [
-    { id: 'warmup', name: 'WARM-UP SLOT', a: 'glass', b: 'neon', sync: true, blurb: 'Bass house into tech house, 126 to 124 BPM. SYNC allowed.' },
-    { id: 'backroom', name: 'BACK ROOM', a: 'groove', b: 'bounce', sync: true, blurb: 'Boom bap into soul, 88 to 94 BPM. Swung beats, SYNC allowed.' },
-    { id: 'peak', name: 'PEAK TIME', a: 'neon', b: 'tonic', sync: false, blurb: 'Tech house into UK garage, 124 to 132 BPM. No SYNC: tempo fader and jog only.' },
-    { id: 'closing', name: 'CLOSING SET', a: 'tonic', b: 'final', sync: false, blurb: 'UK garage into dubstep, 132 to 140 BPM. No SYNC, a big tempo jump.' },
-    { id: 'afterhours', name: 'AFTER HOURS', a: 'final', b: 'night', sync: true, blurb: 'Dubstep into trap, both at 140 BPM. The tempo is easy; the phrasing is the test.' }
+    { id: 'warmup', name: 'WARM-UP SLOT', a: L1, b: L0, sync: true, blurb: 'Bass house into tech house, 126 to 124 BPM. SYNC allowed.' },
+    { id: 'backroom', name: 'BACK ROOM', a: T_BOOM, b: T_SOUL, sync: true, blurb: 'NY boom bap into soul boom bap, both around 90 BPM. Swung beats, SYNC allowed.' },
+    { id: 'peak', name: 'PEAK TIME', a: L0, b: T_GARAGE, sync: false, blurb: 'Tech house into UK garage, 124 to 132 BPM. No SYNC: tempo fader and jog only.' },
+    { id: 'closing', name: 'CLOSING SET', a: T_GARAGE, b: T_GRIME, sync: false, blurb: 'UK garage into grime, 132 to 140 BPM. No SYNC, a big tempo jump.' },
+    { id: 'afterhours', name: 'AFTER HOURS', a: T_GRIME, b: T_TRAP, sync: true, blurb: 'Grime into trap, both at 140 BPM. The tempo is easy; the phrasing is the test.' }
   ];
 
   SC.GIGS = GIGS;

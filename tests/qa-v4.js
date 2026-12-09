@@ -57,8 +57,18 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
   current = 'Quick Play';
   await page.tap('[data-view="play"]'); await page.waitForTimeout(150); await page.tap('#quick-open'); await page.waitForTimeout(150);
   const q = await page.evaluate(() => ({ built: document.querySelectorAll('#quick-built .track-row').length, mine: document.querySelectorAll('#quick-mine .track-row').length }));
-  check('Quick Play lists the 7 ORBIT songs, 4 echo battles and the player’s own songs', q.built === 11 && q.mine === 1, q);
-  await page.tap('#quick-built .track-row:nth-child(5)'); await page.waitForTimeout(200);
+  check('Quick Play lists the 18 produced songs, the 7 practice beats, 4 echo battles and the player’s own songs', q.built === 29 && q.mine === 1, q);
+  // a produced song: finished audio, chart from its own onsets, its own best-score slot
+  await page.tap('#quick-built .track-row:nth-child(1)'); await page.waitForTimeout(200);
+  const pp = await page.evaluate(async () => {
+    const G = ORBIT.game, out = { produced: !!(G.custom && G.custom.produced), name: G.custom && G.custom.name, np: document.getElementById('np-venue').textContent };
+    G.noFail = true; G.setDifficulty('easy'); await G.start(); const auto = autoplay(); await wait(2500 + G.leadIn * 1000); clearInterval(auto);
+    out.audio = !!(ORBIT.music.audio && ORBIT.music.audio.buffer); out.bpm = ORBIT.music.bpm; out.notes = (G.notes || []).length; G._finishForTest(); await wait(100); out.result = G.lastResult.custom; localStorage.removeItem('orbitV4Quick');
+    return out;
+  });
+  check('Picking a produced song plays its finished audio with a chart (Low Ceiling, 124 BPM)', pp.produced && pp.name === 'Low Ceiling' && pp.audio && pp.bpm === 124 && pp.result === 'Low Ceiling' && /QUICK PLAY/.test(pp.np), pp);
+  await page.tap('#quick-open'); await page.waitForTimeout(150);
+  await page.evaluate(() => [...document.querySelectorAll('#quick-built .track-row')].find(r => /Night Shift/.test(r.textContent)).click()); await page.waitForTimeout(200);
   const qp = await page.evaluate(async () => {
     const G = ORBIT.game, out = { custom: G.custom && G.custom.style, np: document.getElementById('np-venue').textContent };
     localStorage.setItem('orbitArcadeProgress', '{}'); G.progress = {}; G.noFail = true; G.setDifficulty('easy'); await G.start();
@@ -68,7 +78,7 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
     return out;
   });
   check('Picking a song switches the set to it (trap at 140 BPM on any venue)', qp.custom === 'trap' && qp.style === 'trap' && qp.bpm === 140 && /QUICK PLAY/.test(qp.np), qp.np);
-  check('Quick Play saves its own best score and leaves the career untouched', qp.career === '{}' && Object.keys(qp.quick).length === 1 && qp.result === 'Night Shift', qp.quick);
+  check('Quick Play saves its own best score and leaves the career untouched', qp.career === '{}' && !!qp.quick['style:trap:easy'] && qp.result === 'Night Shift', qp.quick);
   await page.evaluate(() => ORBIT.ui.closeOverlay('ov-results')); await page.tap('#quick-exit'); 
   check('The ✕ button returns to the venue song', await page.evaluate(() => !ORBIT.game.custom && /VENUE/.test(document.getElementById('np-venue').textContent)));
 
