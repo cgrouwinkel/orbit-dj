@@ -894,6 +894,7 @@
     el.hidden = true; const i = ovStack.indexOf(id); if (i >= 0) ovStack.splice(i, 1);
     if (id === 'ov-brief') G.stopDemo();
     if (id === 'ov-calib') stopCalib();
+    if (id === 'ov-tour') tourClosed();
     try { if (el._return) el._return.focus({ preventScroll: true }); } catch (e) {}
     O.emit('overlay-closed', id);
   }
@@ -1081,6 +1082,30 @@
   const tutSkip = () => { tutEnd(true); O.toast('Tutorial skipped. Replay it any time from Setup.'); };
   $('#coach-skip').addEventListener('click', tutSkip);
   $$('[data-tut-skip]').forEach(b => b.addEventListener('click', tutSkip));
+  // ---------- app tour (v4.8): what each part of ORBIT is, shown before anything else on a first open ----------
+  const TOUR = [
+    { ico: 'i-play', name: 'PLAY · THE RHYTHM GAME', what: 'Notes fall down four lanes. Tap the pad when a note reaches the line.', how: 'Each lane is a drum. Hit in time to build a streak, fill the HYPE meter and earn up to three stars. Quick Play has 18 full songs with vocals.', where: 'Play tab (this is the screen behind this card). Pick ROOKIE to start.' },
+    { ico: 'i-decks', name: 'MIX · TWO DECKS', what: 'A two-deck DJ controller on your screen: the main thing ORBIT teaches.', how: 'Short lessons cover play, cue, tempo, EQ and the crossfader one at a time. Gigs then score how cleanly you blend one song into the next.', where: 'Mix tab. Start with Lesson 1; SIMPLE shows fewer controls, PRO shows them all.' },
+    { ico: 'i-pads', name: 'STUDIO · MAKE BEATS', what: 'A 16-pad drum machine and a song builder.', how: 'Tap pads to write a beat, copy beats in challenges, then stack your patterns into a song you can play in the game or load on a deck.', where: 'Studio tab.' },
+    { ico: 'i-star', name: 'CAREER · YOUR WAY UP', what: 'You start in the crib and play your way to bigger rooms.', how: 'Stars from sets open the next venue, harder charts and new looks.', where: 'Career tab, or tap the ORBIT logo.' },
+    { ico: 'i-sliders', name: 'GEAR GUIDES AND REAL CONTROLLERS', what: 'Learn the hardware, then plug it in.', how: 'The controller map names every control and why DJs use it. Rigs shows the gear behind garage, grime, house and rap. A real USB controller works in Chrome or Edge on a computer (not on iPhone or iPad).', where: 'Setup tab: Controller map, Rigs, Real controller.' }
+  ];
+  let tourAt = 0;
+  const tourNew = () => !S.get('orbitV22Tutorial', false);
+  function tourShow(i) {
+    tourAt = Math.max(0, Math.min(TOUR.length - 1, i)); const t = TOUR[tourAt], last = tourAt === TOUR.length - 1;
+    $('#tour-ico').setAttribute('href', '#' + t.ico); $('#tour-name').textContent = (tourAt + 1) + ' / ' + TOUR.length + ' · ' + t.name;
+    $('#tour-what').textContent = t.what; $('#tour-how').textContent = t.how; $('#tour-where').textContent = t.where;
+    $('#tour-dots').innerHTML = TOUR.map((_, k) => '<i' + (k === tourAt ? ' class="on"' : '') + '></i>').join('');
+    $('#tour-back').disabled = tourAt === 0; $('#tour-go').querySelector('span').textContent = last ? (tourNew() ? 'NEXT: TUTORIAL' : 'DONE') : 'NEXT';
+    $('#tour-skip').hidden = last;
+  }
+  function tourOpen() { tourShow(0); openOverlay('ov-tour'); }
+  function tourClosed() { S.set('orbitV47Tour', true); if (tourNew()) openOverlay('ov-intro'); } // new players go on to the tutorial welcome; nothing plays until they tap
+  $('#tour-back').addEventListener('click', () => tourShow(tourAt - 1));
+  $('#tour-go').addEventListener('click', () => { if (tourAt === TOUR.length - 1) closeOverlay('ov-tour'); else tourShow(tourAt + 1); });
+  $('#tour-skip').addEventListener('click', () => closeOverlay('ov-tour'));
+  $('#set-tour').addEventListener('click', tourOpen);
   $('#intro-play').addEventListener('click', tutStart);
   $('#intro-skip').addEventListener('click', () => { S.set('orbitV2Intro', true); S.set('orbitV22Tutorial', true); closeOverlay('ov-intro'); });
   $('#tut-play').addEventListener('click', () => {
@@ -1276,8 +1301,9 @@
   renderNowPlaying(); renderHUD(); renderTransport(); renderDifficulty(); renderStyle(); renderLevels(); renderMixer(); syncFaders(); renderBP();
   $('#ctrl-feedback').textContent = G.feedback || '';
   resizeCanvases(); updateStageMsg();
-  if (!S.get('orbitV22Tutorial', false)) openOverlay('ov-intro'); // new players land straight in the tutorial
+  if (!S.get('orbitV47Tour', false)) tourOpen(); // first open: what ORBIT is, then (for new players) the tutorial welcome
+  else if (!S.get('orbitV22Tutorial', false)) openOverlay('ov-intro');
   // a real controller's pads on the Play tab (js/midi.js): same as touching the lane pads
   const lanePress = (i, down, ts) => { if (down) { padDown(i); G.tap(i, O.eventTime({ timeStamp: ts })); } else { padUp(i); G.release(i); } };
-  O.ui = { lanePress, career: { CAREER, careerStars, venueOpen, venueStars, rankFor, checkRewards, setSkin: k => { skin = k; } }, tutorial: tut, tutStart, tutEnd, showView, openBrief, openOverlay, closeOverlay, setTheme, setMotion, wake, get view() { return view; }, calibClicks: () => (calib ? calib.clicks.slice() : null) };
+  O.ui = { lanePress, career: { CAREER, careerStars, venueOpen, venueStars, rankFor, checkRewards, setSkin: k => { skin = k; } }, tutorial: tut, tourOpen, tutStart, tutEnd, showView, openBrief, openOverlay, closeOverlay, setTheme, setMotion, wake, get view() { return view; }, calibClicks: () => (calib ? calib.clicks.slice() : null) };
 })();

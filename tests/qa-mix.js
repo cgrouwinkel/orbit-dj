@@ -8,7 +8,7 @@ const results = []; let current = '';
 function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok, detail: detail === undefined ? '' : detail }); console.log((ok ? 'PASS ' : 'FAIL ') + current + ' :: ' + name + (detail !== undefined ? '  [' + (typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 420) + ']' : '')); }
 async function newPage(browser, viewport) {
   const ctx = await browser.newContext({ viewport: viewport || { width: 844, height: 390 }, hasTouch: true, isMobile: true });
-  await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('orbitV22Tutorial', 'true'); localStorage.setItem('orbitV42MixLevel', '"pro"'); sessionStorage.setItem('seeded', '1'); } } catch (e) {} });
+  await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('orbitV22Tutorial', 'true'); localStorage.setItem('orbitV47Tour', 'true'); localStorage.setItem('orbitV42MixLevel', '"pro"'); sessionStorage.setItem('seeded', '1'); } } catch (e) {} });
   const page = await ctx.newPage(); page._errors = [];
   page.on('pageerror', e => page._errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') page._errors.push('console: ' + m.text()); });

@@ -9,7 +9,7 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
 
 async function newPage(browser, opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1366, height: 860 }, hasTouch: !!opts.touch, isMobile: !!opts.touch, acceptDownloads: true });
-  await ctx.addInitScript(seed => { try { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('orbitV2Intro', 'true'); if (!seed.__tutorial) localStorage.setItem('orbitV22Tutorial', 'true'); if (!seed.__moves) localStorage.setItem('orbitV4Moves', 'false'); if (!seed.__locks) localStorage.setItem('orbitV4UnlockAll', 'true'); for (const k in seed) localStorage.setItem(k, seed[k]); sessionStorage.setItem('seeded', '1'); } } catch (e) {} }, opts.seed || {});
+  await ctx.addInitScript(seed => { try { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('orbitV2Intro', 'true'); if (!seed.__tutorial) { localStorage.setItem('orbitV22Tutorial', 'true'); localStorage.setItem('orbitV47Tour', 'true'); } if (!seed.__moves) localStorage.setItem('orbitV4Moves', 'false'); if (!seed.__locks) localStorage.setItem('orbitV4UnlockAll', 'true'); for (const k in seed) localStorage.setItem(k, seed[k]); sessionStorage.setItem('seeded', '1'); } } catch (e) {} }, opts.seed || {});
   const page = await ctx.newPage();
   page._errors = [];
   page.on('pageerror', e => page._errors.push('pageerror: ' + e.message));
@@ -525,7 +525,11 @@ const autoPlay = page => page.evaluate(() => new Promise(res => {
   // ---------------------------------------------------------------- first-run tutorial
   current = 'Tutorial';
   ({ ctx, page } = await newPage(browser, { seed: { __tutorial: '1' }, touch: true, viewport: { width: 844, height: 390 } }));
-  check('First open: tutorial welcome is on screen immediately', await page.evaluate(() => !document.getElementById('ov-intro').hidden && /START TUTORIAL/.test(document.getElementById('intro-play').textContent)));
+  const tour = await page.evaluate(async () => { const $ = id => document.getElementById(id), o = { open: !$('ov-tour').hidden, introHidden: $('ov-intro').hidden, music: ORBIT.music.playing, names: [] };
+    for (let i = 0; i < 5; i++) { o.names.push($('tour-name').textContent); o.last = $('tour-go').textContent.trim(); if (i < 4) $('tour-go').click(); } o.fits = $('ov-tour').querySelector('.sheet').getBoundingClientRect().bottom <= innerHeight + 1; $('tour-go').click(); await new Promise(r => setTimeout(r, 80)); o.closed = $('ov-tour').hidden; o.saved = localStorage.getItem('orbitV47Tour'); return o; });
+  check('First open: the app tour comes first, five cards (Play, Mix, Studio, Career, gear), nothing playing', tour.open && tour.introHidden && !tour.music && tour.names.length === 5 && /PLAY/.test(tour.names[0]) && /MIX/.test(tour.names[1]) && /STUDIO/.test(tour.names[2]) && /CAREER/.test(tour.names[3]) && /CONTROLLER/.test(tour.names[4]) && tour.fits, tour.names);
+  check('The last card leads a new player to the tutorial welcome, and the tour is remembered', /TUTORIAL/.test(tour.last) && tour.closed && tour.saved === 'true', tour.last);
+  check('First open: tutorial welcome follows the tour', await page.evaluate(() => !document.getElementById('ov-intro').hidden && /START TUTORIAL/.test(document.getElementById('intro-play').textContent)));
   await page.tap('#intro-play'); await page.waitForTimeout(2500);
   const ts = await page.evaluate(() => ({ picker: !document.getElementById('ov-tutsong').hidden, rows: document.querySelectorAll('#tutsong-list .track-row').length, drill: !!ORBIT.game.drill, music: ORBIT.music.playing, goOff: document.getElementById('tutsong-go').disabled }));
   check('START TUTORIAL opens the song list and waits: 7 songs, nothing playing, no drill, continue disabled', ts.picker && ts.rows === 7 && !ts.drill && !ts.music && ts.goOff, ts);

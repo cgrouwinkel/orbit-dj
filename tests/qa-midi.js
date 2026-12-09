@@ -5,7 +5,7 @@ const { chromium } = require(process.env.PW || 'playwright');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8710').replace(/\/$/, '');
 const results = []; let current = '';
 function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok }); console.log((ok ? 'PASS ' : 'FAIL ') + current + ' :: ' + name + (detail !== undefined ? '  [' + (typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 400) + ']' : '')); }
-const SEED = () => { try { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('orbitV22Tutorial', 'true'); localStorage.setItem('orbitV42MixLevel', '"pro"'); localStorage.setItem('orbitV4RotateTip', 'true'); sessionStorage.setItem('seeded', '1'); } } catch (e) {} };
+const SEED = () => { try { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('orbitV22Tutorial', 'true'); localStorage.setItem('orbitV47Tour', 'true'); localStorage.setItem('orbitV42MixLevel', '"pro"'); localStorage.setItem('orbitV4RotateTip', 'true'); sessionStorage.setItem('seeded', '1'); } } catch (e) {} };
 const MOCK = () => {
   const name = window.__mockName || 'Mock DDJ';
   const inp = { id: 'mock1', name, type: 'input', state: 'connected', onmidimessage: null };

@@ -1,5 +1,13 @@
 # ORBIT DJ — Changelog
 
+## v4.8.0 — 2026-12-09 (app tour on first open)
+
+Owner: a first-time user "should be shown these prompt screens before being immediately brought to the launch page ... they need an explanation of the app's features and how to use prior to jumping in."
+
+- **App tour** opens before anything else on a first open: five cards (Play, Mix, Studio, Career, gear guides and real controllers), each with what it is, how it works and where to find it. BACK / NEXT, "Skip the tour", close from the X at the top right. Nothing plays.
+- A new player goes from the last card (or from skipping) to the tutorial welcome. Existing players see the tour once, then never again (`orbitV47Tour`). **Setup → App tour** reopens it.
+- Tests: `qa.js` 114 / 114 (two new first-open checks), `qa-v4.js` 52 / 52, `qa-mix.js` 86 / 86, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10, headless Chrome. Looked at upright and sideways phone sizes in both themes. Not tested on a real iPhone.
+
 ## v4.7.0 — 2026-12-09 (18 produced songs)
 
 Owner on v4.6.1: "Bass isn't heavy enough, tempos and riffs are too generic, overall sound still way too flat and 8-bit sounding." Three rounds of tuning the in-code music had not got there, so she chose finished songs made with her ElevenLabs Music account from prompts written in this chat, approved each by ear, and asked for all of them in the app.

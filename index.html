@@ -396,6 +396,7 @@
         <div class="group">
           <h2>App</h2>
           <p class="note">Best on iPhone: hold the phone upright. Safari → Share → <b>Add to Home Screen</b> gives ORBIT the whole screen.</p>
+          <button class="btn" id="set-tour">App tour</button>
           <button class="btn" id="set-intro">Replay tutorial</button>
           <button class="btn" id="set-map">Controller map</button>
           <button class="btn" id="set-rigs">Rigs: the gear behind the sound</button>
@@ -416,6 +417,21 @@
       <button class="btn-start" id="intro-play"><svg><use href="#i-play"/></svg><span>START TUTORIAL</span></button>
       <p class="intro-small"><svg><use href="#i-headphones"/></svg>Goes at your pace: nothing plays until you tap. Sound on; headphones help. On a phone, hold it upright.</p>
       <button class="link-btn" id="intro-skip">Skip the tutorial</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="ov-tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" hidden>
+    <div class="sheet sheet-tut sheet-tour">
+      <div class="sheet-top"><button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+      <div class="eyebrow" id="tour-eyebrow">WELCOME TO ORBIT DJ</div>
+      <h2 class="tut-h" id="tour-title">WHAT'S INSIDE</h2>
+      <div class="tour-card" aria-live="polite">
+        <div class="tour-head"><span class="tour-ico"><svg><use id="tour-ico" href="#i-play"/></svg></span><b id="tour-name"></b></div>
+        <p class="tour-what" id="tour-what"></p>
+        <dl class="map-dl"><dt>HOW IT WORKS</dt><dd id="tour-how"></dd><dt>WHERE TO FIND IT</dt><dd id="tour-where"></dd></dl>
+      </div>
+      <div class="tour-dots" id="tour-dots" aria-hidden="true"></div>
+      <div class="sheet-actions"><button class="link-btn" id="tour-skip">Skip the tour</button><button class="btn" id="tour-back">BACK</button><button class="btn-start small" id="tour-go"><span>NEXT</span></button></div>
     </div>
   </div>
 
