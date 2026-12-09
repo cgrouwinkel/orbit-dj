@@ -85,6 +85,17 @@ def norm(x, peak_db=-1.0, rms_db=None, rms_win=0.1):
     if p > lim: x = x * (lim / p)
     return x
 
+def loud(x, peak_db, rms_db, rms_win=0.1, max_drive=5.5):
+    """norm() for recorded drum hits: a real hit's first spike is far above its body, so the peak limit keeps it well
+    under the loudness the kit asks for (a real snare came out 5 dB quieter than the synthesized one). Soft-clip the
+    spike, gently at first, until the body reaches the target, as producers clip drums. Returns (sound, drive used)."""
+    w = int(rms_win * SR); r = lambda y: 20 * np.log10(np.sqrt(np.mean(y[:w] ** 2)) + 1e-12)
+    for drive in (d for d in (0, 1.2, 1.6, 2.2, 3.0, 4.0, 5.5) if d <= max_drive):
+        y = x if not drive else np.tanh(drive * x / (np.abs(x).max() + 1e-12)) / np.tanh(drive)
+        y = norm(y, peak_db, rms_db, rms_win)
+        if r(y) >= rms_db - 1.0: break
+    return y, drive
+
 def taper(x, start=0.55):
     """Smoothly fade the last part of a one-shot to silence so no tail ends abruptly."""
     n = len(x); i = int(n * start); w = np.ones(n)
@@ -416,69 +427,130 @@ def scratch(dur=0.55):
     return trim(hp(x, 250))
 
 
+# ---------------------------------------------------------------- recorded sounds (v4.6, owner: "sounds cheap / like a toy ringtone")
+# Drums, percussion, pianos, electric piano, vibraphone, glockenspiel, flute, strings and basses are now real recordings
+# from CC0 libraries (see tools/real_samples.py and sounds/CREDITS.md). Synth basses, supersaws, plucks and pads stay
+# synthesized: in the genres ORBIT teaches they are synthesizers on the records too.
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import real_samples as RS
+USER = ['']  # the ORBIT file currently being built, for sounds/CREDITS.md
+def R(src, path, dur=None, tune=0.0, **kw):
+    x = RS.load(src, path, USER[0])
+    if tune: x = RS.retune(x, tune * 100)
+    return RS.shape(x, dur, **kw)
+def V(path, *a, **k): return R('vcsl', path, *a, **k)
+def A(x, gain_db, f0=3500.0): return RS.air(x, gain_db, f0)
+def P(name, *a, **k): return R('spi', name + '.flac', *a, **k)
+VH = 'Idiophones/Struck Idiophones/'; VM = 'Membranophones/Struck Membranophones/'
+def claps(rrs=(4, 5, 6), gaps=(0, 9, 19), dur=0.45):
+    """Hand claps stacked a few milliseconds apart: the classic big studio clap, from real claps."""
+    return RS.layer(*[(V(f'{VH}Claps/Clap_rr{r}.wav', dur), 1.0 if i == 0 else 0.75, g) for i, (r, g) in enumerate(zip(rrs, gaps))])
+def real_snare(dur=0.4): return V(f'{VM}Snare Drum, Modern 1/Snare2_HitSN_v9_rr1_Mid.wav', dur)
+def cymbal_swell(dur=4.0):
+    """Real suspended-cymbal crescendo (a mallet roll that swells), cut at its peak: an acoustic riser."""
+    x = RS.load('vcsl', f'{VH}Suspended Cymbal 1/susCymb1_cresc_7.5s.wav', USER[0])
+    env = np.convolve(np.abs(x), np.ones(2205) / 2205, 'same'); pk = int(np.argmax(env))
+    x = x[max(0, pk - int(dur * SR)): pk + int(0.03 * SR)]
+    x[:int(0.3 * SR)] *= np.linspace(0, 1, int(0.3 * SR)) ** 2
+    return fade(x, 15)
+
+# Pitched recordings: name -> [(source, path, MIDI note it was played at), ...]. The manifest roots are these notes.
+def _knight(n): return ('vcsl', f'Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl2_rr1_{n}.wav')
+REAL = {
+  'piano':   [(*_knight('A1'), 45), (*_knight('F2'), 53), (*_knight('C#3'), 61), (*_knight('A3'), 69), (*_knight('F4'), 77)],
+  'hpiano':  [('vcsl', f'Electrophones/TX81Z/Piano 1/Piano 1_{n}_vl2.wav', m) for n, m in (('C3', 48), ('G#3', 56), ('E4', 64), ('C5', 72), ('G#5', 80))],
+  'ep':      [('vcsl', f'Electrophones/TX81Z/FM Piano/FMPiano_{n}_vl2.wav', m) for n, m in (('C3', 48), ('G#3', 56), ('E4', 64), ('C5', 72), ('G#5', 80))],
+  'vibes':   [('vcsl', f'{VH}Vibraphone/Soft Mallets/Vibes_soft_{n}_v2_rr1_Main.wav', m) for n, m in (('A2', 57), ('E3', 64), ('B3', 71), ('F4', 77), ('C5', 84))],
+  'bell':    [('vcsl', f'{VH}Glockenspiel/glock_medium_{n}_01.wav', m) for n, m in (('G4', 79), ('C5', 84), ('G5', 91))],
+  'flute':   [('vsco', f'Woodwinds/Flute/susNV/LDFlute_susNV_{n}.wav', m) for n, m in (('C3_v3_1', 60), ('A3_v3_1', 69), ('E4_v3_1', 76), ('C5_v2_1', 84))],
+  'strings': [('vsco', f'Strings/Cello Section/susvib/susvib_{n}_v3_1.wav', m) for n, m in (('G1', 43), ('D2', 50))] +
+             [('vsco', f'Strings/Violin Section/susVib/VlnEns_susVib_{n}_v2.wav', m) for n, m in (('A2', 57), ('F#3', 66), ('E4', 76), ('D5', 86))],
+  'pizz':    [('vsco', f'Strings/Violin Section/Pizz/VlnEns_Pizz_{n}_v2_rr1.wav', m) for n, m in (('B2', 59), ('F#3', 66), ('C4', 72), ('E4', 76), ('D5', 86))],
+  'upright': [('dbass', f'pizz/pizz_{n}_fa.wav', m) for n, m in (('g1', 31), ('d2', 38), ('a2', 45), ('e3', 52))],
+  'bassgtr': [('gbass', f'sustain/{n}_f_rr1.wav', m) for n, m in (('e2', 28), ('a2', 33), ('eb3', 39), ('a3', 45), ('eb4', 51))],
+}
+REAL_DUR = {'piano': 2.2, 'hpiano': 1.6, 'ep': 1.8, 'vibes': 1.8, 'bell': 1.6, 'flute': 2.0, 'strings': 2.8, 'pizz': 0.9, 'upright': 1.6, 'bassgtr': 1.8}
+TUNING = {}  # name -> list of (expected, measured) for the QA report
+# High-shelf lift (dB above 3.5 kHz) per instrument: acoustic recordings are far darker than the synths they replace
+# and would sound muffled on a phone speaker. Set from measurements against v4.5 (see docs/QA-REPORT.md, v4.6).
+REAL_AIR = {'piano': lambda m: 8, 'hpiano': lambda m: 8 if m < 60 else 5 if m < 70 else 3, 'vibes': lambda m: 6, 'flute': lambda m: 5 if 64 <= m <= 80 else 2,
+            'strings': lambda m: 6 if m < 55 else 1, 'pizz': lambda m: 7}
+def real_note(name, midi, dur=None):
+    """Instrument `name` at MIDI `midi`: the nearest recorded note, tuned (chord tones may move a few semitones)."""
+    src, path, m0 = min(REAL[name], key=lambda e: abs(e[2] - midi))
+    x, meas = RS.note(src, path, m0, midi, dur or REAL_DUR[name], user=USER[0], mallet=name in ('vibes', 'bell'))
+    TUNING.setdefault(name, []).append((m0, round(float(meas), 2)))
+    if name in ('upright', 'bassgtr'):  # phone speakers play almost nothing below 200 Hz: add harmonics so the bass line stays audible
+        m = np.abs(x).max() + 1e-12; x = 0.5 * x + 0.5 * np.tanh(2.2 * x / m) * m / np.tanh(2.2)
+        x = RS.air(x, 5, f0=900)
+    return RS.air(x, REAL_AIR[name](midi)) if name in REAL_AIR else x
+def real_chord(name, root, semis, dur):
+    return sum(fit(real_note(name, root + s, dur), int(dur * SR)) for s in semis) / len(semis)
+
+
 # ---------------------------------------------------------------- kits (pad 1 = bottom-left, MPC style): (name, builder, RMS dB)
 KITS = {
-  'dusty': [  # boom bap / soul: punchy and crunchy through an early-sampler stage, not filtered dark
-    ('kick', lambda: sp(kick(55, 150, 0.05, 0.05, 0.16, 0.35, 0.5, 2.6)), -8),
-    ('snare', lambda: sp(room(mix(snare(180, 260, 0.9, 0.07, 0.12, 900, 12000, 1.0, 2.2), clap(0.3, 900, 9000, 0.07, 15) * 0.4), 60, 0.22)), -9),
-    ('hat', lambda: hat(0.04, lo=3800, metallic=0.3, tone=0.7, top=8500), -18),
-    ('open hat', lambda: hat(0.2, 0.6, 3800, 0.35, 16, 0.7, 8500), -19),
-    ('kick 2', lambda: sp(kick(46, 110, 0.06, 0.08, 0.3, 0.2, 0.3, 2.2, 0.9)), -8),
-    ('rim', lambda: sp(rim()), -13),
-    ('clap', lambda: sp(room(clap(0.4, 800, 10000, 0.1, 17), 50, 0.2)), -11),
-    ('shaker', lambda: shaker(), -19),
-    ('low tom', lambda: sp(tom(150, 95, 0.3)), -11),
-    ('high tom', lambda: sp(tom(220, 150, 0.25)), -11),
-    ('tamb', lambda: tamb(), -17),
-    ('ride', lambda: cymbal(1.4, 0.6, 4000, 16, 0.35), -17),
+  'dusty': [  # boom bap / soul: real acoustic kit hits through an early-sampler stage (26 kHz, 12 bit), as the records did
+    ('kick', lambda: sp(sat(A(V(f'{VM}Bass Drum 1/BDrumNew_hit_v7_rr1_Sum.wav', 0.6), 4) * 1.4, 1.5)), -8),
+    ('snare', lambda: A(sp(room(A(RS.layer((real_snare(), 1, 0), (claps((2,), (0,), 0.3), 0.45, 2)), 8), 60, 0.2)), 6, 7000), -9),
+    ('hat', lambda: A(V(f'{VH}Hi-Hat Cymbal/HiHat_HitC_v3_rr1_Mid.wav', 0.25, hp=300), 3, 6000), -18),
+    ('open hat', lambda: A(V(f'{VH}Hi-Hat Cymbal/HiHat_HitLoose_rr1_Mid.wav', 0.6, hp=300), 9, 6000), -19),
+    ('kick 2', lambda: sp(A(P('drum_heavy_kick', 0.6), 4)), -8),
+    ('rim', lambda: sp(V(f'{VH}Claves/Claves1_Hit_v3_rr1_Mid.wav', 0.2, hp=400)), -13),
+    ('clap', lambda: A(sp(room(A(claps((1, 2, 3), (0, 11, 23)), 4), 50, 0.2)), 6, 7000), -11),
+    ('shaker', lambda: A(V(f'{VH}Shaker, Small/Mid_ShakerHighFaster_Up_rr2.wav', 0.2, hp=300), 10, 6000), -19),
+    ('low tom', lambda: sp(V(f'{VM}Tom 1/Stick/TomH_HitS_v4_rr1_Mid.wav', 0.6, tune=-5)), -11),
+    ('high tom', lambda: sp(V(f'{VM}Tom 1/Stick/TomH_HitS_v4_rr2_Mid.wav', 0.5)), -11),
+    ('tamb', lambda: A(V(f'{VH}Tambourine 1/Tamb1_Shake_rr2_Mid.wav', 0.35, hp=300), 9, 6000), -17),
+    ('ride', lambda: A(P('ride_via', 1.6), 4), -17),
     ('sub', lambda: sub_bass(mtof(33), 1.3), -8),
-    ('keys', lambda: stab_chord(fm_ep, 57, (0, 3, 7, 10, 14), 1.6), -11),
-    ('vox', lambda: syllable('chipoo', mtof(77)), -11),
-    ('scratch', lambda: scratch(), -11),
+    ('keys', lambda: real_chord('ep', 57, (0, 3, 7, 10, 14), 1.6), -11),
+    ('strings', lambda: A(real_chord('strings', 57, (0, 3, 7, 12), 1.6), 5), -11),
+    ('scratch', lambda: P('vinyl_scratch', 0.8), -11),
   ],
   'club': [  # house / garage: tight, bright, loud
-    ('kick', lambda: kick(50, 260, 0.028, 0.035, 0.13, 0.55, 0.3, 2.2, 0.5), -7),
-    ('clap', lambda: room(clap(), 45, 0.18), -10),
-    ('hat', lambda: hat(0.03, lo=5000, metallic=0.4, seed=17, tone=0.75), -19),
-    ('open hat', lambda: hat(0.18, 0.5, 4800, 0.45, 18, 0.75), -19),
-    ('kick 2', lambda: kick(46, 190, 0.04, 0.05, 0.2, 0.35, 0.2, 1.8, 0.7), -8),
-    ('snare', lambda: snare(230, 350, 0.8, 0.04, 0.07, 2000, 14000, 1.0, 1.8, 0.35, 19), -10),
-    ('rim', lambda: rim(), -13),
-    ('shaker', lambda: shaker(seed=20), -18),
-    ('conga lo', lambda: conga(220, 0.2), -12),
-    ('conga hi', lambda: conga(330, 0.15), -12),
-    ('cowbell', lambda: cowbell(), -15),
-    ('ride', lambda: cymbal(1.2, 0.5, 5500, 21, 0.4), -17),
+    ('kick', lambda: A(RS.layer((P('bd_haus', 0.5), 1.0, 0), (P('bd_klub', 0.5, lp=180), 0.8, 0)), 3), -7),  # house kick's click and body over a second kick's low end
+    ('clap', lambda: room(A(A(claps(), 4), 6, 7000), 45, 0.18), -10),
+    ('hat', lambda: A(P('hat_zild', 0.25), 8, 6000), -19),
+    ('open hat', lambda: A(V(f'{VH}Hi-Hat Cymbal/HiHat_HitLoose_rr2_Mid.wav', 0.5, hp=400), 9, 6000), -19),
+    ('kick 2', lambda: A(P('bd_klub', 0.5), 6), -8),
+    ('snare', lambda: A(A(P('sn_dolf', 0.35), 5), 6, 7000), -10),
+    ('rim', lambda: V(f'{VH}Claves/Claves1_Hit_v3_rr1_Mid.wav', 0.2, hp=600), -13),
+    ('shaker', lambda: A(V(f'{VH}Shaker, Small/Mid_ShakerHighFaster_Up_rr2.wav', 0.2, hp=300), 10, 6000), -18),
+    ('conga lo', lambda: V(f'{VM}Conga/Conga_HitN_v3_rr2_Sum.wav', 0.45), -12),
+    ('conga hi', lambda: V(f'{VM}Conga/Quinto_HitN_v3_rr2_Sum.wav', 0.4), -12),
+    ('cowbell', lambda: V(f'{VH}Cowbells/Cowbell1_Normal_v3_rr1_Mid.wav', 0.3), -15),
+    ('ride', lambda: A(P('ride_tri', 1.4), 4), -17),
     ('bass', lambda: techbass(mtof(41), 0.7), -9),
-    ('stab', lambda: stab_chord(piano, 53, (0, 3, 7, 10), 0.9), -10),
-    ('vox', lambda: syllable('vhey', mtof(65)), -10),
-    ('crash', lambda: cymbal(2.0, 0.8, 3500, 30), -14),
+    ('stab', lambda: A(real_chord('hpiano', 53, (0, 3, 7, 10), 0.9), 4), -10),
+    ('pizz', lambda: A(real_chord('pizz', 65, (0, 3, 7, 12), 0.7), 2), -10),
+    ('crash', lambda: V(f'{VH}Clash Cymbals 1/cymbal_crash1_ff2.wav', 2.0, fade_ms=400), -14),
   ],
   'midnight': [  # trap and dubstep
-    ('808 kick', lambda: mix(bass_808(mtof(31), 1.3, 3.2, 0.5, 0.5), kick(55, 300, 0.02, 0.02, 0.08, 0.6, 0.3, 2.4, 0.3) * 0.5), -7),
-    ('snare', lambda: snare(210, 330, 0.6, 0.05, 0.11, 1800, 16000, 1.2, 2.2, 0.45, 22), -9),
-    ('hat', lambda: hat(0.022, lo=5500, metallic=0.5, seed=23, tone=0.8), -19),
-    ('open hat', lambda: hat(0.22, 0.6, 5200, 0.5, 24, 0.8), -19.5),
-    ('punch kick', lambda: kick(55, 320, 0.022, 0.03, 0.12, 0.7, 0.4, 3.0, 0.45), -7),
-    ('clap', lambda: room(clap(0.5, 900, 12000, 0.14, 25, (0, 0.008, 0.017, 0.027, 0.036)), 60, 0.2), -10),
-    ('snap', lambda: clap(0.25, 1800, 9000, 0.05, 26, (0, 0.005)), -13),
-    ('perc', lambda: trim(bp(metal(0.2, mult=1.6), 1200, 7000) * env(0.2, 0.03)), -17),
-    ('big snare', lambda: room(mix(snare(195, 240, 1.2, 0.09, 0.2, 800, 14000, 1.0, 2.5, 0.7, 27), clap(0.5, 900, 12000, 0.16, 28) * 0.5), 110, 0.28), -8),
+    ('808 kick', lambda: mix(P('bd_boom', 1.3), bass_808(mtof(31), 1.3, 3.2, 0.5, 0.5) * 0.35), -7),
+    ('snare', lambda: A(A(P('sn_zome', 0.35), 8), 4, 7000), -9),
+    ('hat', lambda: A(P('hat_star', 0.2), 3, 6000), -19),
+    ('open hat', lambda: A(P('hat_gump', 0.45), 5, 6000), -19.5),
+    ('punch kick', lambda: A(P('bd_tek', 0.45), 3), -7),
+    ('clap', lambda: room(A(A(claps((1, 4, 6), (0, 8, 17), 0.5), 4), 6, 7000), 60, 0.2), -10),
+    ('snap', lambda: P('perc_snap', 0.25), -13),
+    ('perc', lambda: A(V(f'{VH}Woodblock/wood_click_f_rr1.wav', 0.2, hp=500), 6), -17),
+    ('big snare', lambda: room(A(RS.layer((real_snare(0.5), 1, 0), (claps((2, 5), (0, 10), 0.5), 0.55, 3), (P('sn_dub', 0.4), 0.35, 0)), 3), 110, 0.28), -8),
     ('808 tom', lambda: tom(130, 80, 0.45, 0.9, 27, 0.05), -10),
-    ('impact', lambda: impact(), -10),
-    ('crash', lambda: cymbal(2.0, 0.8, 3500, 29), -14),
+    ('impact', lambda: mix(P('misc_cineboom', 2.0, fade_ms=300), V(f'{VH}Clash Cymbals 1/cymbal_crash1_ff2.wav', 2.0, fade_ms=400) * 0.25), -10),
+    ('crash', lambda: V(f'{VH}Suspended Cymbal 1/susCymb1_hit_stick_f1.wav', 2.0, fade_ms=400), -14),
     ('808 bass', lambda: bass_808(mtof(31), 1.8), -8),
     ('dark stab', lambda: stab_chord(supersaw, 55, (0, 3, 7, 10), 0.9), -11),
-    ('vox', lambda: syllable('vyeah', mtof(67)), -10),
+    ('strings', lambda: A(real_chord('strings', 43, (0, 7, 12, 15), 1.6), 4), -10),
     ('growl', lambda: growl(1, mtof(31), 0.6), -9),
   ],
 }
 
 # Instruments used by the songs: (builder, MIDI roots, output rate)
-INSTRUMENTS = {
+SYNTH_INSTRUMENTS = {
   'sub':      (lambda m: sub_bass(mtof(m)), (33, 45), 22050),
   'b808':     (lambda m: bass_808(mtof(m)), (28, 40), 22050),
-  'upright':  (lambda m: upright(mtof(m)), (33, 45), 32000),
   'techbass': (lambda m: techbass(mtof(m)), (29, 41), 32000),
   'donk':     (lambda m: donk(mtof(m)), (41, 53), 32000),
   'reese':    (lambda m: reese(mtof(m)), (33, 45), 32000),
@@ -486,15 +558,10 @@ INSTRUMENTS = {
   'gr2':      (lambda m: growl(2, mtof(m)), (31,), 32000),
   'gr3':      (lambda m: growl(3, mtof(m), 0.5), (31,), 32000),
   'gr4':      (lambda m: growl(4, mtof(m)), (31,), 32000),
-  'piano':    (lambda m: piano(mtof(m)), (48, 60, 72), 44100),
-  'ep':       (lambda m: fm_ep(mtof(m), 2.4), (45, 57, 69), 32000),
-  'vibes':    (lambda m: vibes(mtof(m)), (69, 81), 32000),
   'supersaw': (lambda m: supersaw(mtof(m)), (57, 69, 81), 44100),
   'pluck':    (lambda m: pluck(mtof(m)), (57, 69, 81), 44100),
   'pad':      (lambda m: pad(mtof(m)), (45, 57, 69), 32000),
-  'bell':     (lambda m: bell(mtof(m)), (69, 81), 44100),
-  'flute':    (lambda m: flute(mtof(m)), (69, 81), 32000),
-  'strings':  (lambda m: strings(mtof(m)), (57, 69, 81), 32000),
+  # kept for songs a player built with a voice or horn picked on purpose; the stock songs swap them (js/music.js CLEAN)
   'brass':    (lambda m: brass(mtof(m)), (57, 69), 44100),
   'choir':    (lambda m: choir(mtof(m)), (57, 69), 32000),
   'vah':      (lambda m: syllable('vah', mtof(m)), (62, 74), 44100),
@@ -505,6 +572,10 @@ INSTRUMENTS = {
   'chipoo':   (lambda m: syllable('chipoo', mtof(m)), (70, 78), 44100),
   'chipah':   (lambda m: syllable('chipah', mtof(m)), (70, 78), 44100),
 }
+REAL_RATE = {'upright': 32000, 'bassgtr': 32000, 'piano': 32000, 'hpiano': 32000, 'ep': 32000, 'vibes': 32000, 'flute': 32000, 'strings': 32000}  # 16 kHz of bandwidth is plenty; keeps the first load quick
+INSTRUMENTS = dict(SYNTH_INSTRUMENTS)
+for _n, _tbl in REAL.items():
+    INSTRUMENTS[_n] = ((lambda n: lambda m: real_note(n, m))(_n), tuple(e[2] for e in _tbl), REAL_RATE.get(_n, 44100))
 
 
 def miss_scratch(dur=0.22):
@@ -530,6 +601,15 @@ def crowd(dur=2.8):
     x *= np.minimum(1, t / 0.15) * np.minimum(1, (dur - t) / 0.9)
     return fade(hp(x, 180), 60)
 
+def vinyl_bed(dur=4.0, xf=0.5):
+    """Real vinyl surface noise (Sonic Pi vinyl_hiss, CC0), crossfaded end-to-start so it loops without a click."""
+    x = P('vinyl_hiss', None, fade_ms=0)
+    n, k = int(dur * SR), int(xf * SR)
+    while len(x) < n + k: x = np.concatenate([x, x])
+    body, tail = x[k:n + k].copy(), x[n:n + k]
+    w = np.linspace(0, 1, k); body[-k:] = body[-k:] * (1 - w) + x[:k] * w
+    return body * 0.5
+
 def vinyl(dur=4.0):
     r = np.random.default_rng(30); x = lp(noise(dur, 31), 6000) * 0.012
     for _ in range(int(dur * 9)):
@@ -547,18 +627,27 @@ def main():
     for kit, pads in KITS.items():
         names = []
         for i, (name, fn, rms_db) in enumerate(pads):
-            x = norm(taper(fn()), -1.0, rms_db)
-            fname = f'{i + 1:02d}-{name.replace(" ", "-")}.wav'
+            fname = f'{i + 1:02d}-{name.replace(" ", "-")}.wav'; USER[0] = f'kits/{kit}/{fname}'
+            x = taper(fn()); real = any(USER[0] in u for u in RS.USED.values())
+            tonal = name in ('keys', 'strings', 'stab', 'pizz', 'sub', 'bass', '808 bass', 'dark stab', 'growl')  # chords and basses are never clipped
+            if real and not tonal: x, drive = loud(x, -1.0, rms_db, max_drive=3.0 if name in ('impact', 'crash') else 5.5)
+            else: x, drive = norm(x, -1.0, rms_db), 0
+            if drive: print(f'  {kit}/{name}: transient soft-clipped (drive {drive}) to reach {rms_db} dB')
             save(os.path.join(OUT, 'kits', kit, fname), x)
             names.append({'name': name.upper(), 'file': fname})
         manifest['kits'][kit] = names
     for inst, (fn, roots, rate) in INSTRUMENTS.items():
         for m in roots:
+            USER[0] = f'inst/{inst}-{m}.wav'
             x = taper(fn(m), 0.7); x = x / (np.abs(x).max() + 1e-9) * 10 ** (-3.0 / 20)
             save(os.path.join(OUT, 'inst', f'{inst}-{m}.wav'), x, rate)
         manifest['inst'][inst] = list(roots)
-    for name, x, rate in (('vinyl', vinyl(), 32000), ('riser', norm(riser(), -3), 44100), ('impact', norm(taper(impact(), 0.6), -2), 44100),
-                          ('miss', norm(miss_scratch(), -4), 24000), ('crowd', norm(crowd(), -4), 22050), ('scratch', norm(scratch_src(), -3), 24000)):
+    USER[0] = 'fx/riser.wav'; real_riser = mix(fit(cymbal_swell(4.0), int(4.0 * SR)), fit(riser(4.0), int(4.0 * SR)) * 0.5)
+    USER[0] = 'fx/rewind.wav'; real_rewind = norm(P('vinyl_rewind', 1.2, fade_ms=60), -4)
+    USER[0] = 'fx/impact.wav'; real_impact = mix(P('misc_cineboom', 2.0, fade_ms=300), V(f'{VH}Clash Cymbals 1/cymbal_crash1_ff2.wav', 2.0, fade_ms=400) * 0.3)
+    USER[0] = 'fx/vinyl.wav'; real_vinyl = vinyl_bed(); _old = vinyl(); real_vinyl *= np.sqrt(np.mean(_old ** 2) / np.mean(real_vinyl ** 2))  # same level as the old synthetic bed
+    for name, x, rate in (('vinyl', real_vinyl, 32000), ('riser', norm(real_riser, -3), 44100), ('impact', norm(taper(real_impact, 0.6), -2), 44100),
+                          ('rewind', real_rewind, 44100), ('miss', norm(miss_scratch(), -4), 24000), ('crowd', norm(crowd(), -4), 22050), ('scratch', norm(scratch_src(), -3), 24000)):
         save(os.path.join(OUT, 'fx', name + '.wav'), x, rate); manifest['fx'].append(name)
     # v1 melodic chop banks stay available as beat-pad kits (same files, same pattern bank names)
     v1_names = ['ROOT', 'MINOR', 'FIFTH', 'SEVENTH', 'OCTAVE', 'STAB', 'RESPONSE', 'BELL', 'CHOP A', 'CHOP B', 'CHOP C', 'CHOP D', 'LOW', 'MID', 'HIGH', 'FX']
@@ -569,6 +658,10 @@ def main():
     with open(os.path.join(ROOT, 'js', 'sounds-manifest.js'), 'w') as f:
         f.write('/* Generated by tools/make_sounds.py. Do not edit by hand. */\nwindow.ORBIT_SOUNDS = ' + json.dumps(js) + ';\n')
     json.dump(manifest, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1)
+    RS.credits_md(os.path.join(OUT, 'CREDITS.md'))
+    for n, rows in TUNING.items():  # how far each recording was from its note before tuning (cents)
+        worst = max(abs(m - e) for e, m in rows) * 100
+        print(f'  {n:8s} tuned {len(rows)} notes, largest correction {worst:.0f} cents', sorted(set(rows)))
     total = sum(os.path.getsize(os.path.join(b, f)) for b, _, fs in os.walk(OUT) for f in fs)
     print(f'wrote {sum(len(v) for v in manifest["kits"].values())} kit sounds, {sum(len(v) for v in manifest["inst"].values())} instrument samples, {len(manifest["fx"])} fx; {total / 1024:.0f} KB')
 

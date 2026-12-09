@@ -82,7 +82,7 @@ def build_source(v):
     out = os.path.join(DIST, f'ORBIT-DJ-v{v}-source.zip')
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         for base, dirs, files in os.walk(ROOT):
-            dirs[:] = sorted(d for d in dirs if d not in ('dist', 'node_modules', '.git'))
+            dirs[:] = sorted(d for d in dirs if d not in ('dist', 'node_modules', '.git', '.sample-cache', '__pycache__'))
             for f in sorted(files):
                 if f.startswith('.'):
                     continue
@@ -102,7 +102,9 @@ if __name__ == '__main__':
         names = z.namelist()
     assert 'index.html' in names, 'index.html must be at the ZIP root'
     assert sum(n.startswith('samples/') for n in names) == 48, 'expected 48 v1 chop samples'
-    assert sum(n.startswith('sounds/') and n.endswith('.wav') for n in names) == 112, 'expected 112 sounds'
+    man = json.load(open(os.path.join(ROOT, 'sounds', 'manifest.json')))
+    want = sum(len(v) for v in man['kits'].values()) + sum(len(v) for v in man['inst'].values()) + len(man['fx'])  # 143 in v4.6
+    assert sum(n.startswith('sounds/') and n.endswith('.wav') for n in names) == want, f'expected {want} sounds'
     assert sum(n.startswith('tracks/') and n.endswith('.mp3') for n in names) == 7, 'expected 7 deck tracks'
     for p in (netlify_zip, standalone, source):
         print(f'{os.path.relpath(p, ROOT)}  {os.path.getsize(p) / 1024:.0f} KB')

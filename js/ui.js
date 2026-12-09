@@ -831,7 +831,7 @@
     $('#set-offset').value = E.offsetMs; $('#set-offset-out').textContent = (E.offsetMs > 0 ? '+' : '') + E.offsetMs + ' ms';
     $('#set-silent').checked = E.silentSwitchFix;
     renderAudioStatus();
-    $('#version-line').textContent = 'ORBIT DJ v' + O.VERSION + ' · free & open source · original sounds only';
+    $('#version-line').textContent = 'ORBIT DJ v' + O.VERSION + ' · free & open source · original songs, CC0 recordings';
   }
   function renderAudioStatus() {
     const s = E.status();

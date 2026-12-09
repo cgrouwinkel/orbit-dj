@@ -11,8 +11,8 @@
   const TEMPO = { house: 126, basshouse: 126, garage: 132, dubstep: 140, trap: 140, boombap: 88, soul: 96 };
   const TITLES = { house: 'Neon Pressure', basshouse: 'Glass Horizon', garage: 'Two-Step Tonic', dubstep: 'Final Frequency', trap: 'Night Shift', boombap: 'The First Groove', soul: 'Basement Bounce' };
   const SECTIONS = { intro: 'INTRO', verse: 'VERSE', build: 'BUILD', drop: 'DROP', break: 'BREAKDOWN', drop2: 'BIG DROP', outro: 'OUTRO' };
-  const SOUND_NAMES = { sub: 'Sub', b808: '808', upright: 'Upright', techbass: 'Tech bass', donk: 'Donk', reese: 'Reese', piano: 'Piano', ep: 'Electric piano', supersaw: 'Supersaw', strings: 'Strings', brass: 'Brass', pad: 'Pad',
-    pluck: 'Pluck', bell: 'Bell', flute: 'Flute', vibes: 'Vibes', vah: 'Voice “ah”', voh: 'Voice “oh”', chipoo: 'Chipmunk “oo”', chipah: 'Chipmunk “ah”', choir: 'Choir' };
+  const SOUND_NAMES = { sub: 'Sub', b808: '808', upright: 'Upright bass', bassgtr: 'Bass guitar', techbass: 'Tech bass', donk: 'Donk', reese: 'Reese', piano: 'Upright piano', hpiano: 'House piano (FM)', ep: 'Electric piano (FM)', supersaw: 'Supersaw', strings: 'Strings', brass: 'Brass', pad: 'Pad',
+    pluck: 'Pluck', pizz: 'Pizzicato strings', bell: 'Glockenspiel', flute: 'Flute', vibes: 'Vibraphone', vah: 'Voice “ah”', voh: 'Voice “oh”', chipoo: 'Chipmunk “oo”', chipah: 'Chipmunk “ah”', choir: 'Choir' };
   const KITS = { '': 'Song’s own kit', dusty: 'Dusty Kit', club: 'Club Kit', midnight: 'Midnight 808' };
   const ROLES = ['bass', 'keys', 'lead', 'vocal'], PARTS = ['drums', 'bass', 'keys', 'lead', 'vocal'];
   const DEFAULT_ROWS = () => [['intro', 4], ['verse', 8], ['build', 4], ['drop', 8], ['break', 4], ['drop2', 8], ['outro', 4]].map(([sec, bars]) => ({ sec, bars, drums: 'style' }));

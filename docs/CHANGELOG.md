@@ -1,5 +1,28 @@
 # ORBIT DJ — Changelog
 
+## v4.6.0 — 2026-12-08 (real recorded sounds, songs that build and drop)
+
+Owner feedback: "music still sucks": it sounded cheap and fake, like a toy ringtone; nothing built or dropped in a special way; the genres sounded like toy music. She chose real recorded samples (free, open licence) over AI-made songs or her own imports.
+
+### Recorded sounds
+- **Drums and percussion are real recordings now:** acoustic kick, snares, hand claps (stacked like a studio clap), hi-hats, toms, congas, cowbell, tambourine, shaker, claves, cymbals, house and techno kicks, an 808-style boom, finger snap, vinyl scratch, rewind and surface noise.
+- **Keys and instruments are real recordings:** upright piano, the FM electric piano and FM "house piano" of a Yamaha TX81Z, vibraphone, glockenspiel, flute, violin and cello sections, pizzicato violins, a double bass and a bass guitar. Each recorded note was measured and tuned to its exact pitch (largest correction 33 cents).
+- **The toy sounds are out of the stock songs.** The synthesized voices were already swapped out; their lines and the synth plucks now go to a real instrument chosen per genre: FM electric piano in tech house, house piano in bass house and garage, pizzicato strings in garage, violins in dubstep, glockenspiel (an octave up, where a real one sounds), pizzicato and strings in trap, vibraphone in soul. Synth basses, supersaws and growls stay: on the records in these genres they are synthesizers too.
+- Every recording is CC0 (public-domain dedication) from five free libraries: the Sonic Pi sample library (freesound.org recordings), the Versilian Community Sample Library, the Versilian Chamber Orchestra 2 Community Edition, D. Smolken's double bass and Karoryfer's Growlybass. No commercial packs, records or artists. `sounds/CREDITS.md` lists each recording and where it is used. `tools/make_sounds.py` fetches them from GitHub at pinned commits and processes them; the app ships the processed files and downloads nothing at run time.
+- Real hits are peakier and darker than synthesized ones, so the build soft-clips the first spike of drum hits (as producers clip drums) to keep them as loud as before, lifts the highs of darker recordings with measured EQ, and adds harmonics to the basses so the bass line still comes through a phone speaker. Hi-hats stay at the same level as v4.5 (owner: no bright, loud hats). Each genre's music / bass / drums balance was re-set to within about 1–2 dB of v4.5.
+- The club kit's kick is two real kicks layered (a house kick's click and body over a second kick's low end), so it lands like the old one and imported-audio analysis still finds beat 1 on it.
+- Download: the sound library is 13.8 MB (v4.5: 11 MB); instruments are stored at 32 kHz where nothing above 16 kHz matters, so Start Set stays quick.
+- New instruments in the song builder: Bass guitar, House piano (FM), Pizzicato strings. Beat pad: the dusty kit's VOX pad is now STRINGS, the club kit's is PIZZ, the midnight kit's is STRINGS (the deck sampler's VOX pad is now PIZZ).
+
+### Builds and drops
+- **Club genres (house, bass house, garage, dubstep, trap):** through the build the music thins out under a rising filter sweep, the drums thin with it over the last two bars, the snare roll climbs in pitch, a real cymbal swell rises underneath, the last beat before the drop goes silent, then the drop lands with an impact and everything back at full range. The same happens out of the breakdown into the second drop.
+- **Boom bap and soul:** the band closes in as if behind a door during the build, a record rewind fills the last beat, then the hook comes in clear.
+- The seven deck songs were re-rendered with the new sounds and transitions.
+
+### Tests changed (and why)
+- `tests/qa.js` "Start Set unlocks audio and runs": waits for the set to start (up to 2 s) and requires it within 1.5 s, instead of checking at a fixed 500 ms. The recorded instruments are bigger files; measured on the test machine, Start Set took 365–569 ms (v4.5: 365–421 ms).
+- `tests/qa.js` "Every sound file loads and decodes": 191 files (v4.5: 160). `tools/build.py` now counts sound files from the manifest (143) instead of a fixed 112.
+
 ## v4.5.1 — 2026-12-08 (close buttons at the top of every dialog)
 
 Owner request: "make the close buttons at the top instead of the bottom right so users can more easily access and close them" (screenshot: Quick Play in Cyber Aero, Close at the bottom right, below a long song list).

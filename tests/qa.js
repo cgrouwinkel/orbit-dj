@@ -38,10 +38,14 @@ const autoPlay = page => page.evaluate(() => new Promise(res => {
   let { ctx, page } = await newPage(browser);
   check('No audio context before a gesture', await page.evaluate(() => ORBIT.engine.ctx === null));
   check('Beat pad kit bytes prefetched before audio unlock', await page.evaluate(() => Promise.all(ORBIT.assets.kitPaths(ORBIT.beatpad.kit).map(p => ORBIT.assets.fetch(p))).then(() => true, () => false)));
+  const tStart = Date.now();
   await page.click('#btn-start');
-  await page.waitForTimeout(500);
+  // v4.6: recorded instruments are bigger files than the old synthesized ones, so wait for the set to start (up to 2 s)
+  // instead of a fixed 500 ms, and check it starts within 1.5 s
+  await page.waitForFunction(() => ORBIT.game.state === 'running', null, { timeout: 2000 }).catch(() => {});
+  const bootMs = Date.now() - tStart; await page.waitForTimeout(100);
   const boot = await page.evaluate(() => ({ state: ORBIT.engine.ctx && ORBIT.engine.ctx.state, game: ORBIT.game.state, music: ORBIT.music.playing, mode: ORBIT.music.mode }));
-  check('Start Set unlocks audio and runs', boot.state === 'running' && boot.game === 'running', boot);
+  check('Start Set unlocks audio and runs (within 1.5 s, sounds loading included)', boot.state === 'running' && boot.game === 'running' && bootMs < 1500, Object.assign({ ms: bootMs }, boot));
   check('Backing music runs in set mode with guide drums', boot.music && boot.mode === 'set', boot);
   check('Count-in lead-in is at least 4 beats', await page.evaluate(() => ORBIT.game.leadIn >= 4 * 60 / ORBIT.game.bpm()));
   await page.evaluate(() => ORBIT.game.stop());
@@ -50,7 +54,7 @@ const autoPlay = page => page.evaluate(() => new Promise(res => {
     Object.values(S.kits).forEach(k => k.forEach(d => paths.push(d.path))); paths.push(...A.allInstPaths(), ...Object.values(S.fx));
     await A.ensure(paths); return { total: paths.length, decoded: paths.filter(p => A.get(p)).length };
   });
-  check('Every sound file loads and decodes (kits, instruments, fx, v1 chops)', lib.total === 160 && lib.decoded === lib.total, lib);
+  check('Every sound file loads and decodes (kits, instruments, fx, v1 chops)', lib.total === 191 && lib.decoded === lib.total, lib); // v4.6: 96 kit pads, 88 instrument notes, 7 fx
 
   current = 'Music + charts';
   const follow = await page.evaluate(async () => {

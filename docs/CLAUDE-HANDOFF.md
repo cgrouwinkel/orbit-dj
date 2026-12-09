@@ -1,4 +1,4 @@
-# ORBIT DJ — Claude handoff (after v4.5.1, 2026-12-08)
+# ORBIT DJ — Claude handoff (after v4.6.0, 2026-12-08)
 
 ## Source of truth
 - This source bundle (`ORBIT-DJ-v2.1.0-source.zip`) replaces earlier bundles and `ORBIT-Arcade-Final-Prototype.zip`.
@@ -37,6 +37,13 @@ Sounds: `python3 tools/make_sounds.py` regenerates `sounds/` and `js/sounds-mani
 - She personally wants to learn the beat pad, but to sell the idea the product should lean on **gamifying standard two-deck controller mixing**. Treat the Mix tab's lessons, gigs and Club Night as the core game from here; keep the beat pad as the second track.
 - Research note: gamified pad-drumming training is an established product category (Melodics, founded 2014, partnered with Pioneer DJ). One search did not surface an equivalent game for two-deck mixing; that is not proof none exists.
 - Tone she asked for: humour. Most DJs start out messing about at home for their friends; the first venue is that, and the first locked-in streak is the "ohhhh" moment.
+
+## v4.6 recorded sounds, builds and drops
+- `tools/make_sounds.py` builds the whole library; recorded parts come through `tools/real_samples.py`, which fetches CC0 files from GitHub at pinned commits into `tools/.sample-cache` (git-ignored, ~120 MB) and writes `sounds/CREDITS.md`. Only CC0 / public-domain sources. Do not add commercial packs, the unlicensed TR-808 set that circulates on GitHub, or Sonic Pi's `loop_*` breaks (the Amen loop is a copyrighted recording).
+- After changing sounds or `js/music.js`, re-render the songs: `ONLY=neon,glass,tonic node tools/render_tracks.js http://127.0.0.1:8710` (about 2.5 min per song; run in chunks of three, a long background run gets killed). Then check `tests/music-levels.js`, and the brightness / peak / hat / melody checks in `tests/qa.js` and `tests/qa-v4.js`: they are tight (soul 1.54 % above 8 kHz against a 1.5 % floor; dusty hat 8.9 kHz against 9 kHz).
+- Owner hears this on an iPhone speaker: basses get added harmonics, darker recordings get measured high-shelf EQ, drum hits are soft-clipped to reach their loudness. Per-genre `air` (session high shelf) and `clean` (which real instrument plays the old voice / pluck / brass lines) live on each style in `js/music.js`.
+- Transitions are `transition()` in `js/music.js`: club genres get a high-pass sweep, a gate on the last beat and riser/impact on a separate fx bus; boom bap and soul get a closing low-pass and a record rewind. Any section start other than a build resets filters and gate, so song-builder songs cannot get stuck silent.
+- No CC0 vocal chops were reachable, so the stock songs still have no voices. Options if the owner wants vocals: her own recorded voice through Import, or ElevenLabs-generated one-shots (her credits, her call).
 
 ## v4.5.1 dialog close buttons
 - Pattern for any new dialog: put `<div class="sheet-top"><button class="icon-btn sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>` as the first child of `.sheet`. `.sheet-top` is sticky with zero height, so content does not move and the X stays in view while the sheet scrolls. Do not add a bottom button that only closes.

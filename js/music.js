@@ -31,7 +31,8 @@
   const STYLES = {
     // ---------------------------------------------------------------- tech house: rolling bass riff, tops, pitched vocal hook
     house: {
-      label: 'Tech house', mix: { melody: 8.5, bass: -1, drums: 0 }, kit: 'club', swing: 0.06, level: 1, duck: 0.5, duckBass: 0.65,
+      air: { melody: 4, drums: 2.5 }, label: 'Tech house', mix: { melody: 6.5, bass: -1, drums: 1 }, kit: 'club', swing: 0.06, level: 1, duck: 0.5, duckBass: 0.65,
+      clean: { voh: 'ep', vhey: 'ep', pluck: 'ep' },
       inst: ['techbass', 'pluck', 'voh', 'vhey', 'supersaw'],
       pads: { kick: 0, snare: 1, hat: 3, ohat: 3, fx: 15, count: 6, roll: 5 },
       chords: [[53, 56, 60, 63], [53, 56, 60, 63], [49, 53, 56, 60], [51, 55, 58, 63], [53, 56, 60, 63], [49, 53, 56, 60], [56, 60, 63, 67], [51, 55, 58, 63]],
@@ -66,7 +67,8 @@
 
     // ---------------------------------------------------------------- bass house: bouncy donk bass, chipmunk vocal chops, piano stabs
     basshouse: {
-      label: 'Bass house', mix: { melody: 8, bass: -1, drums: 0 }, kit: 'club', swing: 0.1, level: 1, duck: 0.55, duckBass: 0.7,
+      air: { melody: 3, drums: 0 }, label: 'Bass house', mix: { melody: 3.5, bass: -1, drums: 1.5 }, kit: 'club', swing: 0.1, level: 1, duck: 0.55, duckBass: 0.7,
+      clean: { vah: 'hpiano', vee: 'hpiano', vyeah: 'hpiano', piano: 'hpiano' },
       inst: ['donk', 'sub', 'piano', 'vah', 'vee', 'vyeah', 'supersaw'],
       pads: { kick: 0, snare: 1, hat: 3, ohat: 3, fx: 15, count: 6, roll: 5 },
       chords: [[53, 56, 60, 65], [53, 56, 60, 65], [53, 56, 61, 65], [51, 55, 58, 63], [53, 56, 60, 65], [53, 56, 61, 65], [51, 56, 60, 63], [51, 55, 58, 63]],
@@ -104,7 +106,8 @@
 
     // ---------------------------------------------------------------- UK garage: 2-step drums, pumping piano, chopped vocal phrase, sub + reese
     garage: {
-      label: 'UK garage', mix: { melody: 4, bass: -2.5, drums: 1 }, kit: 'club', swing: 0.2, level: 1, duck: 0.45, duckBass: 0.3, bed: 'vinyl',
+      air: { melody: 6, drums: 7 }, label: 'UK garage', mix: { melody: 4, bass: -2.5, drums: 1 }, kit: 'club', swing: 0.2, level: 1, duck: 0.45, duckBass: 0.3, bed: 'vinyl',
+      clean: { vah: 'pizz', voh: 'pizz', vee: 'pizz', vyeah: 'pizz', piano: 'hpiano' },
       inst: ['piano', 'sub', 'reese', 'vah', 'voh', 'vee', 'vyeah', 'supersaw'],
       pads: { kick: 4, snare: 5, hat: 2, ohat: 3, fx: 15, count: 6, roll: 5 },
       chords: [[50, 54, 57, 61, 64], [49, 52, 57, 61, 64], [52, 56, 59, 64], [54, 57, 61, 64], [50, 54, 57, 61, 64], [49, 52, 57, 61, 64], [52, 56, 59, 64], [54, 57, 61, 64]],
@@ -143,7 +146,8 @@
 
     // ---------------------------------------------------------------- dubstep: melodic intro and build, then growl-bass call and response at half time
     dubstep: {
-      label: 'Dubstep', mix: { melody: 7.5, bass: 0, drums: 2 }, kit: 'midnight', swing: 0, level: 1, duck: 0.35, duckBass: 0,
+      air: { melody: 0, drums: 0 }, label: 'Dubstep', mix: { melody: 11.5, bass: 0, drums: 4 }, kit: 'midnight', swing: 0, level: 1, duck: 0.35, duckBass: 0,
+      clean: { vah: 'strings', vee: 'strings', vyeah: null, pluck: 'piano' },
       inst: ['supersaw', 'sub', 'gr1', 'gr2', 'gr3', 'gr4', 'vah', 'vee', 'vyeah', 'pluck'],
       pads: { kick: 4, snare: 8, hat: 2, ohat: 3, fx: 11, count: 6, roll: 1 },
       chords: [[55, 58, 62, 67], [55, 58, 63, 67], [53, 58, 62, 65], [53, 57, 60, 65], [55, 58, 62, 67], [55, 58, 63, 67], [53, 58, 62, 65], [53, 57, 60, 65]],
@@ -185,7 +189,8 @@
 
     // ---------------------------------------------------------------- trap: gliding 808s, hi-hat rolls, dark bell motif
     trap: {
-      label: 'Trap', mix: { melody: 1, bass: -1, drums: 1.5 }, kit: 'midnight', swing: 0, level: 1, duck: 0.25, duckBass: 0,
+      air: { melody: 3, drums: 1 }, label: 'Trap', mix: { melody: 4, bass: -1, drums: 2.5 }, kit: 'midnight', swing: 0, level: 1, duck: 0.25, duckBass: 0,
+      clean: { brass: 'strings', pluck: 'pizz' },
       inst: ['b808', 'bell', 'piano', 'choir', 'flute', 'brass', 'pluck'],
       pads: { kick: 4, snare: 1, hat: 2, ohat: 3, fx: 11, count: 6, roll: 1 },
       chords: [[55, 58, 62], [55, 58, 62], [51, 55, 58, 62], [50, 54, 57, 60], [55, 58, 62], [55, 58, 62], [51, 55, 58, 62], [50, 54, 57, 60]],
@@ -209,7 +214,7 @@
         if (drums && bar % 4 === 1 && step === 6) for (let i = 1; i < 4; i++) H.d(2, t + i * u / 2, 0.3 + 0.07 * i);
         if (drums && bar % 4 === 3 && step === 14) for (let i = 1; i < 6; i++) H.d(2, t + i * u / 3, 0.28 + 0.06 * i, { tune: i });
         if (drums && bar % 2 === 0 && step === 11) H.d(2, t, 0.3);
-        for (const [s, m, len] of this.motif[bar % 4]) if (s === step) { H.n('melody', 'bell', m, t, len, 0.62, { send: 0.4, echo: 0.2 }); if (hook) H.n('melody', 'piano', m - 12, t, len, 0.45, { send: 0.25 }); }
+        for (const [s, m, len] of this.motif[bar % 4]) if (s === step) { H.n('melody', 'bell', m + 12, t, len, 0.55, { send: 0.4, echo: 0.2 }); /* a real glockenspiel lives an octave up */ if (hook) H.n('melody', 'piano', m - 12, t, len, 0.45, { send: 0.25 }); }
         if (step === 0) { H.c('melody', 'choir', ch, t, 3.8, brk ? 0.5 : 0.36, { attack: 0.12, release: 0.5, send: 0.4 }); H.n('melody', 'piano', ch[0] - 12, t, 2, 0.6); }
         if (hook && step === 0) H.n('melody', 'flute', this.line[bar % 4], t, 3.5, 0.42, { attack: 0.08, send: 0.4, release: 0.3 });
         if (hook && (step === 0 || step === 10)) H.c('melody', 'brass', [ch[0] - 12, ch[0]], t, 0.4, 0.5, { send: 0.2 });
@@ -220,7 +225,7 @@
 
     // ---------------------------------------------------------------- boom bap: a jazzy "sample" (keys, vibes, flute) chopped over swung, crunchy drums
     boombap: {
-      label: 'Dusty boom bap', mix: { melody: 1, bass: 3, drums: 2 }, kit: 'dusty', swing: 0.16, level: 1, duck: 0, bed: 'vinyl',
+      air: { melody: 4, drums: 0 }, label: 'Dusty boom bap', mix: { melody: 3, bass: 5, drums: 7 }, kit: 'dusty', swing: 0.16, level: 1, duck: 0, bed: 'vinyl',
       inst: ['ep', 'vibes', 'flute', 'upright', 'brass', 'strings'],
       pads: { kick: 0, snare: 1, hat: 2, ohat: 3, fx: 11, count: 5 },
       chords: [[57, 60, 64, 67, 71], [54, 57, 60, 64], [53, 57, 60, 64], [56, 62, 67], [53, 57, 60, 64], [53, 59, 64], [52, 55, 59, 64], [56, 62, 67]],
@@ -253,7 +258,7 @@
 
     // ---------------------------------------------------------------- chipmunk soul: pitched-up vocal chops, piano, strings and horns over hard drums
     soul: {
-      label: 'Soul', mix: { melody: 0, bass: 1.5, drums: 1.5 }, kit: 'dusty', swing: 0.08, level: 1, duck: 0, bed: 'vinyl',
+      air: { melody: 8, drums: 6.5 }, label: 'Soul', mix: { melody: -1.5, bass: 3, drums: 1.5 }, kit: 'dusty', swing: 0.08, level: 1, duck: 0, bed: 'vinyl',
       inst: ['chipoo', 'chipah', 'piano', 'upright', 'strings', 'brass', 'choir'],
       pads: { kick: 0, snare: 1, hat: 2, ohat: 3, fx: 11, count: 5 },
       chords: [[56, 60, 61, 65], [56, 58, 61, 65], [54, 58, 61, 65], [56, 58, 61, 63], [54, 58, 61, 65], [56, 60, 63], [53, 56, 60, 63], [53, 56, 58, 61]],
@@ -265,10 +270,10 @@
         [[0, 'chipoo', 75, 1], [4, 'chipah', 72, 0.5], [6, 'chipoo', 75, 0.5], [8, 'chipoo', 80, 1.5], [14, 'chipah', 80, 0.25], [15, 'chipah', 80, 0.25]]],
       line: [77, 75, 72, 73],
       drums: {
-        A: { kick: [[0, 1, 0], [6, 0.6, 2], [8, 0.9, 0], [10, 0.7, 1]], snare: [[4, 1, 0], [12, 1, 0]], hat: eighths(0.58, 0.44, 2, 1), perc: [[4, 0.6, 9, 6], [12, 0.6, 9, 6], [2, 0.3, 9, 10], [6, 0.3, 9, 10], [10, 0.3, 9, 10], [14, 0.3, 9, 10]], fx: [[0, 0.5, 1, 11, 'first']] },
+        A: { kick: [[0, 1, 0], [6, 0.6, 2], [8, 0.9, 0], [10, 0.7, 1]], snare: [[4, 1, 0], [12, 1, 0]], hat: eighths(0.58, 0.44, 2, 1), perc: [[4, 0.42, 9, 6], [12, 0.42, 9, 6], [2, 0.3, 9, 10], [6, 0.3, 9, 10], [10, 0.3, 9, 10], [14, 0.3, 9, 10]], fx: [[0, 0.5, 1, 11, 'first']] },
         B: { kick: [[0, 1, 0], [3, 0.6, 2], [8, 0.9, 0], [10, 0.75, 1], [11, 0.5, 2]], snare: [[4, 1, 0], [12, 1, 0]], hat: eighths(0.58, 0.44, 2, 1), ohat: [[6, 0.4, 9], [14, 0.4, 9]],
-          perc: [[4, 0.65, 9, 6], [12, 0.65, 9, 6]].concat([0, 2, 4, 6, 8, 10, 12, 14].map(s => [s, 0.3, 9, 10]), [1, 3, 5, 7, 9, 11, 13, 15].map(s => [s, 0.2, 9, 7])), fx: [[0, 0.55, 1, 11, 'first']] },
-        F: { kick: [[0, 1, 0], [8, 0.9, 0]], snare: [[4, 1, 0], [12, 0.9, 0], [13, 0.55, 2], [14, 0.75, 2], [15, 0.95, 2]], hat: eighths(0.58, 0.44, 2, 1).slice(0, 6), perc: [[4, 0.6, 9, 6], [10, 0.7, 9, 9], [11, 0.75, 9, 8]] }
+          perc: [[4, 0.45, 9, 6], [12, 0.45, 9, 6]].concat([0, 2, 4, 6, 8, 10, 12, 14].map(s => [s, 0.3, 9, 10]), [1, 3, 5, 7, 9, 11, 13, 15].map(s => [s, 0.2, 9, 7])), fx: [[0, 0.55, 1, 11, 'first']] },
+        F: { kick: [[0, 1, 0], [8, 0.9, 0]], snare: [[4, 1, 0], [12, 0.9, 0], [13, 0.55, 2], [14, 0.75, 2], [15, 0.85, 2]], hat: eighths(0.58, 0.44, 2, 1).slice(0, 6), perc: [[4, 0.42, 9, 6], [10, 0.7, 9, 9], [11, 0.75, 9, 8]] }
       },
       play(c, L, bar, step, t, beat, H, X) {
         const ch = this.chords[bar], root = this.roots[bar], next = this.roots[(bar + 1) % 8], hook = X.full && X.sec !== 'break', brk = X.sec === 'break', build = X.sec === 'build';
@@ -354,9 +359,13 @@
   // ---------- user songs (song builder) ----------
   // M.song: { key (semitones), kit, swaps: { bass, keys, lead, vocal }, mutes: { drums, bass, keys, lead, vocal }, rows, beat: { kit, patterns } }
   const ROLE = { vah: 'vocal', voh: 'vocal', vee: 'vocal', vyeah: 'vocal', vhey: 'vocal', chipoo: 'vocal', chipah: 'vocal', choir: 'vocal',
-    pluck: 'lead', bell: 'lead', flute: 'lead', vibes: 'lead', piano: 'keys', ep: 'keys', supersaw: 'keys', strings: 'keys', brass: 'keys', pad: 'keys' };
+    pluck: 'lead', bell: 'lead', flute: 'lead', vibes: 'lead', pizz: 'lead', piano: 'keys', hpiano: 'keys', ep: 'keys', supersaw: 'keys', strings: 'keys', brass: 'keys', pad: 'keys' };
+  // The stock songs never play the synthesized voices or horns (owner: "cartoon character style horns"). Their lines go to
+  // recorded instruments chosen per genre (v4.6): FM electric piano in tech house, house piano in bass house, pizzicato
+  // strings in garage, a violin section in dubstep, glockenspiel and strings in trap, vibraphone in soul. null = left out.
   const CLEAN = { vah: 'pluck', voh: 'pluck', vee: 'pluck', vyeah: 'pluck', vhey: 'pluck', chipoo: 'vibes', chipah: 'vibes', choir: 'strings', brass: 'piano' };
-  const SOUNDS = { bass: ['sub', 'b808', 'upright', 'techbass', 'donk', 'reese'], keys: ['piano', 'ep', 'supersaw', 'strings', 'brass', 'pad'], lead: ['pluck', 'bell', 'flute', 'vibes'], vocal: ['vah', 'voh', 'chipoo', 'chipah', 'choir'] };
+  const cleanFor = S => (S && S.clean ? Object.assign({}, CLEAN, S.clean) : CLEAN);
+  const SOUNDS = { bass: ['sub', 'b808', 'upright', 'bassgtr', 'techbass', 'donk', 'reese'], keys: ['piano', 'hpiano', 'ep', 'supersaw', 'strings', 'brass', 'pad'], lead: ['pluck', 'pizz', 'bell', 'flute', 'vibes'], vocal: ['vah', 'voh', 'chipoo', 'chipah', 'choir'] };
   // Drum-pad categories, so a groove written for one kit can be played on another.
   const PADCAT = [[/KICK 2|PUNCH/, 'kick2'], [/KICK/, 'kick'], [/BIG SNARE/, 'snare2'], [/SNARE/, 'snare'], [/CLAP/, 'clap'], [/OPEN/, 'ohat'], [/HAT/, 'hat'], [/RIM|SNAP/, 'rim'], [/SHAKER|PERC/, 'shaker'],
     [/LOW TOM|CONGA LO|808 TOM/, 'tomlo'], [/HIGH TOM|CONGA HI/, 'tomhi'], [/TAMB|COWBELL/, 'tamb'], [/RIDE/, 'ride'], [/CRASH|IMPACT/, 'crash']];
@@ -403,10 +412,10 @@
   M.assetsFor = function (id, song) {
     const S = STYLES[resolve(id)], A = O.assets;
     let p = A.kitPaths((song && song.kit) || S.kit);
-    S.inst.forEach(n => { p = p.concat(A.instPaths(CLEAN[n] || n)); });
+    const cl = cleanFor(S); S.inst.forEach(n => { const m = n in cl ? cl[n] : n; if (m) p = p.concat(A.instPaths(m)); });
     if (song) { Object.values(song.swaps || {}).forEach(n => { if (n) p = p.concat(A.instPaths(n)); }); if (song.beat) p = p.concat(A.kitPaths(song.beat.kit)); }
     if (S.bed) p.push(A.fxPath(S.bed));
-    p.push(A.fxPath('riser'), A.fxPath('impact'));
+    p.push(A.fxPath('riser'), A.fxPath('impact'), A.fxPath('rewind'));
     return p.filter(Boolean);
   };
   // Sound for a rhythm-game lane in the current style (so player hits match the song's kit).
@@ -479,7 +488,20 @@
     const dl = c.createDelay(1.5), fb = c.createGain(), tone = c.createBiquadFilter(), hpf = c.createBiquadFilter();
     dl.delayTime.value = Math.min(1.4, 60 / M.bpm * 0.75); fb.gain.value = 0.38; tone.type = 'lowpass'; tone.frequency.value = 6000; hpf.type = 'highpass'; hpf.frequency.value = 350;
     s.echo.connect(dl); dl.connect(hpf); hpf.connect(tone); tone.connect(fb); fb.connect(dl); tone.connect(s.echoOut); s.echoOut.connect(s.melody);
-    s.melody.connect(s.dipM); s.dipM.connect(nodes.melody); s.bass.connect(s.dipB); s.dipB.connect(nodes.bass); s.drums.connect(nodes.drums);
+    // v4.6 transitions: a filter sweep through each build, a beat of silence before the drop, then everything at once.
+    // hp/lp on the music and drums are wide open except in builds; gate mutes the music for the pre-drop gap; risers and
+    // impacts go to fx, around the sweeps, so they carry through the gap.
+    const filt = (type, f) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = 0.7; return b; };
+    s.hpM = filt('highpass', 10); s.lpM = filt('lowpass', 20000); s.gate = c.createGain(); s.hpD = filt('highpass', 10); s.lpD = filt('lowpass', 20000);
+    s.fx = c.createGain();
+    // "air": a high shelf per style, as a mastering engineer would add. Recorded instruments are darker than the
+    // synthesized ones they replaced, and the owner has called the music muffled before (see tests/qa.js, "Not dull").
+    const air = (STYLES[M.style] && STYLES[M.style].air) || {}, shelf = g => { const b = c.createBiquadFilter(); b.type = 'highshelf'; b.frequency.value = 6000; b.gain.value = g || 0; return b; };
+    s.airM = shelf(air.melody); s.airD = shelf(air.drums);
+    s.melody.connect(s.hpM); s.hpM.connect(s.lpM); s.lpM.connect(s.airM); s.airM.connect(s.gate); s.gate.connect(s.dipM); s.dipM.connect(nodes.melody);
+    s.bass.connect(s.dipB); s.dipB.connect(nodes.bass);
+    s.drums.connect(s.hpD); s.hpD.connect(s.lpD); s.lpD.connect(s.airD); s.airD.connect(nodes.drums);
+    s.fx.connect(nodes.melody);
     return s;
   }
   const db = x => Math.pow(10, x / 20);
@@ -488,8 +510,8 @@
     if (!s || !E.ctx) return;
     const t = E.ctx.currentTime;
     if (s.bed) { try { s.bed.src.stop(t + 0.05); } catch (e) {} }
-    for (const k of ['melody', 'bass', 'drums']) { try { s[k].gain.cancelScheduledValues(t); s[k].gain.setTargetAtTime(0, t, 0.008); } catch (e) {} }
-    setTimeout(() => { for (const k of ['melody', 'bass', 'drums', 'dipM', 'dipB', 'echoOut']) { try { s[k].disconnect(); } catch (e) {} } }, 150);
+    for (const k of ['melody', 'bass', 'drums', 'fx']) { try { s[k].gain.cancelScheduledValues(t); s[k].gain.setTargetAtTime(0, t, 0.008); } catch (e) {} }
+    setTimeout(() => { for (const k of ['melody', 'bass', 'drums', 'dipM', 'dipB', 'echoOut', 'fx', 'hpM', 'lpM', 'gate', 'hpD', 'lpD', 'airM', 'airD']) { try { s[k].disconnect(); } catch (e) {} } }, 150);
   }
   function startBed(c, s, t) {
     const S = STYLES[M.style];
@@ -511,7 +533,7 @@
         if (U && U.mutes && U.mutes[role]) return;
         // Owner feedback (v4): the synthesized voices and brass sounded like cartoon horns. Songs now play those
         // lines on ordinary instruments unless a song-builder song picks a voice on purpose.
-        if (U && U.swaps && U.swaps[role]) inst = U.swaps[role]; else if (CLEAN[inst]) inst = CLEAN[inst];
+        if (U && U.swaps && U.swaps[role]) inst = U.swaps[role]; else { const cl = cleanFor(S); if (inst in cl) inst = cl[inst]; if (!inst) return; }
         if (U) midi += U.key || 0;
         Synth.inst(c, L[layer], inst, midi, t, { dur: beats * beat, vel, attack: o.attack, release: o.release, pan: o.pan, detune: o.detune, glide: o.glide,
           send: o.send === undefined ? (layer === 'melody' ? 0.15 : 0) : o.send, sendDest: L.rev, send2: o.echo, send2Dest: L.echo });
@@ -528,7 +550,7 @@
       d(pad, t, vel, o) { vel *= TOPS_LEVEL; if (M.mode === 'bare' || (X.src || 'style') !== 'style' || (M.song && M.song.mutes && M.song.mutes.drums)) return; const j = padIn(S.kit, kitOf(S), pad); if (j >= 0) Synth.kit(c, L.drums, kitOf(S), j, t, Object.assign({ vel }, o)); },
       pump(t, melody, bass) { if (L.duckable) duck(L, t, melody, bass, beat); },
       // stretch (seconds): play the sample slower or faster so it lasts that long
-      fx(name, t, vel, stretch) { const v = Synth.oneShot(c, L.melody, O.assets.fxPath(name), t, vel); if (v && stretch) v.src.playbackRate.value = O.clamp(v.src.buffer.duration / stretch, 0.35, 2); }
+      fx(name, t, vel, stretch) { const v = Synth.oneShot(c, L.fx || L.melody, O.assets.fxPath(name), t, vel); if (v && stretch) v.src.playbackRate.value = O.clamp(v.src.buffer.duration / stretch, 0.35, 2); }
     };
   }
 
@@ -555,18 +577,47 @@
         if (charted.includes(h)) v *= M.guideLevel;
         if (el === 'kick' && S.duck && L.duckable) { const w = h[1] > 0.7 ? 1 : 0.6; duck(L, t, S.duck * w, (S.duckBass === undefined ? S.duck : S.duckBass) * w, beat); }
         const pad = padIn(S.kit, kit, h[3] !== undefined ? h[3] : S.pads[el]);
-        if (v > 0.02 && pad >= 0) Synth.kit(c, L.drums, kit, pad, t, { vel: v, pan: el === 'perc' ? ((step % 4) - 1.5) * 0.15 : el === 'hat' ? 0.12 : 0 });
+        const tune = el === 'snare' && X.sec === 'build' ? (X.dk === 'R2' ? 0.3 * step : X.dk === 'R1' ? 0.06 * step : 0) : 0; // the build's snare roll climbs in pitch
+        if (v > 0.02 && pad >= 0) Synth.kit(c, L.drums, kit, pad, t, { vel: v, tune, pan: el === 'perc' ? ((step % 4) - 1.5) * 0.15 : el === 'hat' ? 0.12 : 0 });
       }
     }
     if (M.click && step % 4 === 0) Synth.kit(c, L.drums, S.kit, S.pads.count, t, { vel: step === 0 ? 0.7 : 0.45 }); // tutorial metronome
-    if (M.form && step === 0 && M.mode !== 'bare') { // transitions between sections
-      if (X.first && (X.sec === 'drop' || X.sec === 'drop2')) H.fx('impact', t, 0.5);
-      if (X.dk === 'R1') H.fx('riser', t, 0.5, 8 * beat);
-      if (X.dk === 'R2' && X.sec === 'break') H.fx('riser', t, 0.5, 4 * beat);
-    }
+    if (M.form && M.mode !== 'bare') transition(c, L, S, X, step, t, beat, H);
     S.play(c, L, X.hb, step, t, beat, H, X);
     if (M.onStep) M.onStep(k, t);
   }
+  // How each style moves from build to drop (v4.6, owner: "nothing builds or drops in a special way").
+  // club: the music thins out through a rising high-pass sweep, the drums thin with it, a cymbal-swell riser climbs,
+  //   the last beat is silent, then the drop lands with an impact and everything back at full range.
+  // dusty (boom bap, soul): the band sounds as if it is behind a door (closing low-pass), a record rewind fills the
+  //   last beat, then the hook comes in clear.
+  const SWEEP = { club: { hp: [30, 1600], drums: [20, 500], lp: null }, dusty: { hp: null, drums: null, lp: [16000, 600] } };
+  function ramp(p, from, to, t0, t1) { try { p.cancelScheduledValues(t0); p.setValueAtTime(from, t0); p.exponentialRampToValueAtTime(to, t1); } catch (e) {} }
+  function setNow(p, v, t) { try { p.cancelScheduledValues(t); p.setTargetAtTime(v, t, 0.006); } catch (e) {} }
+  function transition(c, L, S, X, step, t, beat, H) {
+    const mode = S.kit === 'dusty' ? 'dusty' : 'club', sw = SWEEP[mode], bar = 4 * beat;
+    const into = X.sec === 'build' || (X.sec === 'break' && X.last); // bars that lead into a drop
+    if (step === 0) {
+      if (X.sec === 'build' && L.hpM) {
+        const a = X.pos / X.len, b = (X.pos + 1) / X.len, at = (r, [f0, f1]) => f0 * Math.pow(f1 / f0, Math.pow(r, 1.6)); // slow at first, fast at the end
+        if (sw.hp) { ramp(L.hpM.frequency, at(a, sw.hp), at(b, sw.hp), t, t + bar); L.hpM.Q.value = 1.6; }
+        if (sw.drums && X.pos >= X.len - 2) ramp(L.hpD.frequency, at((X.pos - X.len + 2) / 2, sw.drums), at((X.pos - X.len + 3) / 2, sw.drums), t, t + bar);
+        if (sw.lp) { ramp(L.lpM.frequency, at(a, sw.lp), at(b, sw.lp), t, t + bar); L.lpM.Q.value = 1.2; }
+      }
+      if (X.first && X.sec !== 'build') { // the drop (or any new section a player arranged): everything back, all at once
+        if (L.hpM) { setNow(L.hpM.frequency, 10, t); setNow(L.lpM.frequency, 20000, t); setNow(L.hpD.frequency, 10, t); setNow(L.gate.gain, 1, t); L.hpM.Q.value = 0.7; L.lpM.Q.value = 0.7; }
+      }
+      if (X.first && (X.sec === 'drop' || X.sec === 'drop2')) H.fx('impact', t, mode === 'dusty' ? 0.45 : 0.75);
+      if (X.dk === 'R1') H.fx('riser', t, mode === 'dusty' ? 0.3 : 0.6, 8 * beat);
+      if (X.dk === 'R2' && X.sec === 'break') H.fx('riser', t, 0.55, 4 * beat);
+    }
+    if (into && X.last && step === 12) { // the last beat before the drop
+      if (L.gate && mode === 'club') { try { L.gate.gain.cancelScheduledValues(t); L.gate.gain.setValueAtTime(1, t); L.gate.gain.linearRampToValueAtTime(0, t + 0.04); } catch (e) {} }
+      if (mode === 'dusty') H.fx('rewind', t, 0.5, beat);
+    }
+  }
+
+  // (v4.6 mix values re-balanced for the recorded sounds: each layer lands within about 1 dB of its v4.5 level, see tests/music-levels.js)
   // Sidechain-style pump: dip the music layers on each kick (house / garage / dark).
   function duck(L, t, melody, bass, beat) {
     const rel = Math.min(0.3, beat * 0.5);
@@ -649,6 +700,7 @@
     if (M.session && E.ctx) {
       const t = E.ctx.currentTime, g = layerGains(id); M.session.base = g;
       for (const k of ['melody', 'bass', 'drums']) M.session[k].gain.setTargetAtTime(g[k], t, 0.05);
+      const air = STYLES[id].air || {}; if (M.session.airM) { M.session.airM.gain.setTargetAtTime(air.melody || 0, t, 0.05); M.session.airD.gain.setTargetAtTime(air.drums || 0, t, 0.05); }
       startBed(E.ctx, M.session, t + 0.05);
     }
     O.emit('music', { playing: M.playing, mode: M.mode });
@@ -666,6 +718,7 @@
     M.style = resolve(id); M.bpm = bpm; M.guideLevel = opts.guide === undefined ? 1 : opts.guide; M.mode = 'render'; M.chartRule = opts.chartRule || null; M.form = opts.form ? buildForm(opts.form) : null; M.roll = null;
     const L = openSession(c, nodes); L.duckable = !opts.only;
     if (opts.only) for (const k of ['melody', 'bass', 'drums']) if (k !== opts.only) L[k].gain.value = 0;
+    if (opts.only && opts.only !== 'melody') L.fx.gain.value = 0;
     if (opts.preLimiter) { nodes.master.disconnect(); nodes.master.connect(c.destination); }
     if (!opts.noBed) startBed(c, L, 0.05);
     const unit = 60 / bpm / 4, sw = STYLES[M.style].swing;

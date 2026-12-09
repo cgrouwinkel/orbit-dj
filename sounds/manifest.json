@@ -58,8 +58,8 @@
     "file": "14-keys.wav"
    },
    {
-    "name": "VOX",
-    "file": "15-vox.wav"
+    "name": "STRINGS",
+    "file": "15-strings.wav"
    },
    {
     "name": "SCRATCH",
@@ -124,8 +124,8 @@
     "file": "14-stab.wav"
    },
    {
-    "name": "VOX",
-    "file": "15-vox.wav"
+    "name": "PIZZ",
+    "file": "15-pizz.wav"
    },
    {
     "name": "CRASH",
@@ -190,8 +190,8 @@
     "file": "14-dark-stab.wav"
    },
    {
-    "name": "VOX",
-    "file": "15-vox.wav"
+    "name": "STRINGS",
+    "file": "15-strings.wav"
    },
    {
     "name": "GROWL",
@@ -207,10 +207,6 @@
   "b808": [
    28,
    40
-  ],
-  "upright": [
-   33,
-   45
   ],
   "techbass": [
    29,
@@ -236,20 +232,6 @@
   "gr4": [
    31
   ],
-  "piano": [
-   48,
-   60,
-   72
-  ],
-  "ep": [
-   45,
-   57,
-   69
-  ],
-  "vibes": [
-   69,
-   81
-  ],
   "supersaw": [
    57,
    69,
@@ -264,19 +246,6 @@
    45,
    57,
    69
-  ],
-  "bell": [
-   69,
-   81
-  ],
-  "flute": [
-   69,
-   81
-  ],
-  "strings": [
-   57,
-   69,
-   81
   ],
   "brass": [
    57,
@@ -313,12 +282,80 @@
   "chipah": [
    70,
    78
+  ],
+  "piano": [
+   45,
+   53,
+   61,
+   69,
+   77
+  ],
+  "hpiano": [
+   48,
+   56,
+   64,
+   72,
+   80
+  ],
+  "ep": [
+   48,
+   56,
+   64,
+   72,
+   80
+  ],
+  "vibes": [
+   57,
+   64,
+   71,
+   77,
+   84
+  ],
+  "bell": [
+   79,
+   84,
+   91
+  ],
+  "flute": [
+   60,
+   69,
+   76,
+   84
+  ],
+  "strings": [
+   43,
+   50,
+   57,
+   66,
+   76,
+   86
+  ],
+  "pizz": [
+   59,
+   66,
+   72,
+   76,
+   86
+  ],
+  "upright": [
+   31,
+   38,
+   45,
+   52
+  ],
+  "bassgtr": [
+   28,
+   33,
+   39,
+   45,
+   51
   ]
  },
  "fx": [
   "vinyl",
   "riser",
   "impact",
+  "rewind",
   "miss",
   "crowd",
   "scratch"

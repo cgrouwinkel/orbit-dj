@@ -7,3 +7,4 @@ qa-results.json
 qa-mix-results.json
 qa-v4-results.json
 qa-midi-results.json
+tools/.sample-cache/

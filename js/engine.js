@@ -369,7 +369,7 @@
   const FALLBACK = { sub: ['sine', 300], b808: ['sine', 300], upright: ['triangle', 900], techbass: ['sawtooth', 500], donk: ['square', 700], reese: ['sawtooth', 600],
     gr1: ['sawtooth', 1500], gr2: ['sawtooth', 900], gr3: ['square', 3000], gr4: ['sawtooth', 1800], piano: ['triangle', 4000], ep: ['sine', 2400], vibes: ['sine', 3000],
     supersaw: ['sawtooth', 6000], pluck: ['sawtooth', 3500], pad: ['sawtooth', 2200], bell: ['sine', 6000], flute: ['triangle', 3000], strings: ['sawtooth', 3000], brass: ['sawtooth', 2600],
-    choir: ['sawtooth', 1400], vah: ['sawtooth', 1600], voh: ['sawtooth', 1200], vee: ['sawtooth', 2200], vyeah: ['sawtooth', 1800], vhey: ['sawtooth', 2200], chipoo: ['triangle', 2400], chipah: ['sawtooth', 2400] };
+    choir: ['sawtooth', 1400], hpiano: ['triangle', 4000], pizz: ['triangle', 2500], bassgtr: ['triangle', 900], vah: ['sawtooth', 1600], voh: ['sawtooth', 1200], vee: ['sawtooth', 2200], vyeah: ['sawtooth', 1800], vhey: ['sawtooth', 2200], chipoo: ['triangle', 2400], chipah: ['sawtooth', 2400] };
   let panOK = null;
   // Play instrument `name` at MIDI note `midi`.
   // o: { dur (s), vel, attack, release, pan, send + sendDest, send2 + send2Dest, detune (cents), glide: { to (semitones), at, time } }

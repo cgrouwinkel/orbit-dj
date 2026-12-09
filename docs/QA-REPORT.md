@@ -1,4 +1,26 @@
-# ORBIT DJ — QA report (v4.5.1)
+# ORBIT DJ — QA report (v4.6.0)
+
+## v4.6.0 automated results (recorded sounds, builds and drops)
+
+| Suite | Result |
+|---|---|
+| `tests/qa.js` | 112 / 112 (two checks updated, see CHANGELOG "Tests changed") |
+| `tests/qa-v4.js` | 51 / 51 |
+| `tests/qa-mix.js` | 84 / 84 |
+| `tests/qa-midi.js` | 34 / 34 |
+| `tests/phone-layout.js` | 10 / 10 screens |
+| `tests/music-levels.js` | no missing assets, no errors |
+| `tools/build.py` | builds; 143 sound files |
+
+**Date:** 2026-12-08 · **Tested:** headless Chrome via Playwright, repo served locally. **Not tested:** a real iPhone in Safari, and nobody has listened to the result on this side: every judgement below is a measurement, not a listening test. Before/after clips (Neon Pressure's build into the drop, The First Groove's build into the hook) were sent to the owner to listen to.
+
+Existing checks the new sounds had to pass, and where they landed:
+- "Not dull" (at least 3 % of energy above 4 kHz and 1.5 % above 8 kHz, every genre): lowest 3.22 % / 1.54 % (soul). The first version of the library failed this badly (soul 1.68 % / 0.32 %): real snares, pianos and strings are far darker than the synthesized ones. Fixed with measured high-shelf EQ on the darker recordings, brighter snare and clap layers, and a per-genre "air" shelf in the session.
+- Peaks under −2 dBFS before the limiter: highest −2.4 dBFS (boom bap). Hi-hat zero-crossing rate under 9 kHz in every kit (owner: hats pitched lower): 8.9 / 7.9 / 8.6 kHz. Melody within 7 dB of the bass: worst −6.2 dB (dubstep).
+- Energy above 6 kHz compared with v4.5.1, same 8-bar loops: boom bap −1.3 dB, soul −0.9, trap +0.4, tech house −0.9, bass house −2.3, garage +2.1, dubstep −1.8. The top end is not louder than before except garage by 2 dB.
+- Imported-audio analysis still finds beat 1 on the house test track within 10 ms (it failed at 228 ms, half a beat, until the club kick got a heavier low end).
+
+Build-to-drop measurements on the rendered songs (RMS of the last beat before the drop): Neon Pressure −18.3 dB (v4.5: −11.1), Two-Step Tonic −18.0 (−9.2), Final Frequency −18.2 (−10.5), Night Shift −18.0 (−12.5): the beat of near-silence before the drop is 6–9 dB deep. Every recorded note was measured and tuned to its root (largest correction 33 cents, the bass guitar's low E).
 
 ## v4.5.1 automated results (close buttons at the top)
 

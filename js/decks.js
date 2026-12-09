@@ -446,7 +446,7 @@
   const fx = n => O.assets.fxPath(n), kit = (k, i) => (O.assets.kitPaths(k) || [])[i];
   const SAMPLER = [
     { name: 'IMPACT', path: fx('impact'), vel: 0.8 }, { name: 'CROWD', path: fx('crowd'), vel: 0.7 }, { name: 'RISER', path: fx('riser'), vel: 0.6 }, { name: 'SCRATCH', path: fx('scratch'), vel: 0.9 },
-    { name: 'CLAP', path: kit('club', 1), vel: 0.9 }, { name: 'GROWL', path: kit('midnight', 15), vel: 0.8 }, { name: 'VOX', path: kit('club', 14), vel: 0.8 }, { name: 'CRASH', path: kit('midnight', 11), vel: 0.7 }
+    { name: 'CLAP', path: kit('club', 1), vel: 0.9 }, { name: 'GROWL', path: kit('midnight', 15), vel: 0.8 }, { name: 'PIZZ', path: kit('club', 14), vel: 0.8 }, { name: 'CRASH', path: kit('midnight', 11), vel: 0.7 }
   ];
   D.SAMPLER = SAMPLER;
   D.sample = function (d, n) {
