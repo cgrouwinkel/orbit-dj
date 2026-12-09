@@ -446,7 +446,7 @@ VH = 'Idiophones/Struck Idiophones/'; VM = 'Membranophones/Struck Membranophones
 def claps(rrs=(4, 5, 6), gaps=(0, 9, 19), dur=0.45):
     """Hand claps stacked a few milliseconds apart: the classic big studio clap, from real claps."""
     return RS.layer(*[(V(f'{VH}Claps/Clap_rr{r}.wav', dur), 1.0 if i == 0 else 0.75, g) for i, (r, g) in enumerate(zip(rrs, gaps))])
-def real_snare(dur=0.4): return V(f'{VM}Snare Drum, Modern 1/Snare2_HitSN_v9_rr1_Mid.wav', dur)
+def real_snare(dur=0.4): return V(f'{VM}Snare Drum, Modern 1/Snare2_HitSN_v9_rr1_Mid.wav', min(dur, 0.26), fade_ms=110)  # the shell rings on after the hit: tail cut short (v4.6.1)
 def cymbal_swell(dur=4.0):
     """Real suspended-cymbal crescendo (a mallet roll that swells), cut at its peak: an acoustic riser."""
     x = RS.load('vcsl', f'{VH}Suspended Cymbal 1/susCymb1_cresc_7.5s.wav', USER[0])
@@ -474,8 +474,10 @@ REAL_DUR = {'piano': 2.2, 'hpiano': 1.6, 'ep': 1.8, 'vibes': 1.8, 'bell': 1.6, '
 TUNING = {}  # name -> list of (expected, measured) for the QA report
 # High-shelf lift (dB above 3.5 kHz) per instrument: acoustic recordings are far darker than the synths they replace
 # and would sound muffled on a phone speaker. Set from measurements against v4.5 (see docs/QA-REPORT.md, v4.6).
-REAL_AIR = {'piano': lambda m: 8, 'hpiano': lambda m: 8 if m < 60 else 5 if m < 70 else 3, 'vibes': lambda m: 6, 'flute': lambda m: 5 if 64 <= m <= 80 else 2,
-            'strings': lambda m: 6 if m < 55 else 1, 'pizz': lambda m: 7}
+REAL_AIR = {'piano': lambda m: 5, 'hpiano': lambda m: 5 if m < 60 else 3 if m < 70 else 1, 'vibes': lambda m: 2, 'flute': lambda m: 3 if 64 <= m <= 80 else 1,
+            'strings': lambda m: 4 if m < 55 else 0, 'pizz': lambda m: 4}
+# v4.6.1 thickness: (amount, from Hz) of added harmonics per instrument, set by measuring each layer against v4.5
+REAL_EXCITE = {'upright': (1.6, 110), 'bassgtr': (1.0, 110), 'piano': (0.9, 350), 'hpiano': (0.5, 400), 'ep': (0.4, 400), 'vibes': (0.5, 400), 'strings': (0.35, 500), 'pizz': (0.5, 500), 'flute': (0.3, 600)}
 def real_note(name, midi, dur=None):
     """Instrument `name` at MIDI `midi`: the nearest recorded note, tuned (chord tones may move a few semitones)."""
     src, path, m0 = min(REAL[name], key=lambda e: abs(e[2] - midi))
@@ -484,7 +486,9 @@ def real_note(name, midi, dur=None):
     if name in ('upright', 'bassgtr'):  # phone speakers play almost nothing below 200 Hz: add harmonics so the bass line stays audible
         m = np.abs(x).max() + 1e-12; x = 0.5 * x + 0.5 * np.tanh(2.2 * x / m) * m / np.tanh(2.2)
         x = RS.air(x, 5, f0=900)
-    return RS.air(x, REAL_AIR[name](midi)) if name in REAL_AIR else x
+    if name in REAL_AIR: x = RS.air(x, REAL_AIR[name](midi))
+    if name in REAL_EXCITE: amt, f0 = REAL_EXCITE[name]; x = RS.excite(x, amt, f0)
+    return x
 def real_chord(name, root, semis, dur):
     return sum(fit(real_note(name, root + s, dur), int(dur * SR)) for s in semis) / len(semis)
 

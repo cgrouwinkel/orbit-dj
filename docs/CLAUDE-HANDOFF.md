@@ -1,4 +1,4 @@
-# ORBIT DJ — Claude handoff (after v4.6.0, 2026-12-08)
+# ORBIT DJ — Claude handoff (after v4.6.1, 2026-12-08)
 
 ## Source of truth
 - This source bundle (`ORBIT-DJ-v2.1.0-source.zip`) replaces earlier bundles and `ORBIT-Arcade-Final-Prototype.zip`.
@@ -37,6 +37,10 @@ Sounds: `python3 tools/make_sounds.py` regenerates `sounds/` and `js/sounds-mani
 - She personally wants to learn the beat pad, but to sell the idea the product should lean on **gamifying standard two-deck controller mixing**. Treat the Mix tab's lessons, gigs and Club Night as the core game from here; keep the beat pad as the second track.
 - Research note: gamified pad-drumming training is an established product category (Melodics, founded 2014, partnered with Pioneer DJ). One search did not surface an equivalent game for two-deck mixing; that is not proof none exists.
 - Tone she asked for: humour. Most DJs start out messing about at home for their friends; the first venue is that, and the first locked-in streak is the "ohhhh" moment.
+
+## v4.6.1 lesson: passing the brightness check is not the same as sounding good
+- The owner heard v4.6.0 as "ringy" with no warmth or thickness although every check passed. The checks only look at energy above 4 and 8 kHz; the missing part was 1–6 kHz. When comparing against a version she liked, compare all bands per layer (`/tmp`-style scripts: band energies of melody / bass / drums renders, old vs new), not just the top.
+- Do not use bell-like instruments (vibraphone, glockenspiel, FM electric piano) as stand-ins for lead lines, and do not fix dullness with treble shelves alone. Tools now in place: `REAL_EXCITE` (build-time harmonics), per-style `tone` (saturation drive, body, presence) and `air` in `js/music.js`.
 
 ## v4.6 recorded sounds, builds and drops
 - `tools/make_sounds.py` builds the whole library; recorded parts come through `tools/real_samples.py`, which fetches CC0 files from GitHub at pinned commits into `tools/.sample-cache` (git-ignored, ~120 MB) and writes `sounds/CREDITS.md`. Only CC0 / public-domain sources. Do not add commercial packs, the unlicensed TR-808 set that circulates on GitHub, or Sonic Pi's `loop_*` breaks (the Amen loop is a copyrighted recording).

@@ -1,4 +1,10 @@
-# ORBIT DJ — QA report (v4.6.0)
+# ORBIT DJ — QA report (v4.6.1)
+
+## v4.6.1 automated results (warmth and thickness)
+
+`tests/qa.js` 112 / 112 · `tests/qa-v4.js` 51 / 51 · `tests/qa-mix.js` 84 / 84 · `tests/qa-midi.js` 34 / 34 · `tests/phone-layout.js` 10 / 10 · build OK. Headless Chrome, 2026-12-08. No test changed.
+
+Brightness check after the change: lowest 3.25 % above 4 kHz / 1.69 % above 8 kHz (bass house). Peaks before the limiter: highest −2.6 dBFS (soul). Still measurements only: the owner's ears on the clip are the test; v4.6.0 passed every check and she heard it as ringy and thin.
 
 ## v4.6.0 automated results (recorded sounds, builds and drops)
 

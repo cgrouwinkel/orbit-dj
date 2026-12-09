@@ -1,5 +1,17 @@
 # ORBIT DJ — Changelog
 
+## v4.6.1 — 2026-12-08 (warmth and thickness; less ring)
+
+Owner on the v4.6.0 clip: "still is way too ringy and doesn't have the same warmth or thickness in quality or sound."
+
+What the measurements showed: against v4.5, the new songs had a hole at about 1–6 kHz (up to 10 dB less in the soul song) while the very top was as loud or louder. The recorded bass and piano are far purer tones than the old synths; the stand-in instruments (vibraphone, glockenspiel, FM electric piano) are bell-like; and v4.6.0 made up brightness with treble shelves. Thin middle plus sizzle plus bells.
+
+- **Thickness:** a harmonic exciter adds upper-mid overtones to the recorded bass, bass guitar, pianos, vibraphone, strings, pizzicato and flute at build time (`REAL_EXCITE` in `tools/make_sounds.py`); their treble shelves come down.
+- **Warmth:** every song's music, bass and drums each pass through a gentle tape-style saturator, then a low-mid body lift and an upper-mid presence lift set per genre (`tone` on each style in `js/music.js`).
+- **Less ring:** bell-like stand-ins are out of the stock songs: tech house and bass house lines go to the upright piano and pizzicato strings, garage keeps the upright piano, trap's motif is piano with the glockenspiel gone, soul's chops go to flute and pizzicato. The real snare's shell ring is cut short. Build filter sweeps are no longer resonant.
+- Result on the rendered songs (share of energy at 1–2.5 kHz, new vs v4.6.0 vs v4.5): The First Groove −11.2 / −14.0 / −9.6 dB; Basement Bounce −9.8 / −17.7 / −7.9; Two-Step Tonic −14.3 / −18.8 / −13.6; Night Shift −11.1 / −19.4 / −13.5. Peaks before the limiter dropped 1–3 dB.
+- All seven deck songs re-rendered. All suites pass unchanged.
+
 ## v4.6.0 — 2026-12-08 (real recorded sounds, songs that build and drop)
 
 Owner feedback: "music still sucks": it sounded cheap and fake, like a toy ringtone; nothing built or dropped in a special way; the genres sounded like toy music. She chose real recorded samples (free, open licence) over AI-made songs or her own imports.

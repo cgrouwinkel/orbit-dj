@@ -85,6 +85,19 @@ def air(x, gain_db, f0=3500.0):
     return lfilter(b, a, x)
 
 
+def excite(x, amount, f0=600.0, drive=4.0):
+    """Harmonic exciter: saturate the part of the sound above f0 and mix the new overtones back in. Recorded pianos,
+    basses and mallets are close to pure tones next to a synth; this gives them the upper-mid harmonics (1-6 kHz) that
+    read as thickness and warmth, without the sizzle of a treble boost (owner, v4.6.0: "ringy", no warmth or thickness)."""
+    from scipy.signal import butter, sosfilt
+    if not amount: return x
+    h = sosfilt(butter(2, f0, 'high', fs=SR, output='sos'), x); m = np.abs(h).max() + 1e-12
+    sat = np.tanh(drive * h / m) * m / np.tanh(drive)
+    new = sosfilt(butter(2, f0 * 1.5, 'high', fs=SR, output='sos'), sat - h)       # only what saturation added
+    new = sosfilt(butter(2, 9000, 'low', fs=SR, output='sos'), new)                # no fizz
+    return x + amount * new
+
+
 def layer(*parts):
     """[(array, gain, delay_ms), ...] summed: stacked claps, snare plus clap, and so on."""
     n = max(len(p[0]) + int(p[2] / 1000 * SR) for p in parts); out = np.zeros(n)
