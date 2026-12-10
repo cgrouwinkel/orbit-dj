@@ -1,5 +1,9 @@
 # ORBIT DJ — Changelog
 
+## v4.11.1 — 2026-12-09 (venue artwork at full size)
+
+The four venue pictures are now the 1280 x 720 originals the owner downloaded and attached (saved as JPEG), replacing the 512 x 288 previews.
+
 ## v4.11.0 — 2026-12-09 (Grunge Arcade: generated venue artwork)
 
 Owner asked for generated art in the style of her rock-stage references instead of the drawn DJ.
