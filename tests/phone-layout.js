@@ -5,7 +5,7 @@ const { chromium } = require(process.env.PW || 'playwright');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8710').replace(/\/$/, '');
 const OUT = process.argv[3] ? process.argv[3].replace(/\/?$/, '/') : null; if (OUT) require('fs').mkdirSync(OUT, { recursive: true });
 let failed = 0;
-function report(name, what, a) { const scrollOk = a.pageScroll <= 1 && (what === 'songs' && name === 'port' || a.viewScroll <= 12), ok = !a.bad.some(x => !x.startsWith('tiny') && !/highway.*btn-hype/.test(x)) && scrollOk; /* HYPE sits on the highway by design; tiny controls are listed, not failed */ if (!ok) failed++; console.log((ok ? 'PASS ' : 'FAIL ') + name + ' ' + what + '  ' + JSON.stringify(a)); }
+function report(name, what, a) { const scrollOk = a.pageScroll <= 1 && ((what === 'songs' || what === 'play') && name === 'port' || a.viewScroll <= 12), ok = !a.bad.some(x => !x.startsWith('tiny') && !/highway.*btn-hype/.test(x)) && scrollOk; /* HYPE sits on the highway by design; tiny controls are listed, not failed */ if (!ok) failed++; console.log((ok ? 'PASS ' : 'FAIL ') + name + ' ' + what + '  ' + JSON.stringify(a)); }
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
   for (const [name, vp] of [['land', { width: 737, height: 287 }], ['port', { width: 395, height: 702 }]]) {

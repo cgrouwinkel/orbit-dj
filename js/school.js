@@ -19,7 +19,7 @@
   // · offset (B late by this many beats) · xf · init(A, B)
   // v4.7: lessons and gigs play the produced songs (with the code-made ones as a fallback if a file is missing)
   const [L0, L1] = D.LESSON_TRACKS, pick = (n, o) => (D.TRACKS.some(t => t.id === n) ? n : o);
-  const T_GARAGE = pick('lastbus', 'tonic'), T_GRIME = pick('backontop', 'final'), T_TRAP = pick('coldslide', 'night'), T_BOOM = pick('stoopcypher', 'groove'), T_SOUL = pick('sundaycrates', 'bounce');
+  const T_GARAGE = pick('lastbus', 'tonic'), T_GRIME = pick('backontop', 'final'), T_TRAP = pick('night', 'night'), T_BOOM = pick('stoopcypher', 'groove'), T_SOUL = pick('sundaycrates', 'bounce');
   const LESSONS = [
     { id: 'transport', name: 'PLAY + CUE', a: L0, at: 'mixin', steps: [
       { t: 'Press PLAY on Deck A.', ok: a => a.playing && !a.cueHeld },

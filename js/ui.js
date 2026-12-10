@@ -98,7 +98,8 @@
     c.fillStyle = P.bg; c.fillRect(0, 0, W, H);
     const reduce = O.reducedMotion();
     // Both themes: a strip above the highway shows the venue and its DJ (js/scene.js). Too short a canvas gets no strip.
-    const sceneOn = !!O.scene, bandH = sceneOn && H - hw.inset >= 150 ? O.clamp((H - hw.inset) * 0.34, 44, 150) : 0; // about a third of the play area in both themes (Aero was a fifth before v4.13)
+    const sceneOn = !!O.scene, bandH = sceneOn && H - hw.inset >= 150 ? O.clamp(Math.min((H - hw.inset) * 0.34, H - hw.inset - 235), 44, 150) : 0; // v4.14: the lanes keep at least 235 px when the canvas allows, so notes stay readable on a short screen // about a third of the play area in both themes (Aero was a fifth before v4.13)
+    if (hw.bandPx !== Math.round(hw.inset + bandH)) { hw.bandPx = Math.round(hw.inset + bandH); hw.cv.parentElement.style.setProperty('--band', hw.bandPx + 'px'); } // judgements and callouts sit at the far end of the lanes (css)
     const hitY = H - 18, topY = bandH ? hw.inset + bandH : 2, k = 1.6, vy = (topY * (1 + k) - hitY) / k;
     const yAt = p => vy + (hitY - vy) / (1 + k * p), sAt = p => 1 / (1 + k * p);
     const margin = 4, bw = W - margin * 2, cx = W / 2;

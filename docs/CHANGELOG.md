@@ -1,5 +1,14 @@
 # ORBIT DJ — Changelog
 
+## v4.14.0 — 2026-12-10 (songs you can tap along to; longer lanes on a phone; Cold Slide removed)
+
+Owner: the visuals are great, but gameplay got worse; it is almost impossible to tap along to the songs; she hates Cold Slide.
+
+- **Produced songs in Quick Play get a new chart (`IM.groove` in js/imports.js).** The old chart placed a note on nearly every eighth-note with the lane chosen by whichever frequency band was loudest, about 3.4 notes a second with no repeating pattern. The new one follows the beat: snare on the backbeat (2 and 4, or 3 for half-time trap), kicks from the pattern that repeats across each 8-bar block, one pattern per block. ROOKIE is two to four notes a bar, all on the beat (about 1.2 to 2.3 a second). CLUB adds the syncopated kicks, off-beat hats in the glowing bars and an FX hit when a new block opens. EXPERT adds hats throughout and kick-plus-clap chords in house styles. A block with no drums keeps time on the hat lane. Imported audio still uses the old chart.
+- **Phone upright: the lanes keep more than half the screen.** With many mixer controls unlocked the highway had shrunk to about 200 px (156 px of lanes). The stage now takes at least 56% of the screen height (max 420 px) and the lower mixer controls are reached by scrolling. The venue strip gives way before the lanes do (lanes at least 235 px when the canvas allows). The idle Play screen at later venues now shows the venue too.
+- **PERFECT / MISS and callouts** sit over the far end of the lanes at a smaller size instead of across the middle of them.
+- **Cold Slide removed** (song, file, credits). The After Hours gig uses the in-code trap track for its second deck. 17 produced songs.
+
 ## v4.13.1 — 2026-12-09 (each venue's highway matches its stage; Cyber Aero lane colours)
 
 Owner: the kick, snare, hat and FX and the stage designs should match each theme on every stage.

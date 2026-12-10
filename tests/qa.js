@@ -423,10 +423,11 @@ const autoPlay = page => page.evaluate(() => new Promise(res => {
       const vis = s => { const r = document.querySelector(s).getBoundingClientRect(); return r.width > 0 && r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; };
       const pads = [...document.querySelectorAll('.lane-pad')].map(p => p.getBoundingClientRect());
       return { scroll: document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1,
-        allVisible: ['#btn-start', '#btn-stop', '#highway', '#lane-pads', '#xf', '#low-eq', '#filter', '#btn-cue'].every(vis),
+        allVisible: ['#btn-start', '#btn-stop', '#highway', '#lane-pads'].concat(innerHeight > innerWidth ? [] : ['#xf', '#low-eq', '#filter', '#btn-cue']).every(vis), // v4.14: upright, the lanes come first and the mixer below them scrolls into view
+        reach: (() => { const v = document.querySelector('.view.is-active'); v.scrollTop = v.scrollHeight; const ok = ['#xf', '#low-eq', '#filter', '#btn-cue'].every(vis); v.scrollTop = 0; return ok; })(),
         minPad: Math.round(Math.min(...pads.map(r => Math.min(r.width, r.height)))), highwayH: Math.round(document.getElementById('highway').getBoundingClientRect().height) };
     });
-    check(vp.n + ': no scrolling, every Main Stage control visible', !lay.scroll && lay.allVisible, lay);
+    check(vp.n + ': no page scrolling, every Main Stage control visible (upright: the mixer after scrolling the view)', !lay.scroll && lay.allVisible && lay.reach, lay);
     check(vp.n + ': pads at least 44 pt', lay.minPad >= 44, lay.minPad);
     await page.evaluate(() => { ORBIT.game.stop(); ORBIT.ui.showView('pads'); });
     await page.waitForTimeout(150);

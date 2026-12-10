@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.13.1)
+# ORBIT DJ — QA report (v4.14.0)
+
+## v4.14.0 automated results (tap-along charts, longer lanes on a phone, Cold Slide removed)
+
+Headless Chrome on 2026-12-10: `qa.js` 114 / 114, `qa-v4.js` 52 / 52, `qa-mix.js` 86 / 86, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10 (the upright Play screen is now allowed to scroll). Printed the new charts for six songs at all three difficulties and looked at three songs in Quick Play and both themes' venues at 395 x 702. Not tested: whether the notes line up with what is heard (nobody on Claude's side can listen; the chart sits on the beat grid measured in v4.7), a real iPhone, scrolling the mixer with a thumb during a song, sideways play at this version, the live site.
 
 ## v4.13.1 automated results (per-venue highways, Cyber Aero lane colours)
 

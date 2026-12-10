@@ -515,7 +515,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 @media (max-width: 520px) { .school-strip { grid-template-columns: 1fr; } }
 /* v2.2: callouts, HYPE button/meter, tutorial coach */
 .callout { position: absolute; left: 0; right: 0; top: 13%; text-align: center; pointer-events: none; opacity: 0; font: var(--display-style) var(--display-weight) 20px/1 var(--font-display); text-transform: uppercase; letter-spacing: .03em; color: var(--ink); text-shadow: 0 2px 0 rgba(0,0,0,.75), 0 0 14px rgba(0,0,0,.6); }
-.theme-aero .callout, .theme-grunge .callout { top: 38%; } .theme-aero .judgment, .theme-grunge .judgment { top: 50%; } /* clear of the venue picture above the highway (both themes since v4.13) */
+.theme-aero .callout, .theme-grunge .callout { top: calc(var(--band, 30%) - 26px); } .theme-aero .judgment, .theme-grunge .judgment { top: calc(var(--band, 36%) + 2px); } .theme-aero .judgment b, .theme-grunge .judgment b { font-size: 26px; } /* v4.14: over the far end of the lanes, where notes are still small, not across the middle of them */
 .callout.hype { color: var(--hype); } .callout.mult { color: var(--accent); } .callout.streak { color: var(--great); }
 .hype-btn { --fill: 0%; position: absolute; top: 8px; right: 8px; width: 58px; height: 58px; border-radius: 50%; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; border: 0; color: var(--muted); touch-action: none;
   background: radial-gradient(closest-side, rgba(8,8,12,.92) 76%, transparent 78%), conic-gradient(var(--hype) var(--fill), rgba(255,255,255,.16) 0); box-shadow: 0 2px 8px rgba(0,0,0,.5); }
@@ -887,9 +887,10 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
   .topbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; }
   .nowplaying { display: none; }
   .hud { justify-content: center; }
-  .view-play { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; grid-template-areas: "stage" "left" "right"; gap: 7px; padding: 7px; }
+  .view-play { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(min(56svh, 420px), 1fr) max-content max-content; grid-template-areas: "stage" "left" "right"; gap: 7px; padding: 7px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; } /* v4.14: the lanes keep more than half the screen; once many mixer controls are unlocked the lower ones are reached by scrolling */
   .stage { grid-area: stage; } .deck-left { grid-area: left; } .deck-right { grid-area: right; }
   .deck { padding: 8px; }
+  .view-play > .deck { min-height: max-content; } .view-play > .deck-right { overflow: visible; touch-action: pan-y; } /* v4.14: never squeezed; they scroll into view instead */
   .deck-left { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr); grid-template-areas: "start row" "prog prog" "song diff"; gap: 6px; }
   .deck-left .btn-start { grid-area: start; min-height: 46px; font-size: 19px; }
   .deck-left .btn-row { grid-area: row; }

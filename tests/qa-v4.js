@@ -57,7 +57,7 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
   current = 'Quick Play';
   await page.tap('[data-view="play"]'); await page.waitForTimeout(150); await page.tap('#quick-open'); await page.waitForTimeout(150);
   const q = await page.evaluate(() => ({ built: document.querySelectorAll('#quick-built .track-row').length, mine: document.querySelectorAll('#quick-mine .track-row').length }));
-  check('Quick Play lists the 18 produced songs, the 7 practice beats, 4 echo battles and the player’s own songs', q.built === 29 && q.mine === 1, q);
+  check('Quick Play lists the 17 produced songs, the 7 practice beats, 4 echo battles and the player’s own songs', q.built === 28 && q.mine === 1, q);
   // a produced song: finished audio, chart from its own onsets, its own best-score slot
   await page.tap('#quick-built .track-row:nth-child(1)'); await page.waitForTimeout(200);
   const pp = await page.evaluate(async () => {

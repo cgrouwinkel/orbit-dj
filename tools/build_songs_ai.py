@@ -2,7 +2,7 @@
 """Write js/songs-ai.js from tools/ai-songs/*.json (one entry per produced song, printed by tools/add_song.py)."""
 import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ORDER = ['lowceiling', 'wobbletax', 'lastbus', 'afterdark', 'loudmouth', 'oldphotos', 'backontop', 'coldslide', 'stoopcypher', 'sundaycrates', 'glitterriot', 'velvetrope', 'handsuphigh', 'bucharest', 'midnightterrace', 'smokeandsax', 'sweatequity', 'laserheart']
+ORDER = ['lowceiling', 'wobbletax', 'lastbus', 'afterdark', 'loudmouth', 'oldphotos', 'backontop', 'stoopcypher', 'sundaycrates', 'glitterriot', 'velvetrope', 'handsuphigh', 'bucharest', 'midnightterrace', 'smokeandsax', 'sweatequity', 'laserheart']
 d = os.path.join(ROOT, 'tools', 'ai-songs'); ids = [f[:-5] for f in sorted(os.listdir(d)) if f.endswith('.json')]
 ids = [i for i in ORDER if i in ids] + [i for i in ids if i not in ORDER]
 L = [json.load(open(os.path.join(d, i + '.json'))) for i in ids]

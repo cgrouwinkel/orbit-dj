@@ -116,13 +116,47 @@
   IM.custom = m => ({ id: 'imp:' + m.id, name: m.name, style: 'house', bpm: m.bpm, rows: null, song: null, audio: { id: m.id, first: m.first }, bars: Math.min(bars(m), Math.max(8, Math.round(90 / (240 / m.bpm) / 4) * 4)),
     prepare: async function () { const r = await decode(m.id); this.audio.buffer = r.buf; this.onsets = r.an.onsets; }, chart: function (diff, leadIn) { return IM.chart(m, this.onsets, leadIn, this.bars, diff); } });
   SG.imports = () => IM.list.map(IM.custom);
+  // v4.14 Notes for a produced song: the beat you would tap your foot to, not every sound in the mix.
+  // Snares sit on the backbeat (beats 2 and 4, or beat 3 for half-time styles). Kicks come from the pattern that repeats across each
+  // 8-bar block (the median over its bars, so bass notes and vocals that land once do not become notes). Each block keeps one pattern,
+  // so what you learn in bar 1 still works in bar 8. Easy is two to four notes a bar, all on the beat.
+  const HALF = { trap: 1, dubstep: 1, riddim: 1 };
+  const FOUR = { house: 1, basshouse: 1, techno: 1, electro: 1, disco: 1, french: 1, trance: 1 };
+  IM.groove = function (m, on, leadIn, bars, diff) {
+    const unit = 60 / m.bpm / 4, n = on.low.length, notes = [], half = !!HALF[m.style], snare = half ? [8] : [4, 12];
+    const peak = (o, t) => { const j = Math.round(t * 100); let v = 0; for (let k = j - 3; k <= j + 3; k++) if (k >= 0 && k < n && o[k] > v) v = o[k]; return v; };
+    const med = a => { a.sort((x, y) => x - y); return a[a.length >> 1]; };
+    const fold = (o, b0, nb) => { const r = []; for (let st = 0; st < 16; st++) { const v = []; for (let b = b0; b < b0 + nb; b++) v.push(peak(o, m.first + (b * 16 + st) * unit)); r.push(med(v)); } return r; };
+    const all = Math.max(1e-6, ...fold(on.low, 0, bars)), add = (s, lane, bar) => notes.push({ t: leadIn + s * unit, lane, done: false, bar });
+    for (let b0 = 0; b0 < bars; b0 += 8) {
+      const nb = Math.min(8, bars - b0), lo = fold(on.low, b0, nb), mx = Math.max(...lo), drums = mx > 0.25 * all;
+      // the block's kick pattern on the 8th-note grid, never on a snare step; a busy bassline (more than three hits) falls back to the plain pattern
+      let kick = []; for (let st = 0; st < 16; st += 2) if (!snare.includes(st) && lo[st] >= 0.5 * mx) kick.push(st);
+      if (kick.length > 3 || !kick.length) kick = half ? [0] : [0, 8];
+      if (!kick.includes(0)) kick.unshift(0);
+      if (diff === 'easy') kick = kick.filter(st => st % 8 === 0 && (!half || st === 0));
+      for (let bar = b0; bar < b0 + nb; bar++) {
+        const s0 = bar * 16, used = new Set();
+        if (!drums) { for (const st of (diff === 'easy' ? [0] : [0, 8])) add(s0 + st, 2, bar); continue; } // a breakdown: keep time on the hat lane
+        for (const st of kick) { add(s0 + st, bar === b0 && b0 > 0 && st === 0 && diff !== 'easy' ? 3 : 0, bar); used.add(st); } // a new block opens with an FX hit
+        for (const st of snare) { add(s0 + st, 1, bar); used.add(st); }
+        const hype = bar % 8 === 1 || bar % 8 === 5;
+        if (diff === 'expert' || (diff !== 'easy' && hype)) for (const st of [2, 6, 10, 14]) if (!used.has(st)) add(s0 + st, 2, bar); // off-beat hats
+        if (diff === 'expert' && FOUR[m.style]) for (const st of [4, 12]) add(s0 + st, 0, bar); // four-to-the-floor under the claps
+      }
+    }
+    notes.sort((a, b) => a.t - b.t || a.lane - b.lane);
+    const glow = b => b % 8 === 1 || b % 8 === 5; notes.forEach(x => { if (glow(x.bar)) x.hype = x.bar; });
+    notes.push({ t: leadIn + bars * 16 * unit, lane: 0, done: false, bar: bars, finale: true });
+    return notes;
+  };
   // v4.7 produced songs (finished audio shipped with the app): same Quick Play path as an import, audio from the deck library
   const prodCache = new Map();
   IM.produced = T => ({ id: 'song:' + T.id, name: T.title, style: T.style, sub: T.sub, bpm: T.bpm, rows: null, song: null, produced: true, audio: { id: T.id, first: T.first, gain: 0.8 },
     bars: Math.min(T.bars, Math.max(8, Math.round(90 / (240 / T.bpm) / 4) * 4)),
     prepare: async function () { const r = await D.decode(T.id); let on = prodCache.get(T.id); if (!on) { on = IM.analyse(r.buf).onsets; prodCache.set(T.id, on); }
       this.audio.buffer = r.buf; this.audio.first = r.first + (T.lead || 0); this.onsets = on; },
-    chart: function (diff, leadIn) { return IM.chart({ bpm: T.bpm, first: this.audio.first }, this.onsets, leadIn, this.bars, diff); } });
+    chart: function (diff, leadIn) { return IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style }, this.onsets, leadIn, this.bars, diff); } });
   SG.produced = () => D.TRACKS.filter(T => T.made === 'ai').map(IM.produced);
 
   // ---------- UI: one hidden file input, opened from the track picker and Quick Play ----------

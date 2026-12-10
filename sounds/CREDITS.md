@@ -141,7 +141,6 @@ The 18 songs below were generated with ElevenLabs Music (model eleven_music_v2_5
 | After Dark | Deep tech house | 124.0 | tracks/afterdark.mp3 |
 | Back On Top | Grime x electronic · rap | 140.0 | tracks/backontop.mp3 |
 | Bucharest Nights | Accordion club pop | 126.99 | tracks/bucharest.mp3 |
-| Cold Slide | UK trap / drill | 140.0 | tracks/coldslide.mp3 |
 | Glitter Riot | 2010 electropop · party vocal | 120.0 | tracks/glitterriot.mp3 |
 | Hands Up High | 2010s Euro dance-pop | 128.0 | tracks/handsuphigh.mp3 |
 | Laser Heart | 2000s Eurodance | 137.99 | tracks/laserheart.mp3 |
