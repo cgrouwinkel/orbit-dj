@@ -1,5 +1,13 @@
 # ORBIT DJ — Changelog
 
+## v4.12.0 — 2026-12-09 (a grungier DJ, larger in the frame)
+
+Owner: make him grungier and much closer to the rock rhythm games she grew up with.
+
+- Four new venue pictures: an original punk DJ (mohawk, studded vest, tattoos, wristbands) drawn large from the waist up in a low-polygon, hand-painted 2006 console style; filthier basement, rougher warehouse, a club stage with stacks and truss, an arena with fire columns. Same generator and cost (190 credits each). Prompts name no game, artist or character.
+- On a short play area the picture now keeps his head in frame and lets the neck overlap the booth, and may sit slightly narrower than the canvas with faded edges.
+- **Shipped at preview size (512 x 288) until the owner attaches the full-size files.**
+
 ## v4.11.1 — 2026-12-09 (venue artwork at full size)
 
 The four venue pictures are now the 1280 x 720 originals the owner downloaded and attached (saved as JPEG), replacing the 512 x 288 previews.

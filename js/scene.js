@@ -239,12 +239,13 @@
   // Venue artwork (v4.11): one picture per venue, generated from the owner's prompts, with the DJ and his stage in the
   // top part and clear floor below for the highway. `floor` is how far down each picture the floor starts. If a
   // picture has not loaded (or is missing, as in the single-file build) the drawn stage above is used instead.
-  const ART = { src: [0, 1, 2, 3].map(i => 'art/venue-' + i + '.jpg'), floor: [0.42, 0.44, 0.46, 0.5], img: [] };
+  const ART = { src: [0, 1, 2, 3].map(i => 'art/venue-' + i + '.jpg'), floor: [0.52, 0.54, 0.58, 0.58], img: [] };
   function artImg(lvl) { let im = ART.img[lvl]; if (!im) { im = ART.img[lvl] = new Image(); im.decoding = 'async'; im.onload = () => O.emit('art', lvl); im.src = ART.src[lvl]; } return im.complete && im.naturalWidth ? im : null; }
   function drawArt(c, W, H, top, band, lvl) {
     const im = artImg(lvl); if (!im || band < 30) return false;
-    // scale so the picture's floor line sits on the highway's far edge, and never narrower than the canvas (then the top is cropped)
-    const s = Math.max(band / (ART.floor[lvl] * im.naturalHeight), W / im.naturalWidth), w = im.naturalWidth * s, h = im.naturalHeight * s, x = W / 2 - w / 2, y0 = top + band - h * ART.floor[lvl];
+    // scale so the picture's floor line sits on the highway's far edge; on a short, wide screen it may be a little narrower than the canvas (the edges fade out)
+    const s = Math.max(band / (ART.floor[lvl] * im.naturalHeight), 0.84 * W / im.naturalWidth), w = im.naturalWidth * s, h = im.naturalHeight * s, x = W / 2 - w / 2;
+    let y0 = top + band - h * ART.floor[lvl]; if (y0 < top) y0 = top + (y0 - top) * 0.3; // on a short screen keep his head in: the neck overlaps the booth instead
     c.fillStyle = '#060506'; c.fillRect(0, top, W, H - top);
     c.save(); c.beginPath(); c.rect(0, top, W, H - top); c.clip(); c.drawImage(im, x, y0, w, h); c.restore();
     top = y0;
