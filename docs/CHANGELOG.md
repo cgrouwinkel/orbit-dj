@@ -1,5 +1,16 @@
 # ORBIT DJ — Changelog
 
+## v4.13.0 — 2026-12-09 (Cyber Aero: generated venue artwork)
+
+Owner asked for Cyber Aero backgrounds made the same way as the Grunge ones, in the Frutiger Aero / cybercore look of her reference pictures.
+
+- Four pictures (`art/aero-venue-0..3.jpg`, 1280 x 720 originals the owner attached): an original glossy 3D DJ (silver-blue ponytail, white and sky-blue vest with clear panels, aqua headphones, frosted-glass decks) at a bedroom party, a rooftop pool party at golden hour, a club in a glass dome on the sea floor, and a festival main stage on a floating island in the sky. Venues 2 to 4 were made from the first picture as a reference so she stays the same. Generated with the owner's ElevenLabs account (gpt-image-2.5-sunburst; 190 credits from text, 433 with a reference). Prompts name no game, artist, brand or character, and ask for no logos or devices.
+- They work like the Grunge pictures: the floor line meets the far end of the highway and the picture's floor (glossy floor, pool, club floor, shallow water) carries on beside the lanes in place of the drawn sky and sea. Light pulses on the beat and flashes on PERFECT, HYPE and the OHHHH moment; bubbles rise and the glass sheen stays; the room dims when the crowd meter is low; crowd shouts appear as a glossy bubble beside the DJ, clear of the HYPE button. No fish over a bedroom or club floor.
+- The scene now takes about a third of the play area in Cyber Aero as well (was a fifth), and the callouts and judgements sit where Grunge has them, below the picture.
+- The drawn Aero rooms with the couch and crowd are the fallback when a picture is missing (single-file build).
+- The service worker precaches the four new pictures (about 0.9 MB).
+- Not changed: on an upright phone the idle Play screen at venues 2 to 4 is too short for any scene (the mixer panel grows with the level), in both themes; the pictures show there once a set starts.
+
 ## v4.12.2 — 2026-12-09 (warehouse party picture at full size)
 
 The warehouse party picture is now the 1280 x 720 original the owner attached (saved as JPEG). All four Grunge Arcade venue pictures are full size.

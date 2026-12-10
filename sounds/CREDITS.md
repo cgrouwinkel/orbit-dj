@@ -160,3 +160,5 @@ The 18 songs below were generated with ElevenLabs Music (model eleven_music_v2_5
 ## Venue artwork (v4.11.0)
 
 `art/venue-0.jpg` to `art/venue-3.jpg` were generated with ElevenLabs Image (model gpt-image-2.5-sunburst) on the project owner's account from text prompts describing an original DJ on four stages. They are not CC0; use is subject to the ElevenLabs terms for the owner's plan.
+
+`art/aero-venue-0.jpg` to `art/aero-venue-3.jpg` (Cyber Aero, v4.13) were generated the same way: the first from a text prompt describing an original DJ in four glossy venues, the other three from that picture as a reference plus text prompts. Same terms: not CC0; use is subject to the ElevenLabs terms for the owner's plan.

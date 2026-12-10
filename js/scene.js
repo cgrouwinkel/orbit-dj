@@ -6,6 +6,8 @@
  * no assets from any other game.
  * Grunge Arcade: dim, warm, hazy rooms. Cyber Aero (v4.3.1): the same rooms as glossy sky-blue spaces —
  * a window with clouds, a glass couch, orb lights, balloons, an LED wall, a grid floor and rising bubbles.
+ * Since v4.11 (Grunge) and v4.13 (Aero) each venue is a generated picture with the DJ in it (see ART below);
+ * the drawn rooms are the fallback when a picture is missing.
  */
 (function () {
   'use strict';
@@ -239,18 +241,25 @@
   // Venue artwork (v4.11): one picture per venue, generated from the owner's prompts, with the DJ and his stage in the
   // top part and clear floor below for the highway. `floor` is how far down each picture the floor starts. If a
   // picture has not loaded (or is missing, as in the single-file build) the drawn stage above is used instead.
-  const ART = { src: [0, 1, 2, 3].map(i => 'art/venue-' + i + '.jpg'), floor: [0.52, 0.54, 0.58, 0.58], img: [] };
-  function artImg(lvl) { let im = ART.img[lvl]; if (!im) { im = ART.img[lvl] = new Image(); im.decoding = 'async'; im.onload = () => O.emit('art', lvl); im.src = ART.src[lvl]; } return im.complete && im.naturalWidth ? im : null; }
-  function drawArt(c, W, H, top, band, lvl) {
-    const im = artImg(lvl); if (!im || band < 30) return false;
+  // Cyber Aero (v4.13) has its own four pictures with the same layout: an original glossy DJ (silver-blue ponytail,
+  // white and sky-blue vest, aqua headphones) at home, a rooftop pool party, an underwater club and a sky-island main stage.
+  // `fade` is the colour below and beside a picture that does not fill the canvas: dark for Grunge, each Aero
+  // picture's own floor colour (measured from its bottom rows) so the floor seems to carry on.
+  const ART = {
+    grunge: { src: [0, 1, 2, 3].map(i => 'art/venue-' + i + '.jpg'), floor: [0.52, 0.54, 0.58, 0.58], fade: ['#060506', '#060506', '#060506', '#060506'], img: [] },
+    aero: { src: [0, 1, 2, 3].map(i => 'art/aero-venue-' + i + '.jpg'), floor: [0.54, 0.54, 0.54, 0.6], fade: ['#a0c5e7', '#97e2e4', '#32529d', '#ede8db'], img: [] }
+  };
+  function artImg(lvl, aero) { const A = aero ? ART.aero : ART.grunge; let im = A.img[lvl]; if (!im) { im = A.img[lvl] = new Image(); im.decoding = 'async'; im.onload = () => O.emit('art', lvl); im.src = A.src[lvl]; } return im.complete && im.naturalWidth ? im : null; }
+  function drawArt(c, W, H, top, band, lvl, aero) {
+    const im = artImg(lvl, aero), A = aero ? ART.aero : ART.grunge, fl = A.floor[lvl], fade = A.fade[lvl]; if (!im || band < 30) return false;
     // scale so the picture's floor line sits on the highway's far edge; on a short, wide screen it may be a little narrower than the canvas (the edges fade out)
-    const s = Math.max(band / (ART.floor[lvl] * im.naturalHeight), 0.84 * W / im.naturalWidth), w = im.naturalWidth * s, h = im.naturalHeight * s, x = W / 2 - w / 2;
-    let y0 = top + band - h * ART.floor[lvl]; if (y0 < top) y0 = top + (y0 - top) * 0.3; // on a short screen keep his head in: the neck overlaps the booth instead
-    c.fillStyle = '#060506'; c.fillRect(0, top, W, H - top);
+    const s = Math.max(band / (fl * im.naturalHeight), 0.84 * W / im.naturalWidth), w = im.naturalWidth * s, h = im.naturalHeight * s, x = W / 2 - w / 2;
+    let y0 = top + band - h * fl; if (y0 < top) y0 = top + (y0 - top) * 0.3; // on a short screen keep the DJ's head in: the neck overlaps the booth instead
+    c.fillStyle = fade; c.fillRect(0, top, W, H - top);
     c.save(); c.beginPath(); c.rect(0, top, W, H - top); c.clip(); c.drawImage(im, x, y0, w, h); c.restore();
     top = y0;
-    if (top + h < H) { const g = c.createLinearGradient(0, top + h * 0.8, 0, top + h); g.addColorStop(0, 'rgba(6,5,6,0)'); g.addColorStop(1, '#060506'); c.fillStyle = g; c.fillRect(0, top + h * 0.8, W, h * 0.2 + 1); }
-    if (x > 0) for (const sd of [0, 1]) { const g = c.createLinearGradient(sd ? x + w - w * 0.12 : x, 0, sd ? x + w : x + w * 0.12, 0); g.addColorStop(sd ? 0 : 1, 'rgba(6,5,6,0)'); g.addColorStop(sd ? 1 : 0, '#060506'); c.fillStyle = g; c.fillRect(sd ? x + w - w * 0.12 : x, top, w * 0.12, h); }
+    if (top + h < H) { const g = c.createLinearGradient(0, top + h * 0.8, 0, top + h); g.addColorStop(0, hexA(fade, 0)); g.addColorStop(1, fade); c.fillStyle = g; c.fillRect(0, top + h * 0.8, W, h * 0.2 + 1); }
+    if (x > 0) for (const sd of [0, 1]) { const g = c.createLinearGradient(sd ? x + w - w * 0.12 : x, 0, sd ? x + w : x + w * 0.12, 0); g.addColorStop(sd ? 0 : 1, hexA(fade, 0)); g.addColorStop(sd ? 1 : 0, fade); c.fillStyle = g; c.fillRect(sd ? x + w - w * 0.12 : x, top, w * 0.12, h); }
     return true;
   }
   // The whole grunge scene inside the band above the highway. Returns where a speech bubble from the crowd should sit.
@@ -266,6 +275,35 @@
       c.restore();
     }
     return [W * 0.8, g.top + band * 0.72];
+  }
+
+  // Cyber Aero: bubbles rising through the room, more of them as it warms up, then a glass sheen across the top.
+  function rise(c, W, g, band, t, crowd, ahaK, reduce) {
+    const nb = reduce ? 6 : 4 + Math.round(9 * crowd + 4 * ahaK), rims = new Path2D(), glints = new Path2D();
+    for (let i = 0; i < nb; i++) { // bubbles fade out near the ceiling (they shrink to nothing), batched into two paths
+      const q = (t * (0.08 + (i % 4) * 0.025) + i * 0.137) % 1, x = W * (((i * 0.618) % 1) * 0.9 + 0.05) + Math.sin(t * 0.9 + i) * 5, y = g.horizon - q * band * 1.05, rad = (2 + (i % 3) * 1.6) * Math.min(1, (1 - q) * 2.2);
+      if (rad < 0.6) continue;
+      rims.moveTo(x + rad, y); rims.arc(x, y, rad, 0, Math.PI * 2);
+      glints.moveTo(x - rad * 0.35 + rad * 0.28, y - rad * 0.35); glints.arc(x - rad * 0.35, y - rad * 0.35, rad * 0.28, 0, Math.PI * 2);
+    }
+    c.fillStyle = 'rgba(200,250,255,.10)'; c.fill(rims); c.strokeStyle = 'rgba(220,255,255,.55)'; c.lineWidth = 1; c.stroke(rims);
+    c.fillStyle = 'rgba(255,255,255,.8)'; c.fill(glints);
+    const gr = c.createLinearGradient(0, g.top, 0, g.top + band * 0.45); gr.addColorStop(0, 'rgba(255,255,255,.16)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); // glass sheen
+    c.fillStyle = gr; c.fillRect(0, g.top, W, band * 0.45);
+  }
+  // A shout from the room: a speech bubble whose tail points down at `at` ([x, y]). Clears the bubble once it has run out.
+  function shout(c, W, g, band, at, nowMs, A) {
+    const b = S.bubble; if (!b) return;
+    if (nowMs - b.at >= b.ms) { S.bubble = null; return; }
+    if (!at) return;
+    const fs = clamp(band * 0.2, 10, 15); c.font = '800 ' + fs + 'px ' + (A ? 'ui-rounded, "SF Pro Rounded", ' : '') + 'system-ui, -apple-system, sans-serif';
+    const tw = c.measureText(b.text).width, bw = tw + (A ? 18 : 14), bh = fs + 9, by = Math.max(g.top + 2, at[1] - bh - 6), bx = clamp(at[0] - bw / 2, 4, W - bw - 4), k = clamp((nowMs - b.at) / 120, 0, 1) * clamp((b.at + b.ms - nowMs) / 200, 0, 1);
+    c.globalAlpha = k;
+    if (A) { const gr = c.createLinearGradient(0, by, 0, by + bh); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#bdf3ff'); c.fillStyle = gr; } else c.fillStyle = '#f4efe6';
+    rrect(c, bx, by, bw, bh, A ? bh / 2 : 7); c.fill();
+    if (A) { c.strokeStyle = 'rgba(95,246,255,.95)'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = '#bdf3ff'; }
+    c.beginPath(); c.moveTo(at[0] - 4, by + bh - 1); c.lineTo(at[0] + 4, by + bh - 1); c.lineTo(at[0], by + bh + 5); c.closePath(); c.fill();
+    c.fillStyle = A ? '#03285a' : '#17131a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.text, bx + bw / 2, by + bh / 2 + 0.5); c.globalAlpha = 1; c.textAlign = 'start'; c.textBaseline = 'alphabetic';
   }
 
   // g: { top, horizon, aero } = top of the scene, top edge of the highway, and which theme draws it.
@@ -303,7 +341,7 @@
     }
     if (!A && band >= 30) { // Grunge Arcade: the DJ, the booth and the venue (v4.10)
       const energy = clamp((crowd - 0.3) / 0.5, 0, 1), up = hyped || ahaK > 0.2, beatN = running ? Math.floor((G.songTime() - G.leadIn) / beat) : 0;
-      const lvl = ROOMS.indexOf(room), painted = drawArt(c, W, H, g.top, band, lvl);
+      const lvl = ROOMS.indexOf(room), painted = drawArt(c, W, H, g.top, band, lvl, false);
       if (painted) { // the picture is still: the lights do the moving
         c.save(); c.globalCompositeOperation = 'lighter';
         for (const [x, col] of [[W * 0.1, w0], [W * 0.9, w1]]) { gr = c.createRadialGradient(x, g.top, 2, x, g.top, band * 1.6); gr.addColorStop(0, hexA(col, 0.05 + 0.16 * pulse * crowd + 0.2 * flash + 0.25 * ahaK + (hyped ? 0.1 : 0))); gr.addColorStop(1, hexA(col, 0)); c.fillStyle = gr; c.fillRect(0, g.top, W, band * 1.6); }
@@ -323,6 +361,13 @@
         c.globalAlpha = k; c.fillStyle = '#f4efe6'; rrect(c, bx, by, bw, bh, 7); c.fill(); c.beginPath(); c.moveTo(bx + bw - 14, by + bh - 1); c.lineTo(bx + bw - 5, by + bh - 1); c.lineTo(bx + bw - 3, by + bh + 6); c.closePath(); c.fill();
         c.fillStyle = '#17131a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.text, bx + bw / 2, by + bh / 2 + 0.5); c.globalAlpha = 1; c.textAlign = 'start'; c.textBaseline = 'alphabetic';
       } else if (b) S.bubble = null;
+    } else if (band >= 30 && drawArt(c, W, H, g.top, band, ROOMS.indexOf(room), true)) { // Cyber Aero venue picture (v4.13)
+      c.save(); c.globalCompositeOperation = 'lighter'; // the picture is still: the light, the bubbles and the shouts move
+      for (const [x, col] of [[W * 0.1, w0], [W * 0.9, w1]]) { gr = c.createRadialGradient(x, g.top, 2, x, g.top, band * 1.6); gr.addColorStop(0, hexA(col, 0.03 + 0.12 * pulse * crowd + 0.16 * flash + 0.2 * ahaK + (hyped ? 0.08 : 0))); gr.addColorStop(1, hexA(col, 0)); c.fillStyle = gr; c.fillRect(0, g.top, W, band * 1.6); }
+      c.restore();
+      if (crowd < 0.3) { c.fillStyle = 'rgba(2,22,60,.32)'; c.fillRect(0, g.top, W, band); } // the room goes dim when it is going badly
+      rise(c, W, g, band, t, crowd, ahaK, reduce);
+      shout(c, W, g, band, [W * 0.68, g.top + band * 0.62], nowMs, true); // beside the DJ, clear of the HYPE button in the top-right corner
     } else if (band >= 30) {
       const r = clamp(band * 0.17, 4, 13), baseY = g.horizon - (room.couch ? r * 0.9 : 0), span = room.couch ? Math.min(W * 0.56, r * 12) : W * 0.9, n = room.people;
       if (A && room.beams) { // LED wall behind the crowd: an equaliser that moves with the beat and the crowd
@@ -399,36 +444,15 @@
           if (!row && S.bubble && i === Math.min(m - 1, S.bubble.who + (room.couch ? 0 : 3))) bubbleAt = [x, hy - rr];
         }
       }
-      if (A) { // bubbles rising through the room; more of them as it warms up
-        const nb = reduce ? 6 : 4 + Math.round(9 * crowd + 4 * ahaK), rims = new Path2D(), glints = new Path2D();
-        for (let i = 0; i < nb; i++) { // bubbles fade out near the ceiling (they shrink to nothing), batched into two paths
-          const q = (t * (0.08 + (i % 4) * 0.025) + i * 0.137) % 1, x = W * (((i * 0.618) % 1) * 0.9 + 0.05) + Math.sin(t * 0.9 + i) * 5, y = g.horizon - q * band * 1.05, rad = (2 + (i % 3) * 1.6) * Math.min(1, (1 - q) * 2.2);
-          if (rad < 0.6) continue;
-          rims.moveTo(x + rad, y); rims.arc(x, y, rad, 0, Math.PI * 2);
-          glints.moveTo(x - rad * 0.35 + rad * 0.28, y - rad * 0.35); glints.arc(x - rad * 0.35, y - rad * 0.35, rad * 0.28, 0, Math.PI * 2);
-        }
-        c.fillStyle = 'rgba(200,250,255,.10)'; c.fill(rims); c.strokeStyle = 'rgba(220,255,255,.55)'; c.lineWidth = 1; c.stroke(rims);
-        c.fillStyle = 'rgba(255,255,255,.8)'; c.fill(glints);
-        gr = c.createLinearGradient(0, g.top, 0, g.top + band * 0.45); gr.addColorStop(0, 'rgba(255,255,255,.16)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); // glass sheen
-        c.fillStyle = gr; c.fillRect(0, g.top, W, band * 0.45);
-      } else { // haze hanging in the room
+      if (A) rise(c, W, g, band, t, crowd, ahaK, reduce);
+      else { // haze hanging in the room
         for (let i = 0; i < 5; i++) {
           const x = W * (0.1 + 0.2 * i) + Math.sin(t * 0.13 + i * 2.1) * W * 0.08, y = g.top + band * (0.25 + 0.5 * ((i * 0.37) % 1)) + Math.cos(t * 0.1 + i) * band * 0.15, rad = band * (1 + (i % 3) * 0.5);
           gr = c.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, 'rgba(210,235,215,' + (room.couch ? 0.11 : 0.06) + ')'); gr.addColorStop(1, 'rgba(210,235,215,0)');
           c.fillStyle = gr; c.fillRect(x - rad, y - rad, rad * 2, rad * 2);
         }
       }
-      const b = S.bubble;
-      if (b && bubbleAt && nowMs - b.at < b.ms) { // speech bubble
-        const fs = clamp(band * 0.2, 10, 15); c.font = '800 ' + fs + 'px ' + (A ? 'ui-rounded, "SF Pro Rounded", ' : '') + 'system-ui, -apple-system, sans-serif';
-        const tw = c.measureText(b.text).width, bw = tw + (A ? 18 : 14), bh = fs + 9, by = Math.max(g.top + 2, bubbleAt[1] - bh - 6), bx = clamp(bubbleAt[0] - bw / 2, 4, W - bw - 4), k = clamp((nowMs - b.at) / 120, 0, 1) * clamp((b.at + b.ms - nowMs) / 200, 0, 1);
-        c.globalAlpha = k;
-        if (A) { gr = c.createLinearGradient(0, by, 0, by + bh); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#bdf3ff'); c.fillStyle = gr; } else c.fillStyle = '#f4efe6';
-        rrect(c, bx, by, bw, bh, A ? bh / 2 : 7); c.fill();
-        if (A) { c.strokeStyle = 'rgba(95,246,255,.95)'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = '#bdf3ff'; }
-        c.beginPath(); c.moveTo(bubbleAt[0] - 4, by + bh - 1); c.lineTo(bubbleAt[0] + 4, by + bh - 1); c.lineTo(bubbleAt[0], by + bh + 5); c.closePath(); c.fill();
-        c.fillStyle = A ? '#03285a' : '#17131a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.text, bx + bw / 2, by + bh / 2 + 0.5); c.globalAlpha = 1; c.textAlign = 'start'; c.textBaseline = 'alphabetic';
-      } else if (b && nowMs - b.at >= b.ms) S.bubble = null;
+      shout(c, W, g, band, bubbleAt, nowMs, A);
     }
     if (ahaK > 0 || flash > 0) { // the room lights up
       const fc = A ? '220,255,255,' : '255,255,235,';
@@ -438,5 +462,5 @@
     return S.bubble || ahaK > 0;
   }
 
-  O.scene = { draw, aha, say, roomFor, level: G => ROOMS.indexOf(roomFor(G)), drawArt, artReady: lvl => !!artImg(lvl), state: S, ROOMS, AERO };
+  O.scene = { draw, aha, say, roomFor, level: G => ROOMS.indexOf(roomFor(G)), drawArt, artReady: (lvl, aero) => !!artImg(lvl, aero), state: S, ROOMS, AERO };
 })();

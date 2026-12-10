@@ -97,8 +97,8 @@
     c.setTransform(hw.dpr, 0, 0, hw.dpr, 0, 0);
     c.fillStyle = P.bg; c.fillRect(0, 0, W, H);
     const reduce = O.reducedMotion();
-    // Both themes: a strip above the highway shows the room you are playing to (js/scene.js). Too short a canvas gets no strip.
-    const sceneOn = !!O.scene, bandH = sceneOn && H - hw.inset >= 150 ? (P.aero ? O.clamp((H - hw.inset) * 0.2, 32, 84) : O.clamp((H - hw.inset) * 0.34, 44, 150)) : 0; // Grunge gives the DJ and his stage more room
+    // Both themes: a strip above the highway shows the venue and its DJ (js/scene.js). Too short a canvas gets no strip.
+    const sceneOn = !!O.scene, bandH = sceneOn && H - hw.inset >= 150 ? O.clamp((H - hw.inset) * 0.34, 44, 150) : 0; // about a third of the play area in both themes (Aero was a fifth before v4.13)
     const hitY = H - 18, topY = bandH ? hw.inset + bandH : 2, k = 1.6, vy = (topY * (1 + k) - hitY) / k;
     const yAt = p => vy + (hitY - vy) / (1 + k * p), sAt = p => 1 / (1 + k * p);
     const margin = 4, bw = W - margin * 2, cx = W / 2;
@@ -116,7 +116,7 @@
       c.beginPath(); c.moveTo(xAt(0, 1), topY); c.lineTo(xAt(4, 1), topY); c.lineTo(xAt(4, pBottom), H); c.lineTo(xAt(0, pBottom), H); c.closePath();
       // The scenery beside the highway and the highway surface never change between frames, so they are painted once
       // into an offscreen canvas and copied; only the bubbles and fish are drawn live.
-      const lvl = O.scene.level(G), key = [W, H, Math.round(topY), P.aero, hw.dpr, lvl, !P.aero && O.scene.artReady(lvl)].join('|');
+      const lvl = O.scene.level(G), key = [W, H, Math.round(topY), P.aero, hw.dpr, lvl, O.scene.artReady(lvl, P.aero)].join('|');
       if (!hw.bd || hw.bd.key !== key) {
         const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(W * hw.dpr)); cv.height = Math.max(1, Math.round(H * hw.dpr));
         const b = cv.getContext('2d'); b.setTransform(hw.dpr, 0, 0, hw.dpr, 0, 0);
@@ -148,7 +148,7 @@
       c.drawImage(hw.bd.cv, 0, sy, hw.bd.cv.width, sh, 0, sy / hw.dpr, W, sh / hw.dpr);
       if (P.aero && !reduce) { // the live part sits beside the lanes only
         c.save(); c.beginPath(); c.rect(0, topY, W, H - topY); c.moveTo(xAt(0, 1), topY); c.lineTo(xAt(0, pBottom), H); c.lineTo(xAt(4, pBottom), H); c.lineTo(xAt(4, 1), topY); c.closePath(); c.clip('evenodd');
-        drawBackdrop(c, W, H, topY, P, nowMs, reduce, 'live'); c.restore();
+        drawBackdrop(c, W, H, topY, P, nowMs, reduce, 'live', lvl); c.restore();
       }
     }
     // lanes
@@ -322,8 +322,11 @@
   // wireframe ringed planet. Grunge: a stage floor with speaker stacks and coloured beams. All original shapes, drawn in code.
   const FISH = [[0.1, 0.5, 1, '#ffb347', 0.9], [0.9, 0.44, -1, '#ffe14a', 0.75], [0.06, 0.66, 1, '#6ff3ff', 0.62]];
   function drawBackdrop(c, W, H, topY, P, nowMs, reduce, mode, lvl) {
-    const t = reduce ? 0 : nowMs / 1000, st = mode !== 'live', live = mode !== 'static', WL = 0.27, top0 = topY; let h = H - topY;
-    if (P.aero && st) {
+    const t = reduce ? 0 : nowMs / 1000, st = mode !== 'live', live = mode !== 'static', top0 = topY; let h = H - topY;
+    // Venue artwork (both themes): its floor runs on beside the highway. In Cyber Aero it replaces the drawn sky and sea there.
+    const painted = st && O.scene ? O.scene.drawArt(c, W, H, hw.inset, topY - hw.inset, lvl, P.aero) : false, artOn = painted || (!st && P.aero && O.scene && O.scene.artReady(lvl, true));
+    const WL = artOn ? 0 : 0.27; // the waterline; with a picture the bubbles rise from its floor right up to the far edge
+    if (P.aero && st && !painted) {
       const wl = topY + h * WL; // the waterline: sky, clouds and hills above it, clear water below
       const sk = c.createLinearGradient(0, topY, 0, wl); sk.addColorStop(0, '#2f8fe8'); sk.addColorStop(0.7, '#8fd6ff'); sk.addColorStop(1, '#d8f6ff');
       c.fillStyle = sk; c.fillRect(0, topY, W, wl - topY);
@@ -360,7 +363,7 @@
     }
     if (P.aero && live) {
       topY = top0 + (H - top0) * WL; h = H - topY;
-      for (const [fx, fy, dir, col, sc] of FISH) {
+      if (!artOn) for (const [fx, fy, dir, col, sc] of FISH) { // fish only in the drawn sea, not on a bedroom or club floor
         const L = O.clamp(W * 0.034, 9, 17) * sc, x = W * fx + Math.sin(t * 0.5 + fy * 20) * W * 0.035 * dir, y = topY + h * fy + Math.sin(t * 1.1 + fx * 30) * 3, wag = Math.sin(t * 6 + fx * 10) * 0.35;
         c.save(); c.translate(x, y); c.scale(dir, 1);
         c.fillStyle = col; c.beginPath(); c.moveTo(-L, 0); c.lineTo(-L * 1.7, -L * 0.55 + wag * L * 0.3); c.lineTo(-L * 1.7, L * 0.55 + wag * L * 0.3); c.closePath(); c.fill(); // tail
@@ -380,8 +383,8 @@
         c.beginPath(); c.arc(xx - r * 0.35, yy - r * 0.35, Math.max(0.7, r * 0.22), 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill();
       }
     }
-    if (!P.aero && st && O.scene.drawArt(c, W, H, hw.inset, topY - hw.inset, lvl)) { // venue artwork: its floor runs on beside the neck
-      c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(0, topY, W, h);
+    if (painted) { // sink the picture's floor a little so the lanes stand out
+      c.fillStyle = P.aero ? 'rgba(2,34,84,.26)' : 'rgba(0,0,0,.28)'; c.fillRect(0, topY, W, h);
     } else if (!P.aero && st) {
       const g = c.createLinearGradient(0, topY, 0, H); g.addColorStop(0, '#15110f'); g.addColorStop(1, '#050405'); c.fillStyle = g; c.fillRect(0, topY, W, h);
       c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 1; c.beginPath(); // stage boards
