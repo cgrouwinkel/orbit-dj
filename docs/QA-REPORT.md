@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.14.0)
+# ORBIT DJ — QA report (v4.15.0)
+
+## v4.15.0 automated results (Quick Play charts follow the song's shape)
+
+Headless Chrome on 2026-12-10: `qa.js` 114 / 114 (a first run failed only the 1.5 s start-up timing check at 2.3 s; the rerun passed), `qa-v4.js` 52 / 52, `qa-mix.js` 86 / 86, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. Printed full charts for two songs and note density for all 17 at three difficulties. Not tested: playing a hold note in Quick Play by hand, whether the section boundaries match what is heard (they were measured from loudness when each song was added), a real iPhone, the live site.
 
 ## v4.14.0 automated results (tap-along charts, longer lanes on a phone, Cold Slide removed)
 

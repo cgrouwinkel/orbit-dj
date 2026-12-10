@@ -1,5 +1,13 @@
 # ORBIT DJ — Changelog
 
+## v4.15.0 — 2026-12-10 (Quick Play charts follow the song's shape)
+
+Owner: Quick Play is better and more consistent with the music, career mode more so, but both could be more interesting and fun.
+
+- **Quick Play charts for produced songs now use each song's sections** (mix-in, build, drop, verse, break, mix-out; measured when the song was added). Mix-in and mix-out are the plain groove. A build opens with a 4-beat FX hold and ends with a snare roll. A drop opens with an FX crash and has off-beat hats every other bar on CLUB. The last bar of each 8 is a snare-and-hat fill (CLUB and EXPERT). Breakdowns keep time on the hat lane with a long FX hold every fourth bar. ROOKIE gets the holds, the crash, a quarter-note roll, and hats on beats 2 and 4 in half-time drops so there is a tap on every beat.
+- Notes per second across the 17 songs: ROOKIE 0.9 to 2.2, CLUB 1.5 to 2.9, EXPERT 2.1 to 5.2.
+- Career mode charts are unchanged.
+
 ## v4.14.0 — 2026-12-10 (songs you can tap along to; longer lanes on a phone; Cold Slide removed)
 
 Owner: the visuals are great, but gameplay got worse; it is almost impossible to tap along to the songs; she hates Cold Slide.

@@ -122,31 +122,48 @@
   // so what you learn in bar 1 still works in bar 8. Easy is two to four notes a bar, all on the beat.
   const HALF = { trap: 1, dubstep: 1, riddim: 1 };
   const FOUR = { house: 1, basshouse: 1, techno: 1, electro: 1, disco: 1, french: 1, trance: 1 };
+  // v4.15: the chart also follows the song's shape (m.sections from tools/add_song.py): a plain groove while the track mixes in and out,
+  // an FX hold and a snare roll through each build, an FX crash on the drop, busier hats in the drops, fills at the end of each 8 bars,
+  // and long FX holds over the breakdowns. Rookie gets the holds, the crash and a simple roll; nothing off the beat.
   IM.groove = function (m, on, leadIn, bars, diff) {
-    const unit = 60 / m.bpm / 4, n = on.low.length, notes = [], half = !!HALF[m.style], snare = half ? [8] : [4, 12];
+    const unit = 60 / m.bpm / 4, beat = unit * 4, n = on.low.length, notes = [], half = !!HALF[m.style], snare = half ? [8] : [4, 12], easy = diff === 'easy', expert = diff === 'expert';
     const peak = (o, t) => { const j = Math.round(t * 100); let v = 0; for (let k = j - 3; k <= j + 3; k++) if (k >= 0 && k < n && o[k] > v) v = o[k]; return v; };
     const med = a => { a.sort((x, y) => x - y); return a[a.length >> 1]; };
     const fold = (o, b0, nb) => { const r = []; for (let st = 0; st < 16; st++) { const v = []; for (let b = b0; b < b0 + nb; b++) v.push(peak(o, m.first + (b * 16 + st) * unit)); r.push(med(v)); } return r; };
-    const all = Math.max(1e-6, ...fold(on.low, 0, bars)), add = (s, lane, bar) => notes.push({ t: leadIn + s * unit, lane, done: false, bar });
+    const all = Math.max(1e-6, ...fold(on.low, 0, bars)), add = (s, lane, bar, dur) => notes.push(Object.assign({ t: leadIn + s * unit, lane, done: false, bar }, dur ? { dur: dur * beat } : null));
+    const secs = m.sections || [], secAt = bar => { for (const x of secs) if (bar >= x.bar && bar < x.bar + x.bars) return x; return { sec: 'verse', bar: Math.floor(bar / 8) * 8, bars: 8 }; };
     for (let b0 = 0; b0 < bars; b0 += 8) {
       const nb = Math.min(8, bars - b0), lo = fold(on.low, b0, nb), mx = Math.max(...lo), drums = mx > 0.25 * all;
       // the block's kick pattern on the 8th-note grid, never on a snare step; a busy bassline (more than three hits) falls back to the plain pattern
       let kick = []; for (let st = 0; st < 16; st += 2) if (!snare.includes(st) && lo[st] >= 0.5 * mx) kick.push(st);
       if (kick.length > 3 || !kick.length) kick = half ? [0] : [0, 8];
       if (!kick.includes(0)) kick.unshift(0);
-      if (diff === 'easy') kick = kick.filter(st => st % 8 === 0 && (!half || st === 0));
+      if (easy) kick = kick.filter(st => st % 8 === 0 && (!half || st === 0));
       for (let bar = b0; bar < b0 + nb; bar++) {
-        const s0 = bar * 16, used = new Set();
-        if (!drums) { for (const st of (diff === 'easy' ? [0] : [0, 8])) add(s0 + st, 2, bar); continue; } // a breakdown: keep time on the hat lane
-        for (const st of kick) { add(s0 + st, bar === b0 && b0 > 0 && st === 0 && diff !== 'easy' ? 3 : 0, bar); used.add(st); } // a new block opens with an FX hit
-        for (const st of snare) { add(s0 + st, 1, bar); used.add(st); }
-        const hype = bar % 8 === 1 || bar % 8 === 5;
-        if (diff === 'expert' || (diff !== 'easy' && hype)) for (const st of [2, 6, 10, 14]) if (!used.has(st)) add(s0 + st, 2, bar); // off-beat hats
-        if (diff === 'expert' && FOUR[m.style]) for (const st of [4, 12]) add(s0 + st, 0, bar); // four-to-the-floor under the claps
+        const s0 = bar * 16, used = new Set(), S = secAt(bar), sec = S.sec.replace(/\d+$/, ''), pos = bar - S.bar, lastOfSec = pos === S.bars - 1, edge = sec === 'mixin' || sec === 'mixout';
+        const put = (st, lane, dur) => { if (used.has(st + ':' + lane)) return; used.add(st + ':' + lane); used.add(st); add(s0 + st, lane, bar, dur); };
+        if (sec === 'break' || !drums) { // a breakdown: keep time on the hat lane, and ride a long FX hold every fourth bar
+          if (pos % 4 === 2 && bar + 1 < bars) put(0, 3, 4); else for (const st of (easy ? [0] : [0, 8])) put(st, 2);
+          continue;
+        }
+        if (sec === 'build' && lastOfSec) { // the roll into the drop
+          for (const st of (easy ? [0, 4, 8, 12] : expert ? [0, 2, 4, 6, 8, 10, 12, 13, 14, 15] : [0, 2, 4, 6, 8, 10, 12, 14])) put(st, 1);
+          continue;
+        }
+        if (sec === 'build' && pos === 0) put(0, 3, 4); // hold the riser on the FX lane while the beat carries on
+        else if (sec === 'drop' && pos === 0) put(0, 3); // the crash on the drop
+        const fill = !easy && !edge && bar === b0 + nb - 1 && nb === 8 && !(sec === 'build'); // the last bar of each 8: a fill across snare and hat
+        for (const st of kick) if (!used.has(st) && !(fill && st >= 8)) put(st, 0);
+        for (const st of snare) if (!(fill && st >= 8)) put(st, 1);
+        if (fill) (expert ? [[8, 1], [10, 2], [12, 1], [13, 1], [14, 2], [15, 2]] : [[8, 1], [10, 2], [12, 1], [14, 2]]).forEach(([st, lane]) => put(st, lane));
+        if (easy && half && sec === 'drop') for (const st of [4, 12]) put(st, 2); // Rookie, half-time drops: hats on beats 2 and 4 so there is a tap on every beat
+        const hats = expert ? !edge || bar % 2 === 1 : !easy && !edge && (sec === 'drop' ? bar % 2 === 1 : bar % 8 === 1 || bar % 8 === 5);
+        if (hats) for (const st of [2, 6, 10, 14]) if (!used.has(st)) put(st, 2); // off-beat hats
+        if (expert && FOUR[m.style] && !fill) for (const st of [4, 12]) put(st, 0); // four-to-the-floor under the claps
       }
     }
     notes.sort((a, b) => a.t - b.t || a.lane - b.lane);
-    const glow = b => b % 8 === 1 || b % 8 === 5; notes.forEach(x => { if (glow(x.bar)) x.hype = x.bar; });
+    const glow = b => b % 8 === 1 || b % 8 === 5; notes.forEach(x => { if (glow(x.bar) && !x.dur) x.hype = x.bar; });
     notes.push({ t: leadIn + bars * 16 * unit, lane: 0, done: false, bar: bars, finale: true });
     return notes;
   };
@@ -156,7 +173,7 @@
     bars: Math.min(T.bars, Math.max(8, Math.round(90 / (240 / T.bpm) / 4) * 4)),
     prepare: async function () { const r = await D.decode(T.id); let on = prodCache.get(T.id); if (!on) { on = IM.analyse(r.buf).onsets; prodCache.set(T.id, on); }
       this.audio.buffer = r.buf; this.audio.first = r.first + (T.lead || 0); this.onsets = on; },
-    chart: function (diff, leadIn) { return IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style }, this.onsets, leadIn, this.bars, diff); } });
+    chart: function (diff, leadIn) { return IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style, sections: T.sections }, this.onsets, leadIn, this.bars, diff); } });
   SG.produced = () => D.TRACKS.filter(T => T.made === 'ai').map(IM.produced);
 
   // ---------- UI: one hidden file input, opened from the track picker and Quick Play ----------
