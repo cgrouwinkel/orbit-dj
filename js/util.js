@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const O = (window.ORBIT = window.ORBIT || {});
-  O.VERSION = '4.12.0';
+  O.VERSION = '4.12.1';
 
   O.$ = (s, root) => (root || document).querySelector(s);
   O.$$ = (s, root) => Array.from((root || document).querySelectorAll(s));

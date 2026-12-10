@@ -1,5 +1,9 @@
 # ORBIT DJ — Changelog
 
+## v4.12.1 — 2026-12-09 (three venue pictures at full size)
+
+Basement, club and arena pictures are now the 1280 x 720 originals. The warehouse party picture is still the 512 x 288 preview: its full-size file was not among the ones the owner sent.
+
 ## v4.12.0 — 2026-12-09 (a grungier DJ, larger in the frame)
 
 Owner: make him grungier and much closer to the rock rhythm games she grew up with.
