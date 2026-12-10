@@ -963,3 +963,56 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 .tour-dots { display: flex; justify-content: center; gap: 6px; }
 .tour-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-soft); } .tour-dots i.on { background: var(--accent, #7de8ff); }
 @media (max-height: 420px) { .tour-card { padding: 8px 10px; gap: 5px; } .tour-what { font-size: 14px; } .tour-ico { width: 28px; height: 28px; } }
+
+/* ---------- v4.9 theme refresh ----------
+   Cyber Aero: bright sky and water, glass and gel (Frutiger Aero / cybercore mood). Grunge Arcade: a rock-stage look with
+   fret-button colours, chrome and stage light. Original shapes only: CSS gradients, no images. */
+.theme-aero {
+  --bg: #0b56b8; --bg2: #0a47a6;
+  --panel: rgba(4, 44, 110, .46); --panel-hi: rgba(120, 205, 255, .3); --line: rgba(255, 255, 255, .5); --line-soft: rgba(255, 255, 255, .24);
+  --ink: #ffffff; --muted: #d4f0ff; --dim: #9dcdea;
+  --accent: #6ff3ff; --accent-ink: #032a4d; --hot: #ff7ad9; --cyan: #6ff3ff; --orange: #ffb347;
+  --lane0: #9dff5a; --lane1: #4fb0ff; --lane2: #6ff3ff; --lane3: #ffb347; --hype: #fff27a;
+  --good: #9dff5a; --great: #6ff3ff;
+  --hw-bg: #0a4ea8; --hw-lane: rgba(140,230,255,.09); --hw-lane-alt: rgba(140,230,255,.03); --hw-sep: rgba(220,250,255,.5); --hw-beat: rgba(200,245,255,.2); --hw-bar: rgba(157,255,90,.6); --hw-hit: #ffffff; --hw-glow: rgba(111,243,255,.8);
+}
+.theme-aero body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 9% 21%, rgba(255,255,255,.0) 0 26px, rgba(255,255,255,.5) 27px 28px, transparent 29px),
+    radial-gradient(circle at 7.5% 19.5%, rgba(255,255,255,.7) 0 5px, transparent 6px),
+    radial-gradient(circle at 90% 68%, rgba(255,255,255,0) 0 44px, rgba(255,255,255,.4) 45px 46px, transparent 47px),
+    radial-gradient(circle at 87.5% 65.5%, rgba(255,255,255,.6) 0 7px, transparent 8px),
+    radial-gradient(circle at 74% 9%, rgba(255,255,255,0) 0 13px, rgba(255,255,255,.45) 14px 15px, transparent 16px),
+    radial-gradient(circle at 22% 88%, rgba(255,255,255,0) 0 17px, rgba(255,255,255,.4) 18px 19px, transparent 20px),
+    radial-gradient(ellipse 46% 9% at 22% 3%, rgba(255,255,255,.5), transparent 70%),
+    radial-gradient(ellipse 34% 7% at 78% 6%, rgba(255,255,255,.38), transparent 70%),
+    radial-gradient(ellipse 90% 34% at 50% 108%, rgba(130,255,110,.5), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 100% 100%, rgba(40,230,255,.4), transparent 70%),
+    linear-gradient(180deg, #3e9fe8 0%, #1d78d8 30%, #0d55bc 62%, #0a3f98 100%);
+}
+.theme-aero .topbar, .theme-aero .hud { text-shadow: 0 1px 3px rgba(0,30,90,.65); }
+.theme-aero .highway-wrap { border: 2px solid rgba(255,255,255,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 0 0 1px rgba(10,70,150,.5), 0 8px 26px rgba(0,40,120,.45), 0 0 34px rgba(110,240,255,.35); }
+.theme-aero .btn-start { background: linear-gradient(180deg, #f4ffe6 0%, #b9ff7a 28%, #58d83a 52%, #2fa02a 100%); color: #06300a; border: 1px solid rgba(255,255,255,.85); box-shadow: inset 0 1px 0 #fff, inset 0 -6px 12px rgba(0,90,20,.35), 0 6px 20px rgba(80,255,120,.45); text-shadow: 0 1px 0 rgba(255,255,255,.55); }
+.theme-aero .lane-pad { border: 1.5px solid rgba(255,255,255,.8); text-shadow: 0 1px 3px rgba(0,30,90,.7); background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.1) 46%, transparent 50%), linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, #1670d2), color-mix(in srgb, var(--c) 58%, #0a3f98)); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -8px 14px rgba(0,30,90,.25), 0 4px 14px rgba(0,40,110,.4); }
+.theme-aero .group, .theme-aero .panel { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 6px 18px rgba(0,40,110,.28); }
+
+.theme-grunge {
+  --lane0: #39d353; --lane1: #ff3b30; --lane2: #ffd21a; --lane3: #3a9bff; --hype: #7df9ff;
+  --good: #39d353; --great: #7df9ff;
+  --hw-bg: #0b0807; --hw-sep: rgba(0,0,0,.6); --hw-beat: rgba(200,202,212,.3); --hw-bar: rgba(226,228,236,.8); --hw-hit: #f4efe6; --hw-glow: rgba(255,170,60,.6);
+}
+.theme-grunge body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 60% 50% at 0% -8%, rgba(34,211,160,.26), transparent 70%),
+    radial-gradient(ellipse 55% 48% at 100% -6%, rgba(160,75,255,.24), transparent 70%),
+    radial-gradient(ellipse 80% 30% at 50% 106%, rgba(255,120,30,.16), transparent 70%),
+    var(--noise),
+    repeating-linear-gradient(97deg, transparent 0 41px, rgba(255,255,255,.018) 41px 42px, transparent 42px 90px),
+    linear-gradient(180deg, #0f1013, #070608);
+}
+.theme-grunge .highway-wrap { border: 3px solid #5d5964; box-shadow: inset 0 0 0 1px #000, inset 0 0 60px #000, 0 0 0 2px #0a090c, 0 12px 30px rgba(0,0,0,.7); }
+.theme-grunge .lane-pad { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 34%, color-mix(in srgb, var(--c) 58%, #000) 100%); color: #0b0a0e; border: 2px solid #d6dae2; box-shadow: inset 0 0 0 2px #0a090c, inset 0 5px 0 rgba(255,255,255,.28), 0 4px 0 #000; text-shadow: 0 1px 0 rgba(255,255,255,.3); }
+.theme-grunge .lane-pad small { color: rgba(0,0,0,.62); }
+.theme-grunge .lane-pad.is-down { background: color-mix(in srgb, var(--c) 60%, #fff); box-shadow: inset 0 0 0 2px #0a090c, 0 0 24px var(--c), 0 1px 0 #000; transform: translateY(3px); }

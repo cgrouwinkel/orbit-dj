@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.8.0)
+# ORBIT DJ — QA report (v4.9.0)
+
+## v4.9.0 automated results (theme restyle)
+
+Headless Chrome on 2026-12-09: `qa.js` 114 / 114, `qa-v4.js` 52 / 52, `qa-mix.js` 86 / 86, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. Looked at Play (idle and playing), Mix, Studio and Career in both themes at 395 x 702. Not tested: a real iPhone, frame rate on a phone, sideways play in the new look.
 
 ## v4.7.0 automated results (produced songs)
 

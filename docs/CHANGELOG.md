@@ -1,5 +1,13 @@
 # ORBIT DJ — Changelog
 
+## v4.9.0 — 2026-12-09 (both themes restyled from the owner's reference pictures)
+
+Owner sent seven Frutiger Aero / cybercore pictures for Cyber Aero and two rock-stage rhythm game screenshots for Grunge Arcade. Everything is drawn in code as original shapes: no logos, characters or artwork from the references.
+
+- **Cyber Aero:** bright sky-to-water page with bubbles, clouds and a green glow; white glass frame on the highway; beside the lanes a sunny sky with clouds and glossy green hills above a waterline, and clear water below with light rays, rising bubbles, three small fish and a wireframe ringed planet; notes get a bubble highlight and an iridescent disc sheen; lime / sky / aqua / orange lanes; green gel START button; brighter gel pads.
+- **Grunge Arcade:** dark wooden neck with metal frets, pearl ringed-planet inlays and stage light on its edges, a string down each lane and chrome rails; chunky ringed targets that light when hit; raised gems; green / red / yellow / blue lanes and matching coloured pads with chrome edges; multiplier on an amp-style plate and the crowd meter as a needle gauge; speaker stacks and teal / purple beams beside the neck; stage-light page background. HYPE colour is now electric cyan so it does not clash with the yellow lane.
+- Tests as in the QA report. Looked at Play (idle and playing) and Mix in both themes at 395 x 702. Not tested on a real iPhone; frame rate on a phone not measured.
+
 ## v4.8.0 — 2026-12-09 (app tour on first open)
 
 Owner: a first-time user "should be shown these prompt screens before being immediately brought to the launch page ... they need an explanation of the app's features and how to use prior to jumping in."

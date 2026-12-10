@@ -114,7 +114,42 @@
     if (sceneOn) {
       O.scene.draw(c, W, H, { top: hw.inset, horizon: topY, aero: P.aero }, G, reduce);
       c.beginPath(); c.moveTo(xAt(0, 1), topY); c.lineTo(xAt(4, 1), topY); c.lineTo(xAt(4, pBottom), H); c.lineTo(xAt(0, pBottom), H); c.closePath();
-      c.fillStyle = P.aero ? 'rgba(2,22,49,.88)' : 'rgba(9,8,11,.9)'; c.fill(); // the highway surface: dark, with a little of the room showing through
+      // The scenery beside the highway and the highway surface never change between frames, so they are painted once
+      // into an offscreen canvas and copied; only the bubbles and fish are drawn live.
+      const key = [W, H, Math.round(topY), P.aero, hw.dpr].join('|');
+      if (!hw.bd || hw.bd.key !== key) {
+        const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(W * hw.dpr)); cv.height = Math.max(1, Math.round(H * hw.dpr));
+        const b = cv.getContext('2d'); b.setTransform(hw.dpr, 0, 0, hw.dpr, 0, 0);
+        drawBackdrop(b, W, H, topY, P, 0, true, 'static');
+        b.beginPath(); b.moveTo(xAt(0, 1), topY); b.lineTo(xAt(4, 1), topY); b.lineTo(xAt(4, pBottom), H); b.lineTo(xAt(0, pBottom), H); b.closePath();
+        const sg = b.createLinearGradient(0, topY, 0, H);
+        if (P.aero) { sg.addColorStop(0, 'rgba(20,96,190,.93)'); sg.addColorStop(0.5, 'rgba(6,52,132,.95)'); sg.addColorStop(1, 'rgba(3,30,92,.97)'); } // deep glass over the water
+        else { sg.addColorStop(0, '#2b1c12'); sg.addColorStop(0.45, '#1c120c'); sg.addColorStop(1, '#0d0806'); } // a dark wooden neck
+        b.fillStyle = sg; b.fill();
+        if (!P.aero) { // wood grain running down the neck
+          b.strokeStyle = 'rgba(255,196,130,.05)'; b.lineWidth = 1; b.beginPath();
+          for (const e of [0.22, 0.61, 0.83, 1.3, 1.57, 2.18, 2.44, 2.9, 3.27, 3.52, 3.81]) { b.moveTo(xAt(e, 1), topY); b.lineTo(xAt(e, pBottom), H); }
+          b.stroke();
+          for (const [pi, e0] of [[0.16, 2], [0.5, 2], [0.8, 2]]) { // pearl inlays: a ringed planet, ORBIT's own mark
+            const yi = yAt(pi), si = sAt(pi), ri = bw * 0.07 * si, pg = b.createLinearGradient(0, yi - ri, 0, yi + ri); pg.addColorStop(0, 'rgba(250,244,230,.34)'); pg.addColorStop(1, 'rgba(170,200,214,.16)');
+            b.fillStyle = pg; b.beginPath(); b.ellipse(xAt(e0, pi), yi, ri, ri * 0.5, 0, 0, Math.PI * 2); b.fill();
+            b.strokeStyle = 'rgba(250,244,230,.3)'; b.lineWidth = Math.max(1, 2.2 * si); b.beginPath(); b.ellipse(xAt(e0, pi), yi, ri * 1.75, ri * 0.3, -0.22, 0, Math.PI * 2); b.stroke();
+          }
+          for (const [e, col] of [[0, 'rgba(34,211,160,'], [4, 'rgba(160,75,255,']]) { // stage light catching the edges of the neck
+            const x0 = xAt(e, 0.3), eg = b.createLinearGradient(x0, 0, x0 + (e ? -1 : 1) * bw * 0.16, 0); eg.addColorStop(0, col + '.26)'); eg.addColorStop(1, col + '0)'); b.beginPath(); b.moveTo(xAt(0, 1), topY); b.lineTo(xAt(4, 1), topY); b.lineTo(xAt(4, pBottom), H); b.lineTo(xAt(0, pBottom), H); b.closePath(); b.fillStyle = eg; b.fill();
+          }
+        } else { // a gloss streak down the glass
+          const gl = b.createLinearGradient(xAt(0.2, 0.4), 0, xAt(1.6, 0.4), 0); gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(0.5, 'rgba(255,255,255,.10)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+          b.fillStyle = gl; b.fill();
+        }
+        hw.bd = { key, cv };
+      }
+      const sy = Math.floor(topY * hw.dpr), sh = hw.bd.cv.height - sy;
+      c.drawImage(hw.bd.cv, 0, sy, hw.bd.cv.width, sh, 0, sy / hw.dpr, W, sh / hw.dpr);
+      if (P.aero && !reduce) { // the live part sits beside the lanes only
+        c.save(); c.beginPath(); c.rect(0, topY, W, H - topY); c.moveTo(xAt(0, 1), topY); c.lineTo(xAt(0, pBottom), H); c.lineTo(xAt(4, pBottom), H); c.lineTo(xAt(4, 1), topY); c.closePath(); c.clip('evenodd');
+        drawBackdrop(c, W, H, topY, P, nowMs, reduce, 'live'); c.restore();
+      }
     }
     // lanes
     for (let i = 0; i < 4; i++) {
@@ -130,9 +165,12 @@
     c.lineWidth = 1; c.strokeStyle = P.sep;
     for (let e = 0; e <= 4; e++) { c.beginPath(); c.moveTo(xAt(e, 1), topY); c.lineTo(xAt(e, pBottom), H); c.stroke(); }
     if (!P.aero) { // grunge: worn stripe down the centre of each lane
-      c.strokeStyle = 'rgba(255,255,255,.035)'; c.setLineDash([10, 14]);
-      for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo((xAt(i, 1) + xAt(i + 1, 1)) / 2, topY); c.lineTo((xAt(i, pBottom) + xAt(i + 1, pBottom)) / 2, H); c.stroke(); }
-      c.setLineDash([]);
+      for (let i = 0; i < 4; i++) { // a string down each lane, and chrome rails on the edges
+        const xa = (xAt(i, 1) + xAt(i + 1, 1)) / 2, xb = (xAt(i, pBottom) + xAt(i + 1, pBottom)) / 2;
+        c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(xa + 1, topY); c.lineTo(xb + 2, H); c.stroke();
+        c.strokeStyle = 'rgba(226,228,236,.42)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(xa, topY); c.lineTo(xb, H); c.stroke();
+      }
+      for (const e of [0, 4]) { c.strokeStyle = '#0a0a0c'; c.lineWidth = 5; c.beginPath(); c.moveTo(xAt(e, 1), topY); c.lineTo(xAt(e, pBottom), H); c.stroke(); c.strokeStyle = 'rgba(214,218,226,.85)'; c.lineWidth = 2; c.stroke(); }
     }
     // beat + bar lines scroll with the music
     const beat = 60 / G.bpm();
@@ -142,7 +180,8 @@
         const tb = G.leadIn + j * beat, p = (tb - now) / travel;
         if (p > 1) break; if (p < pBottom) continue;
         const y = yAt(p);
-        c.strokeStyle = j % 4 === 0 ? P.bar : P.beat; c.lineWidth = j % 4 === 0 ? 2 : 1;
+        if (!P.aero) { c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = j % 4 === 0 ? 3 : 1.5; c.beginPath(); c.moveTo(xAt(0, p), y + 2 * sAt(p)); c.lineTo(xAt(4, p), y + 2 * sAt(p)); c.stroke(); } // a fret's shadow
+        c.strokeStyle = j % 4 === 0 ? P.bar : P.beat; c.lineWidth = j % 4 === 0 ? (P.aero ? 2 : 3 * sAt(p) + 1) : 1;
         c.beginPath(); c.moveTo(xAt(0, p), y); c.lineTo(xAt(4, p), y); c.stroke();
       }
     } else {
@@ -162,10 +201,15 @@
       const x0 = xAt(i, 0), x1 = xAt(i + 1, 0), rx = (x1 - x0) * 0.36, ry = Math.min(12, Math.max(5, rx * 0.4));
       const f = Math.max(0, 1 - (nowMs - hw.flash[i]) / 160);
       ell((x0 + x1) / 2, hitY, rx, ry);
-      c.fillStyle = hexA(P.lanes[i], 0.14 + f * 0.75); c.fill();
-      c.lineWidth = 2.5; c.strokeStyle = P.lanes[i]; c.stroke();
-      ell((x0 + x1) / 2, hitY, rx * 0.5, ry * 0.5);
-      c.lineWidth = 1.5; c.strokeStyle = hexA(P.lanes[i], 0.55); c.stroke();
+      if (P.aero) {
+        c.fillStyle = hexA(P.lanes[i], 0.18 + f * 0.75); c.fill(); c.lineWidth = 2.5; c.strokeStyle = P.lanes[i]; c.stroke();
+        c.lineWidth = 1.2; c.strokeStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse((x0 + x1) / 2, hitY, rx * 0.86, ry * 0.8, 0, Math.PI * 1.08, Math.PI * 1.55); c.stroke(); // gloss on the glass ring
+        ell((x0 + x1) / 2, hitY, rx * 0.5, ry * 0.5); c.lineWidth = 1.5; c.strokeStyle = hexA(P.lanes[i], 0.6); c.stroke();
+      } else { // a chunky button: chrome rim, coloured ring, dark well that lights when you hit
+        c.fillStyle = '#0a090b'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#08080a'; c.stroke(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(214,218,226,.9)'; c.stroke();
+        ell((x0 + x1) / 2, hitY - f * 1.5, rx * 0.82, ry * 0.8); c.lineWidth = 3.5; c.strokeStyle = P.lanes[i]; c.stroke();
+        ell((x0 + x1) / 2, hitY - f * 1.5, rx * 0.5, ry * 0.46); c.fillStyle = f > 0 ? hexA(P.lanes[i], 0.35 + f * 0.65) : '#17151a'; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.25)'; c.stroke();
+      }
     }
     // DJ moves: a band across the whole highway for as long as the move lasts
     if (running) for (const m of G.moves) {
@@ -216,7 +260,9 @@
           c.save(); if (!reduce) { c.shadowColor = P.hype; c.shadowBlur = 14; }
           c.strokeStyle = P.hype; c.lineWidth = Math.max(2, 6 * s); c.beginPath(); c.moveTo(xAt(0, p), y); c.lineTo(xAt(4, p), y); c.stroke(); c.restore();
         }
-        ell(xc, y + ry * 0.3, rx, ry); c.fillStyle = P.aero ? 'rgba(0,18,48,.7)' : 'rgba(0,0,0,.75)'; c.fill(); // rim / drop shadow
+        ell(xc, y + ry * 0.62, rx * 1.04, ry * 1.02); c.fillStyle = P.aero ? 'rgba(0,18,60,.45)' : 'rgba(0,0,0,.6)'; c.fill(); // shadow on the surface
+        ell(xc, y + ry * 0.34, rx, ry); c.fillStyle = P.aero ? 'rgba(0,26,70,.8)' : '#050506'; c.fill(); // the gem's side wall
+        if (!missed && !n.rival) { ell(xc, y + ry * 0.2, rx * 0.97, ry * 0.97); c.fillStyle = hexA(col, 0.55); c.fill(); }
         c.save();
         if (glow && !reduce) { c.shadowColor = P.hype; c.shadowBlur = 10 + 8 * s; }
         const g = c.createLinearGradient(0, y - ry, 0, y + ry);
@@ -230,6 +276,11 @@
         c.lineWidth = glow ? 2.5 : 1.5; c.strokeStyle = glow ? P.hype : P.aero ? 'rgba(255,255,255,.9)' : '#000'; c.stroke();
         ell(xc, y - ry * 0.1, rx * 0.52, ry * 0.52); c.fillStyle = glow ? P.hype : skinCap ? skinCap : P.aero ? 'rgba(255,255,255,.92)' : '#f4efe6'; c.fill();
         c.lineWidth = 1; c.strokeStyle = 'rgba(0,0,0,.45)'; c.stroke();
+        if (P.aero && !missed && !n.rival && c.createConicGradient && ry > 4.5) { // an iridescent band, like light on a disc
+          const ir = c.createConicGradient(nowMs / 900 + n.lane, xc, y); for (const [o, k] of [[0, '#ff9ad5'], [0.2, '#fff6a0'], [0.4, '#9dffb0'], [0.6, '#8fe9ff'], [0.8, '#c4a2ff'], [1, '#ff9ad5']]) ir.addColorStop(o, k);
+          ell(xc, y - ry * 0.05, rx * 0.76, ry * 0.76); c.globalAlpha = 0.75; c.lineWidth = Math.max(1.2, ry * 0.2); c.strokeStyle = ir; c.stroke(); c.globalAlpha = 1;
+        }
+        if (P.aero && !missed) { ell(xc - rx * 0.42, y - ry * 0.38, rx * 0.22, ry * 0.16); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill(); } // a bubble's highlight
         if (s > 0.55 && !missed && ry > 7) {
           c.fillStyle = '#0b0a0e'; c.font = '900 ' + Math.round(ry * 0.78) + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillText(n.finale ? '★' : n.scr ? (n.scr === 'up' ? '▲' : '▼') : G.LANES[n.lane].name[0], xc, y - ry * 0.08);
@@ -267,11 +318,106 @@
     }
     if (running) drawGauges(c, W, P, nowMs, reduce);
   }
+  // What shows beside the highway (v4.9). Aero: clear water under a sky, with light rays, rising bubbles, a few fish and a
+  // wireframe ringed planet. Grunge: a stage floor with speaker stacks and coloured beams. All original shapes, drawn in code.
+  const FISH = [[0.1, 0.5, 1, '#ffb347', 0.9], [0.9, 0.44, -1, '#ffe14a', 0.75], [0.06, 0.66, 1, '#6ff3ff', 0.62]];
+  function drawBackdrop(c, W, H, topY, P, nowMs, reduce, mode) {
+    const t = reduce ? 0 : nowMs / 1000, st = mode !== 'live', live = mode !== 'static', WL = 0.27, top0 = topY; let h = H - topY;
+    if (P.aero && st) {
+      const wl = topY + h * WL; // the waterline: sky, clouds and hills above it, clear water below
+      const sk = c.createLinearGradient(0, topY, 0, wl); sk.addColorStop(0, '#2f8fe8'); sk.addColorStop(0.7, '#8fd6ff'); sk.addColorStop(1, '#d8f6ff');
+      c.fillStyle = sk; c.fillRect(0, topY, W, wl - topY);
+      const sun = c.createRadialGradient(W * 0.9, topY + h * 0.05, 0, W * 0.9, topY + h * 0.05, W * 0.2); sun.addColorStop(0, 'rgba(255,255,255,.95)'); sun.addColorStop(0.25, 'rgba(255,255,230,.5)'); sun.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = sun; c.fillRect(0, topY, W, wl - topY);
+      const cloud = (x, y, r) => { c.fillStyle = 'rgba(255,255,255,.92)'; for (const [dx, dy, k] of [[0, 0, 1], [-1.1, 0.25, 0.7], [1.15, 0.2, 0.75], [0.45, -0.45, 0.7], [-0.4, -0.35, 0.6]]) { c.beginPath(); c.ellipse(x + dx * r, y + dy * r, r * k * 1.25, r * k * 0.8, 0, 0, Math.PI * 2); c.fill(); } };
+      const cr = O.clamp(W * 0.028, 6, 14); cloud(W * 0.07, topY + h * 0.07, cr); cloud(W * 0.19, topY + h * 0.15, cr * 0.7); cloud(W * 0.83, topY + h * 0.17, cr * 0.8);
+      for (const [x0, x1, hh] of [[-0.06, 0.2, 0.1], [0.08, 0.34, 0.065], [0.8, 1.06, 0.1], [0.66, 0.92, 0.06]]) { // glossy green hills on the far shore
+        const hx = W * (x0 + x1) / 2, hr = W * (x1 - x0) / 2, hg = c.createLinearGradient(0, wl - h * hh, 0, wl); hg.addColorStop(0, '#c9ff6a'); hg.addColorStop(0.5, '#5fd23a'); hg.addColorStop(1, '#2a9a2e');
+        c.fillStyle = hg; c.beginPath(); c.ellipse(hx, wl, hr, h * hh, 0, Math.PI, 0); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(hx - hr * 0.2, wl - h * hh * 0.62, hr * 0.42, h * hh * 0.16, -0.1, 0, Math.PI * 2); c.fill();
+      }
+      const g = c.createLinearGradient(0, wl, 0, H); g.addColorStop(0, 'rgba(96,210,255,.95)'); g.addColorStop(0.2, 'rgba(34,140,232,.93)'); g.addColorStop(0.7, 'rgba(10,78,180,.93)'); g.addColorStop(1, 'rgba(5,44,124,.96)');
+      c.fillStyle = g; c.fillRect(0, wl, W, H - wl);
+      topY = wl; h = H - wl; // everything below is under water
+      c.strokeStyle = 'rgba(190,245,255,.16)'; c.lineWidth = 1; c.beginPath(); // a faint digital grid on the sea floor
+      for (let i = 1; i <= 7; i++) { const y = topY + h * Math.pow(i / 7, 1.8); c.moveTo(0, y); c.lineTo(W, y); }
+      for (let i = -6; i <= 6; i++) { c.moveTo(W / 2 + i * W * 0.06, topY); c.lineTo(W / 2 + i * W * 0.42, H); }
+      c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(0, topY - 1, W, 2.5); // the waterline, with a few splashed drops
+      for (const [dx, dy, r] of [[0.03, 5, 2.2], [0.12, 9, 1.4], [0.24, 4, 1.8], [0.78, 6, 1.6], [0.9, 10, 2.4], [0.97, 4, 1.3]]) { c.beginPath(); c.arc(W * dx, topY - dy, r, 0, Math.PI * 2); c.fill(); }
+      c.save(); c.globalCompositeOperation = 'lighter'; // light rays through the water
+      for (const [x0, sp, a] of [[0.04, 0.16, 0.10], [0.2, 0.1, 0.07], [0.8, 0.12, 0.08], [0.96, 0.18, 0.10]]) {
+        const sw = Math.sin(t * 0.4 + x0 * 9) * W * 0.02, rg = c.createLinearGradient(0, topY, 0, topY + h * 0.8); rg.addColorStop(0, 'rgba(200,245,255,' + a + ')'); rg.addColorStop(1, 'rgba(200,245,255,0)');
+        c.fillStyle = rg; c.beginPath(); c.moveTo(W * x0 - 6, topY); c.lineTo(W * x0 + 6, topY); c.lineTo(W * (x0 + (x0 < 0.5 ? sp : -sp)) + sw + W * 0.05, topY + h * 0.8); c.lineTo(W * (x0 + (x0 < 0.5 ? sp : -sp)) + sw - W * 0.05, topY + h * 0.8); c.closePath(); c.fill();
+      }
+      c.restore();
+      // wireframe ringed planet, low on the right
+      const pr = O.clamp(W * 0.05, 11, 26), px = W * 0.3 > pr * 4 ? pr * 2.3 : pr * 1.6, py = topY + h * 0.2;
+      c.strokeStyle = 'rgba(220,250,255,.5)'; c.lineWidth = 1; c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2);
+      for (const k of [0.35, 0.7]) { c.moveTo(px + pr * k, py); c.ellipse(px, py, pr * k, pr, 0, 0, Math.PI * 2); c.moveTo(px + pr, py); c.ellipse(px, py, pr, pr * k, 0, 0, Math.PI * 2); }
+      c.moveTo(px - pr, py); c.lineTo(px + pr, py); c.moveTo(px, py - pr); c.lineTo(px, py + pr); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(px, py, pr * 1.55, pr * 0.42, -0.35, 0, Math.PI * 2); c.stroke();
+    }
+    if (P.aero && live) {
+      topY = top0 + (H - top0) * WL; h = H - topY;
+      for (const [fx, fy, dir, col, sc] of FISH) {
+        const L = O.clamp(W * 0.034, 9, 17) * sc, x = W * fx + Math.sin(t * 0.5 + fy * 20) * W * 0.035 * dir, y = topY + h * fy + Math.sin(t * 1.1 + fx * 30) * 3, wag = Math.sin(t * 6 + fx * 10) * 0.35;
+        c.save(); c.translate(x, y); c.scale(dir, 1);
+        c.fillStyle = col; c.beginPath(); c.moveTo(-L, 0); c.lineTo(-L * 1.7, -L * 0.55 + wag * L * 0.3); c.lineTo(-L * 1.7, L * 0.55 + wag * L * 0.3); c.closePath(); c.fill(); // tail
+        c.beginPath(); c.ellipse(0, 0, L, L * 0.56, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.moveTo(-L * 0.3, -L * 0.5); c.lineTo(L * 0.2, -L * 0.95); c.lineTo(L * 0.35, -L * 0.45); c.closePath(); c.fill(); // fin
+        c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(-L * 0.12, -L * 0.52, L * 0.2, L * 1.04); c.fillRect(L * 0.38, -L * 0.42, L * 0.14, L * 0.84);
+        c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(L * 0.1, -L * 0.26, L * 0.6, L * 0.14, 0, 0, Math.PI * 2); c.fill(); // gloss
+        c.fillStyle = '#052a5c'; c.beginPath(); c.arc(L * 0.66, -L * 0.1, Math.max(1, L * 0.11), 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+      // bubbles rising on both sides
+      for (let i = 0; i < 16; i++) {
+        const side = i % 2, r = 2.5 + (i * 7 % 5) * 1.3, sp = 14 + (i * 13 % 9) * 3, yy = H + r - ((t * sp + i * 53) % (h + 20)), fr = (yy - topY) / h;
+        const xx = (side ? W - W * 0.02 - (i * 37 % 100) / 100 * W * 0.27 * (1 - fr * 0.7) : W * 0.02 + (i * 37 % 100) / 100 * W * 0.27 * (1 - fr * 0.7)) + Math.sin(t * 1.3 + i) * 2.5;
+        if (yy < topY + r) continue;
+        c.beginPath(); c.arc(xx, yy, r, 0, Math.PI * 2); c.fillStyle = 'rgba(210,245,255,.16)'; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke();
+        c.beginPath(); c.arc(xx - r * 0.35, yy - r * 0.35, Math.max(0.7, r * 0.22), 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill();
+      }
+    }
+    if (!P.aero && st) {
+      const g = c.createLinearGradient(0, topY, 0, H); g.addColorStop(0, '#15110f'); g.addColorStop(1, '#050405'); c.fillStyle = g; c.fillRect(0, topY, W, h);
+      c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 1; c.beginPath(); // stage boards
+      for (let i = -7; i <= 7; i++) { c.moveTo(W / 2 + i * W * 0.05, topY); c.lineTo(W / 2 + i * W * 0.36, H); }
+      c.stroke();
+      // speaker stacks at both edges
+      const cw = O.clamp(W * 0.15, 34, 74), ch = cw * 1.05, y0 = topY + h * 0.3;
+      for (const side of [0, 1]) for (let k = 0; k < 2; k++) {
+        const x = side ? W - cw - 3 : 3, y = y0 + k * (ch + 2), pg = c.createLinearGradient(x, 0, x + cw, 0);
+        pg.addColorStop(0, '#2a272e'); pg.addColorStop(0.5, '#1a181d'); pg.addColorStop(1, '#0c0b0e');
+        rr(c, x, y, cw, ch, 4); c.fillStyle = pg; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#000'; c.stroke();
+        c.lineWidth = 1; c.strokeStyle = 'rgba(214,218,226,.28)'; rr(c, x + 2, y + 2, cw - 4, ch - 4, 3); c.stroke();
+        for (const [ox, oy, rr0] of [[0.5, 0.36, 0.3], [0.5, 0.76, 0.16]]) {
+          const r = cw * rr0, cx0 = x + cw * ox, cy0 = y + ch * oy;
+          c.beginPath(); c.arc(cx0, cy0, r, 0, Math.PI * 2); c.fillStyle = '#050506'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#3a3740'; c.stroke();
+          c.beginPath(); c.arc(cx0, cy0, r * 0.62, 0, Math.PI * 2); c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1; c.stroke();
+          c.beginPath(); c.arc(cx0, cy0, r * 0.28, 0, Math.PI * 2); c.fillStyle = '#2b2830'; c.fill();
+        }
+      }
+      c.save(); c.globalCompositeOperation = 'lighter'; // stage beams
+      for (const [x0, col, ph] of [[0.02, '#22d3a0', 0], [0.98, '#a04bff', 2.1]]) {
+        const sw = Math.sin(t * 0.6 + ph) * 0.1, x1 = W * (x0 < 0.5 ? 0.3 + sw : 0.7 + sw), bg = c.createLinearGradient(W * x0, topY, x1, H);
+        bg.addColorStop(0, hexA(col, 0.22)); bg.addColorStop(1, hexA(col, 0));
+        c.fillStyle = bg; c.beginPath(); c.moveTo(W * x0 - 3, topY); c.lineTo(W * x0 + 3, topY); c.lineTo(x1 + W * 0.09, H); c.lineTo(x1 - W * 0.09, H); c.closePath(); c.fill();
+      }
+      c.restore();
+    }
+  }
   // Multiplier dial and crowd meter, drawn in the empty corner left of the lanes.
   function drawGauges(c, W, P, nowMs, reduce) {
     const R = O.clamp(W * 0.062, 16, 28), x = R + 8, y = hw.inset + R + 8, m = G.multiplier(), hyped = G.hypeActive;
     const col = hyped ? P.hype : [P.lanes[2], P.lanes[0], P.lanes[3], P.lanes[1]][m - 1], lit = m >= 4 ? 8 : G.combo % 8;
-    c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,.6)'; c.fill();
+    if (!P.aero) { // an amp-style metal plate behind the dial
+      const pg = c.createLinearGradient(0, y - R - 4, 0, y + R + 4); pg.addColorStop(0, '#4a4650'); pg.addColorStop(0.5, '#25222a'); pg.addColorStop(1, '#131116');
+      rr(c, x - R - 4, y - R - 4, R * 2 + 8, R * 2 + 8, 6); c.fillStyle = pg; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(214,218,226,.6)'; c.stroke();
+    }
+    c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.fillStyle = P.aero ? 'rgba(0,30,90,.55)' : 'rgba(0,0,0,.8)'; c.fill();
+    if (P.aero) { c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,255,255,.7)'; c.stroke(); }
     c.lineWidth = 4; c.lineCap = 'butt';
     for (let i = 0; i < 8; i++) {
       const a0 = -Math.PI / 2 + i * Math.PI / 4 + 0.07;
@@ -284,6 +430,20 @@
     // crowd meter: red / amber / green zones with a needle
     const bw = 9, bh = R * 2.3, bx = x - bw / 2, by = y + R + 8, v = G.crowd;
     const zone = v < 0.34 ? P.bad : v < 0.67 ? '#ffd84a' : P.good, danger = G.canFail() && v < 0.2;
+    if (!P.aero) { // grunge: a needle gauge on a metal plate
+      const gw = R * 2 + 8, gh = R * 1.55 + 12, gx = x - gw / 2, gy = y + R + 10, cxg = x, cyg = gy + R * 1.2 + 2, rg = R * 1.02;
+      const pg = c.createLinearGradient(0, gy, 0, gy + gh); pg.addColorStop(0, '#4a4650'); pg.addColorStop(0.5, '#25222a'); pg.addColorStop(1, '#131116');
+      rr(c, gx, gy, gw, gh, 6); c.fillStyle = pg; c.fill(); c.lineWidth = 1.5; c.strokeStyle = danger && !reduce && Math.floor(nowMs / 180) % 2 ? '#ffffff' : 'rgba(214,218,226,.6)'; c.stroke();
+      c.beginPath(); c.arc(cxg, cyg, rg, Math.PI, 0); c.lineTo(cxg, cyg); c.closePath(); c.fillStyle = '#08080a'; c.fill();
+      c.lineWidth = Math.max(4, R * 0.26); c.lineCap = 'butt';
+      [[P.bad, 0, 1 / 3], ['#ffd84a', 1 / 3, 2 / 3], [P.good, 2 / 3, 1]].forEach(([zc, a, b]) => { c.strokeStyle = zc; c.globalAlpha = (v >= a && (v < b || b === 1)) ? 1 : 0.4; c.beginPath(); c.arc(cxg, cyg, rg - c.lineWidth / 2 - 1, Math.PI * (1 + a) + 0.04, Math.PI * (1 + b) - 0.04); c.stroke(); });
+      c.globalAlpha = 1;
+      const an = Math.PI * (1 + O.clamp(v, 0.02, 0.98)); c.strokeStyle = '#f4efe6'; c.lineWidth = 2; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(cxg, cyg); c.lineTo(cxg + Math.cos(an) * (rg - 3), cyg + Math.sin(an) * (rg - 3)); c.stroke(); c.lineCap = 'butt';
+      c.beginPath(); c.arc(cxg, cyg, 2.6, 0, Math.PI * 2); c.fillStyle = '#d6dae2'; c.fill();
+      c.fillStyle = danger ? P.bad : 'rgba(255,255,255,.78)'; c.font = '800 7px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CROWD', x, gy + gh - 6);
+      return;
+    }
     c.fillStyle = 'rgba(0,0,0,.6)'; rr(c, bx - 2, by - 2, bw + 4, bh + 4, 4); c.fill();
     [[0, P.bad], [1, '#ffd84a'], [2, P.good]].forEach(([i, zc]) => { c.fillStyle = hexA(zc, 0.22); c.fillRect(bx, by + bh - (i + 1) * bh / 3, bw, bh / 3 - 1); });
     c.fillStyle = danger && !reduce && Math.floor(nowMs / 180) % 2 ? '#ffffff' : zone; c.fillRect(bx, by + bh * (1 - v), bw, bh * v);
