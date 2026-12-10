@@ -98,7 +98,7 @@
     c.fillStyle = P.bg; c.fillRect(0, 0, W, H);
     const reduce = O.reducedMotion();
     // Both themes: a strip above the highway shows the room you are playing to (js/scene.js). Too short a canvas gets no strip.
-    const sceneOn = !!O.scene, bandH = sceneOn && H - hw.inset >= 150 ? O.clamp((H - hw.inset) * 0.2, 32, 84) : 0;
+    const sceneOn = !!O.scene, bandH = sceneOn && H - hw.inset >= 150 ? (P.aero ? O.clamp((H - hw.inset) * 0.2, 32, 84) : O.clamp((H - hw.inset) * 0.34, 44, 150)) : 0; // Grunge gives the DJ and his stage more room
     const hitY = H - 18, topY = bandH ? hw.inset + bandH : 2, k = 1.6, vy = (topY * (1 + k) - hitY) / k;
     const yAt = p => vy + (hitY - vy) / (1 + k * p), sAt = p => 1 / (1 + k * p);
     const margin = 4, bw = W - margin * 2, cx = W / 2;
@@ -116,11 +116,11 @@
       c.beginPath(); c.moveTo(xAt(0, 1), topY); c.lineTo(xAt(4, 1), topY); c.lineTo(xAt(4, pBottom), H); c.lineTo(xAt(0, pBottom), H); c.closePath();
       // The scenery beside the highway and the highway surface never change between frames, so they are painted once
       // into an offscreen canvas and copied; only the bubbles and fish are drawn live.
-      const key = [W, H, Math.round(topY), P.aero, hw.dpr].join('|');
+      const lvl = O.scene.level(G), key = [W, H, Math.round(topY), P.aero, hw.dpr, lvl].join('|');
       if (!hw.bd || hw.bd.key !== key) {
         const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(W * hw.dpr)); cv.height = Math.max(1, Math.round(H * hw.dpr));
         const b = cv.getContext('2d'); b.setTransform(hw.dpr, 0, 0, hw.dpr, 0, 0);
-        drawBackdrop(b, W, H, topY, P, 0, true, 'static');
+        drawBackdrop(b, W, H, topY, P, 0, true, 'static', lvl);
         b.beginPath(); b.moveTo(xAt(0, 1), topY); b.lineTo(xAt(4, 1), topY); b.lineTo(xAt(4, pBottom), H); b.lineTo(xAt(0, pBottom), H); b.closePath();
         const sg = b.createLinearGradient(0, topY, 0, H);
         if (P.aero) { sg.addColorStop(0, 'rgba(20,96,190,.93)'); sg.addColorStop(0.5, 'rgba(6,52,132,.95)'); sg.addColorStop(1, 'rgba(3,30,92,.97)'); } // deep glass over the water
@@ -321,7 +321,7 @@
   // What shows beside the highway (v4.9). Aero: clear water under a sky, with light rays, rising bubbles, a few fish and a
   // wireframe ringed planet. Grunge: a stage floor with speaker stacks and coloured beams. All original shapes, drawn in code.
   const FISH = [[0.1, 0.5, 1, '#ffb347', 0.9], [0.9, 0.44, -1, '#ffe14a', 0.75], [0.06, 0.66, 1, '#6ff3ff', 0.62]];
-  function drawBackdrop(c, W, H, topY, P, nowMs, reduce, mode) {
+  function drawBackdrop(c, W, H, topY, P, nowMs, reduce, mode, lvl) {
     const t = reduce ? 0 : nowMs / 1000, st = mode !== 'live', live = mode !== 'static', WL = 0.27, top0 = topY; let h = H - topY;
     if (P.aero && st) {
       const wl = topY + h * WL; // the waterline: sky, clouds and hills above it, clear water below
@@ -387,7 +387,7 @@
       c.stroke();
       // speaker stacks at both edges
       const cw = O.clamp(W * 0.15, 34, 74), ch = cw * 1.05, y0 = topY + h * 0.3;
-      for (const side of [0, 1]) for (let k = 0; k < 2; k++) {
+      for (const side of [0, 1]) for (let k = 0; k < (lvl >= 2 ? 2 : lvl === 1 ? 1 : 0); k++) { // the basement has no stacks; the party has one a side; the club and main stage have two
         const x = side ? W - cw - 3 : 3, y = y0 + k * (ch + 2), pg = c.createLinearGradient(x, 0, x + cw, 0);
         pg.addColorStop(0, '#2a272e'); pg.addColorStop(0.5, '#1a181d'); pg.addColorStop(1, '#0c0b0e');
         rr(c, x, y, cw, ch, 4); c.fillStyle = pg; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#000'; c.stroke();
@@ -400,7 +400,7 @@
         }
       }
       c.save(); c.globalCompositeOperation = 'lighter'; // stage beams
-      for (const [x0, col, ph] of [[0.02, '#22d3a0', 0], [0.98, '#a04bff', 2.1]]) {
+      for (const [x0, col, ph] of lvl >= 1 ? [[0.02, '#22d3a0', 0], [0.98, '#a04bff', 2.1]] : []) {
         const sw = Math.sin(t * 0.6 + ph) * 0.1, x1 = W * (x0 < 0.5 ? 0.3 + sw : 0.7 + sw), bg = c.createLinearGradient(W * x0, topY, x1, H);
         bg.addColorStop(0, hexA(col, 0.22)); bg.addColorStop(1, hexA(col, 0));
         c.fillStyle = bg; c.beginPath(); c.moveTo(W * x0 - 3, topY); c.lineTo(W * x0 + 3, topY); c.lineTo(x1 + W * 0.09, H); c.lineTo(x1 - W * 0.09, H); c.closePath(); c.fill();

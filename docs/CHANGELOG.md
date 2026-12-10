@@ -1,5 +1,14 @@
 # ORBIT DJ — Changelog
 
+## v4.10.0 — 2026-12-09 (Grunge Arcade: a DJ on stage, venues that get better)
+
+Owner: no stick-figure characters in the rock-stage theme; a DJ in the style of her reference screenshots, gritty DJ-set backgrounds, and nicer venues as the career moves on.
+
+- **The DJ:** an original character drawn in code (shaded, outlined, stocky; cap or beanie, headphones, stubble) behind two decks and a mixer. He nods and sways on the beat, scratches at the end of a phrase, throws an arm up on HYPE and the first streak, and slumps when the crowd meter is low. The couch of round-headed friends is gone from this theme; crowd shouts still appear as a bubble.
+- **Four venues:** a brick basement with a bare bulb, spray paint, a plywood table and crates of records; a warehouse party with windows, bunting, string lights and a PA on stands; a club with a lighting truss, LED strips, stacks and an LED-edged booth; the main stage with an LED wall, hanging line arrays and flame jets on HYPE. His clothes and booth upgrade with the venue. Speaker stacks and beams beside the neck now start at the party and double at the club.
+- The stage takes about a third of the play area in this theme (was a fifth); callouts moved below it.
+- Cyber Aero is unchanged. This is flat illustration, not the painted 3D look of the references; getting closer needs drawn or generated artwork.
+
 ## v4.9.0 — 2026-12-09 (both themes restyled from the owner's reference pictures)
 
 Owner sent seven Frutiger Aero / cybercore pictures for Cyber Aero and two rock-stage rhythm game screenshots for Grunge Arcade. Everything is drawn in code as original shapes: no logos, characters or artwork from the references.

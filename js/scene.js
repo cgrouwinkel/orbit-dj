@@ -1,5 +1,6 @@
 /* ORBIT DJ — live-show scene behind the highway (both themes).
- * You are the DJ. In front of you is the room you are playing to: your friends on the couch at the crib,
+ * Grunge Arcade (v4.10) shows the DJ himself on stage, behind his decks, in a venue that improves with the career.
+ * Cyber Aero: you are the DJ, and in front of you is the room you are playing to: your friends on the couch at the crib,
  * then a house party, a club and a festival crowd. They react to how the set is going (the crowd meter),
  * and the first time you lock into a streak everyone goes "OHHHH". All of it is drawn in code: original art,
  * no assets from any other game.
@@ -97,6 +98,159 @@
     return hy;
   }
 
+
+  // ---------- Grunge Arcade (v4.10): the DJ on stage ----------
+  // An original character, drawn in code: a stocky DJ behind two decks and a mixer. The room behind him is the venue,
+  // and it gets better as the career moves on: a basement, a warehouse party, a club, the main stage. His kit and
+  // his clothes move up with it.
+  const OUTFIT = [
+    { top: ['#3b4a2c', '#232d1a'], tee: '#d9d2c2', hat: 'beanie', hatCol: '#7a2f2a', shades: false, trim: null },
+    { top: ['#7a2424', '#4a1414'], tee: '#111014', hat: 'cap', hatCol: '#17151a', shades: false, trim: null },
+    { top: ['#26252c', '#131217'], tee: '#f4efe6', hat: 'cap', hatCol: '#c6ff1a', shades: true, trim: '#ff2d87' },
+    { top: ['#1a1a22', '#0c0c10'], tee: '#111014', hat: 'cap', hatCol: '#f4efe6', shades: true, trim: '#ffd21a' }
+  ];
+  const SKIN = ['#c98f62', '#8f5d3c'], INK = '#0a0809';
+  function speaker(c, x, y, w, h, tone) {
+    const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, tone || '#2c2930'); g.addColorStop(1, '#0f0e12');
+    rrect(c, x, y, w, h, Math.min(3, w * 0.08)); c.fillStyle = g; c.fill(); c.lineWidth = 1.2; c.strokeStyle = INK; c.stroke();
+    const r1 = Math.min(w * 0.36, h * 0.3), r2 = r1 * 0.5;
+    for (const [cy, r] of [[y + h * 0.62, r1], [y + h * 0.2, r2]]) {
+      c.beginPath(); c.arc(x + w / 2, cy, r, 0, Math.PI * 2); c.fillStyle = '#060507'; c.fill(); c.lineWidth = Math.max(1, r * 0.22); c.strokeStyle = '#3d3a44'; c.stroke();
+      c.beginPath(); c.arc(x + w / 2, cy, r * 0.34, 0, Math.PI * 2); c.fillStyle = '#2a2730'; c.fill();
+    }
+  }
+  function truss(c, x0, x1, y, hgt) {
+    c.strokeStyle = 'rgba(190,194,204,.75)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.moveTo(x0, y + hgt); c.lineTo(x1, y + hgt);
+    for (let x = x0, k = 0; x < x1; x += hgt * 1.4, k++) { c.moveTo(x, k % 2 ? y : y + hgt); c.lineTo(Math.min(x1, x + hgt * 1.4), k % 2 ? y + hgt : y); }
+    c.stroke();
+  }
+  function planet(c, x, y, r, col, lw) { // ORBIT's own mark
+    c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.ellipse(x, y, r * 1.75, r * 0.5, -0.35, 0, Math.PI * 2); c.stroke();
+  }
+  function venueWall(c, W, g, lvl, o) {
+    const band = g.horizon - g.top, u = band / 10, cx = W / 2, top = g.top, fy = g.horizon, [w0, w1] = o.wash;
+    if (lvl === 0) { // basement: brick, a pipe, a bare bulb, spray paint, crates of records
+      c.strokeStyle = 'rgba(0,0,0,.38)'; c.lineWidth = 1; c.beginPath();
+      for (let r = 0, y = top + u * 0.9; y < fy; y += u * 0.9, r++) { c.moveTo(0, y); c.lineTo(W, y); for (let x = (r % 2) * u * 1.3; x < W; x += u * 2.6) { c.moveTo(x, y); c.lineTo(x, y + u * 0.9); } }
+      c.stroke();
+      let pg = c.createLinearGradient(0, top + u * 0.5, 0, top + u * 1.3); pg.addColorStop(0, '#6d6a70'); pg.addColorStop(1, '#232126'); c.fillStyle = pg; c.fillRect(0, top + u * 0.5, W, u * 0.8);
+      c.fillStyle = '#18161a'; for (const x of [0.22, 0.61, 0.9]) c.fillRect(W * x, top + u * 0.35, u * 0.5, u * 1.1);
+      const sx = W * 0.2, sy = top + band * 0.52; c.lineCap = 'round'; // spray paint: the mark, a scribble and drips
+      planet(c, sx, sy, u * 1.3, hexA(w1, 0.55), u * 0.32);
+      c.strokeStyle = hexA(w1, 0.45); c.lineWidth = u * 0.16; c.beginPath(); c.moveTo(sx - u * 0.6, sy + u * 1.2); c.lineTo(sx - u * 0.6, sy + u * 2.6); c.moveTo(sx + u * 0.9, sy + u * 1.0); c.lineTo(sx + u * 0.9, sy + u * 1.9); c.stroke();
+      c.strokeStyle = hexA('#ff2d87', 0.5); c.lineWidth = u * 0.3; c.beginPath(); const zx = W * 0.74, zy = top + band * 0.42;
+      c.moveTo(zx, zy + u); c.lineTo(zx + u * 0.9, zy - u * 0.6); c.lineTo(zx + u * 1.5, zy + u * 0.8); c.lineTo(zx + u * 2.4, zy - u * 0.8); c.lineTo(zx + u * 3, zy + u * 0.6); c.stroke(); c.lineCap = 'butt';
+      const bx = cx - Math.min(W * 0.33, u * 9), by = top + u * 3.2 + Math.sin(o.t * 0.7) * u * 0.1; // the bulb
+      c.strokeStyle = '#111'; c.lineWidth = 1; c.beginPath(); c.moveTo(bx, top + u * 1.3); c.lineTo(bx, by); c.stroke();
+      const bg = c.createRadialGradient(bx, by, 0, bx, by, band * 0.9); bg.addColorStop(0, 'rgba(255,214,140,' + (0.42 + 0.2 * o.crowd) + ')'); bg.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = bg; c.fillRect(bx - band, top, band * 2, band);
+      c.fillStyle = '#fff3cf'; c.beginPath(); c.arc(bx, by + u * 0.3, u * 0.38, 0, Math.PI * 2); c.fill();
+      for (const [x, n] of [[cx - Math.min(W * 0.44, u * 12.5), 2], [cx + Math.min(W * 0.3, u * 8.2), 1]]) for (let k = 0; k < n; k++) { // milk crates of records
+        const cw = u * 3, chh = u * 2, y = fy - (k + 1) * chh; c.fillStyle = k ? '#31445c' : '#5c3a31'; c.fillRect(x, y, cw, chh); c.strokeStyle = INK; c.lineWidth = 1.2; c.strokeRect(x, y, cw, chh);
+        const cols = ['#e2b08a', '#24e2ff', '#f4efe6', '#ff2d87', '#c6ff1a', '#8a8f9c']; for (let i = 0; i < 7; i++) { c.fillStyle = cols[(i + k * 2) % 6]; c.fillRect(x + u * 0.3 + i * u * 0.35, y + u * 0.25, u * 0.22, chh - u * 0.5); }
+        c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(x, y + chh * 0.55, cw, u * 0.25);
+      }
+      speaker(c, cx + Math.min(W * 0.3, u * 8.2), fy - u * 5, u * 3, u * 3, '#4a3a2c');
+    } else if (lvl === 1) { // warehouse party: tall windows, bunting, string lights, a PA on stands
+      for (const x of [0.06, 0.24, 0.66, 0.84]) { const wx = W * x, ww = W * 0.1, wy = top + u * 1.4, wh = u * 4.6; const wg = c.createLinearGradient(0, wy, 0, wy + wh); wg.addColorStop(0, '#2a2e52'); wg.addColorStop(1, '#4a2a4e'); c.fillStyle = wg; c.fillRect(wx, wy, ww, wh); c.strokeStyle = '#0d0b10'; c.lineWidth = 1.5; c.strokeRect(wx, wy, ww, wh); c.beginPath(); c.moveTo(wx + ww / 2, wy); c.lineTo(wx + ww / 2, wy + wh); c.moveTo(wx, wy + wh / 2); c.lineTo(wx + ww, wy + wh / 2); c.stroke(); }
+      for (let i = 0, m = Math.floor(W / 20); i <= m; i++) { const x = i / m * W, y = top + u * 0.5 + Math.sin(i / m * Math.PI) * u * 1.1, on = 0.5 + 0.5 * Math.abs(Math.sin(o.t * 1.3 + i * 1.7)); c.fillStyle = hexA([w0, w1, '#ff2d87', '#c6ff1a'][i % 4], on * (0.55 + 0.45 * o.crowd)); c.beginPath(); c.arc(x, y, 2.1, 0, Math.PI * 2); c.fill(); }
+      for (let i = 0; i < 9; i++) { const x = cx + (i - 4) * u * 2.1, y = top + u * 1.2 + Math.cos((i - 4) / 4 * 1.4) * -u * 0.5; c.fillStyle = ['#ff2d87', '#c6ff1a', '#24e2ff'][i % 3]; c.globalAlpha = 0.75; c.beginPath(); c.moveTo(x - u * 0.7, y); c.lineTo(x + u * 0.7, y); c.lineTo(x, y + u * 1.3); c.closePath(); c.fill(); c.globalAlpha = 1; }
+      for (const sd of [-1, 1]) { const x = cx + sd * Math.min(W * 0.4, u * 11.5); c.strokeStyle = '#8b8f9a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, fy - u * 3.5); c.lineTo(x, fy); c.moveTo(x - u, fy); c.lineTo(x, fy - u * 1.2); c.lineTo(x + u, fy); c.stroke(); speaker(c, x - u * 1.5, fy - u * 7.2, u * 3, u * 4.2); }
+    } else { // club and main stage: a truss with lamps, stacks, and an LED wall on the main stage
+      if (lvl === 3) {
+        const lw = Math.min(W * 0.8, u * 26), lh = u * 6.2, lx = cx - lw / 2, ly = top + u * 1.6, bars = 22, bw = lw / bars;
+        c.fillStyle = '#07060b'; c.fillRect(lx, ly, lw, lh);
+        const bg = c.createLinearGradient(0, ly + lh, 0, ly); bg.addColorStop(0, hexA(w1, 0.85)); bg.addColorStop(1, hexA(w0, 0.9)); c.fillStyle = bg; c.beginPath();
+        for (let i = 0; i < bars; i++) { const v = clamp(0.12 + 0.5 * o.crowd * (0.5 + 0.5 * Math.abs(Math.sin(o.t * 2.1 + i * 0.83))) + 0.3 * o.pulse * o.crowd + 0.4 * o.ahaK, 0.06, 1) * (0.55 + 0.45 * Math.abs(i - bars / 2) / (bars / 2)); c.rect(lx + i * bw + bw * 0.2, ly + lh - (lh - 4) * v, bw * 0.6, (lh - 4) * v); }
+        c.fill();
+        c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 6; i++) { c.moveTo(lx + lw * i / 6, ly); c.lineTo(lx + lw * i / 6, ly + lh); } c.moveTo(lx, ly + lh / 2); c.lineTo(lx + lw, ly + lh / 2); c.stroke();
+        c.lineWidth = 2; c.strokeStyle = '#2f2c36'; c.strokeRect(lx, ly, lw, lh);
+        for (const sd of [-1, 1]) for (let k = 0; k < 5; k++) { const x = cx + sd * (lw / 2 + u * 1.9) + sd * k * u * 0.14, y = top + u * 1.2 + k * u * 1.25; c.fillStyle = '#1b191f'; rrect(c, x - u * 1.3, y, u * 2.6, u * 1.1, 2); c.fill(); c.strokeStyle = INK; c.lineWidth = 1; c.stroke(); c.fillStyle = '#050506'; c.fillRect(x - u * 0.95, y + u * 0.28, u * 1.9, u * 0.5); } // hanging line arrays
+      } else {
+        for (let i = 0; i < 9; i++) { const x = W * (0.06 + i * 0.11); c.fillStyle = hexA(i % 2 ? w0 : w1, 0.1 + 0.25 * o.crowd * (0.5 + 0.5 * Math.sin(o.t * 2 + i))); c.fillRect(x, top + u * 1.6, u * 0.35, u * 6.4); } // LED strips up the wall
+        for (const sd of [-1, 1]) { const x = cx + sd * Math.min(W * 0.41, u * 12); speaker(c, x - u * 1.7, fy - u * 4, u * 3.4, u * 4); speaker(c, x - u * 1.7, fy - u * 7.4, u * 3.4, u * 3.4); }
+      }
+      truss(c, W * 0.03, W * 0.97, top + u * 0.3, u * 0.9);
+      for (let i = 0; i < 6; i++) { const x = W * (0.1 + i * 0.16), col = i % 2 ? w1 : w0; c.fillStyle = '#17151b'; rrect(c, x - u * 0.45, top + u * 1.2, u * 0.9, u * 0.9, 2); c.fill(); c.fillStyle = hexA(col, 0.6 + 0.4 * o.pulse); c.beginPath(); c.arc(x, top + u * 2.05, u * 0.34, 0, Math.PI * 2); c.fill(); }
+    }
+  }
+  function djBooth(c, cx, fy, bwid, u, lvl, o) {
+    const topY = fy - u * 2.5, [w0, w1] = o.wash, x0 = cx - bwid / 2;
+    // front
+    let g = c.createLinearGradient(0, topY + u * 0.9, 0, fy);
+    if (lvl === 0) { g.addColorStop(0, '#7b6248'); g.addColorStop(1, '#3f3023'); } else if (lvl === 1) { g.addColorStop(0, '#3a3229'); g.addColorStop(1, '#1b1713'); } else { g.addColorStop(0, '#222027'); g.addColorStop(1, '#0b0a0d'); }
+    c.fillStyle = g; c.fillRect(x0, topY + u * 0.9, bwid, fy - topY - u * 0.9); c.lineWidth = 1.5; c.strokeStyle = INK; c.strokeRect(x0, topY + u * 0.9, bwid, fy - topY - u * 0.9);
+    if (lvl === 0) { c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 5; i++) { c.moveTo(x0 + bwid * i / 5, topY + u); c.lineTo(x0 + bwid * i / 5 - u * 0.3, fy); } c.stroke(); // plywood, stickers and tape
+      c.fillStyle = '#f4efe6'; c.save(); c.translate(cx - bwid * 0.28, topY + u * 1.7); c.rotate(-0.12); c.fillRect(-u * 1.3, -u * 0.4, u * 2.6, u * 0.8); c.restore(); c.fillStyle = '#ff2d87'; c.beginPath(); c.arc(cx + bwid * 0.3, topY + u * 1.7, u * 0.5, 0, Math.PI * 2); c.fill(); }
+    else if (lvl === 1) { c.fillStyle = 'rgba(214,218,226,.5)'; for (const [fx, fyy] of [[0.04, 0.2], [0.96, 0.2], [0.04, 0.85], [0.96, 0.85]]) { c.beginPath(); c.arc(x0 + bwid * fx, topY + u * 0.9 + (fy - topY - u * 0.9) * fyy, 1.6, 0, Math.PI * 2); c.fill(); } c.strokeStyle = 'rgba(214,218,226,.55)'; c.lineWidth = 2; c.strokeRect(x0 + 2, topY + u * 0.9 + 2, bwid - 4, fy - topY - u * 0.9 - 4); } // a flight case
+    else { const lg = c.createLinearGradient(x0, 0, x0 + bwid, 0); lg.addColorStop(0, hexA(w0, 0.25 + 0.6 * o.pulse)); lg.addColorStop(1, hexA(w1, 0.25 + 0.6 * o.pulse)); c.fillStyle = lg; c.fillRect(x0 + 3, topY + u * 1.15, bwid - 6, u * 0.28); c.fillRect(x0 + 3, fy - u * 0.4, bwid - 6, u * 0.2); } // LED edges
+    planet(c, cx, topY + u * 1.72, u * 0.5, lvl === 0 ? 'rgba(20,16,12,.8)' : hexA(lvl > 1 ? '#ffffff' : '#f4efe6', 0.85), Math.max(1.2, u * 0.16));
+    // top with two decks and a mixer
+    c.fillStyle = lvl > 1 ? '#17151b' : '#2a262c'; c.beginPath(); c.moveTo(x0 - u * 0.2, topY + u * 0.9); c.lineTo(x0 + u * 0.5, topY); c.lineTo(x0 + bwid - u * 0.5, topY); c.lineTo(x0 + bwid + u * 0.2, topY + u * 0.9); c.closePath(); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.2; c.stroke();
+    for (const sd of [-1, 1]) { const px = cx + sd * bwid * 0.29, py = topY + u * 0.45, rx = Math.min(bwid * 0.15, u * 1.7), ry = u * 0.36;
+      c.fillStyle = '#3b3840'; rrect(c, px - rx * 1.2, py - ry * 1.15, rx * 2.4, ry * 2.3, 2); c.fill();
+      c.fillStyle = '#08070a'; c.beginPath(); c.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 1; c.beginPath(); c.ellipse(px, py, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2); c.stroke();
+      const a = o.t * 3.4 * sd; c.fillStyle = sd < 0 ? w0 : w1; c.beginPath(); c.ellipse(px, py, rx * 0.3, ry * 0.3, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.cos(a) * rx * 0.95, py + Math.sin(a) * ry * 0.95); c.stroke(); }
+    c.fillStyle = '#4a4650'; rrect(c, cx - bwid * 0.09, topY + u * 0.08, bwid * 0.18, u * 0.75, 2); c.fill(); c.fillStyle = hexA(w0, 0.9); for (let i = 0; i < 4; i++) c.fillRect(cx - bwid * 0.07 + i * bwid * 0.04, topY + u * 0.55 - (0.2 + 0.25 * Math.abs(Math.sin(o.t * 5 + i))) * u * o.crowd, bwid * 0.02, u * 0.22);
+    return topY;
+  }
+  function limb(c, pts, w, col) { c.lineCap = 'round'; c.lineJoin = 'round'; for (const [lw, cl] of [[w + 2.4, INK], [w, col]]) { c.strokeStyle = cl; c.lineWidth = lw; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.stroke(); } c.lineCap = 'butt'; c.lineJoin = 'miter'; }
+  function djBody(c, cx, deckY, d, lvl, o) { // torso only: the booth is drawn over its lower half
+    const k = OUTFIT[lvl], sway = Math.sin(o.beatPh * Math.PI * 2) * d * 0.12 * o.energy, x = cx + sway, shY = deckY - d * 2.35 - o.bob + o.slump;
+    const g = c.createLinearGradient(x - d * 2, 0, x + d * 2, 0); g.addColorStop(0, k.top[0]); g.addColorStop(0.55, k.top[0]); g.addColorStop(1, k.top[1]);
+    c.beginPath(); c.moveTo(x - d * 1.95, shY + d * 0.25); c.quadraticCurveTo(x - d * 1.6, shY - d * 0.3, x - d * 0.6, shY - d * 0.35); c.lineTo(x + d * 0.6, shY - d * 0.35); c.quadraticCurveTo(x + d * 1.6, shY - d * 0.3, x + d * 1.95, shY + d * 0.25); c.lineTo(x + d * 1.5, deckY + d); c.lineTo(x - d * 1.5, deckY + d); c.closePath();
+    c.fillStyle = g; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+    c.fillStyle = k.tee; c.beginPath(); c.moveTo(x - d * 0.55, shY - d * 0.3); c.lineTo(x + d * 0.55, shY - d * 0.3); c.lineTo(x + d * 0.4, deckY + d); c.lineTo(x - d * 0.4, deckY + d); c.closePath(); c.fill(); // tee under the open jacket
+    if (lvl === 3) { c.strokeStyle = '#ffd21a'; c.lineWidth = Math.max(1.2, d * 0.14); c.beginPath(); c.arc(x, shY - d * 0.2, d * 0.75, 0.2, Math.PI - 0.2); c.stroke(); } // a chain for the main stage
+    if (k.trim) { c.strokeStyle = k.trim; c.lineWidth = Math.max(1.2, d * 0.13); c.beginPath(); c.moveTo(x - d * 0.62, shY - d * 0.3); c.lineTo(x - d * 0.46, deckY + d); c.moveTo(x + d * 0.62, shY - d * 0.3); c.lineTo(x + d * 0.46, deckY + d); c.stroke(); }
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.moveTo(x + d * 0.62, shY - d * 0.3); c.lineTo(x + d * 1.95, shY + d * 0.25); c.lineTo(x + d * 1.5, deckY + d); c.lineTo(x + d * 0.9, deckY + d); c.closePath(); c.fill(); // shade on the far side
+    return { x, shY };
+  }
+  function djTop(c, cx, deckY, d, bwid, lvl, o, b) { // arms, hands and head, in front of the booth top
+    const k = OUTFIT[lvl], x = b.x, shY = b.shY, [w0, w1] = o.wash, sk = SKIN[0], py = deckY + d * 0.32;
+    const scr = o.scratch ? Math.sin(o.t * 15) * d * 0.4 : Math.sin(o.beatPh * Math.PI * 2) * d * 0.12;
+    const lh = [cx - bwid * 0.29 + scr, py], rh = o.up ? [x + d * 2.5, shY - d * 2.9 - Math.abs(Math.sin(o.t * 7)) * d * 0.5] : [cx + bwid * 0.06 + Math.sin(o.t * 2.2) * d * 0.2, py - d * 0.1];
+    for (const [sd, hand] of [[-1, lh], [1, rh]]) {
+      const sh = [x + sd * d * 1.7, shY + d * 0.15], el = sd > 0 && o.up ? [x + d * 2.7, shY - d * 0.5] : [sh[0] + sd * d * 0.75, (sh[1] + hand[1]) / 2 + d * 0.5];
+      limb(c, [sh, el], d * 0.82, k.top[sd < 0 ? 0 : 1]); limb(c, [el, hand], d * 0.62, sd < 0 ? sk : SKIN[1]);
+      c.fillStyle = sd < 0 ? sk : SKIN[1]; c.beginPath(); c.arc(hand[0], hand[1], d * 0.46, 0, Math.PI * 2); c.fill(); c.lineWidth = 1.5; c.strokeStyle = INK; c.stroke();
+      if (sd < 0 && lvl > 0) { c.strokeStyle = INK; c.lineWidth = Math.max(1, d * 0.12); c.beginPath(); c.moveTo((el[0] + hand[0]) / 2 - d * 0.25, (el[1] + hand[1]) / 2 - d * 0.2); c.lineTo((el[0] + hand[0]) / 2 + d * 0.25, (el[1] + hand[1]) / 2 + d * 0.2); c.stroke(); } // a band of ink on the forearm
+    }
+    // neck and head: a square jaw, cap or beanie, headphones, shades from the club on
+    const hx = x + Math.sin(o.beatPh * Math.PI * 2) * d * 0.06, hy = shY - d * 1.35 - o.nod, hw = d * 0.92, hh = d * 1.1;
+    c.fillStyle = SKIN[1]; c.fillRect(hx - d * 0.38, hy + hh * 0.6, d * 0.76, d * 0.8);
+    const hg = c.createLinearGradient(hx - hw, 0, hx + hw, 0); hg.addColorStop(0, sk); hg.addColorStop(0.6, sk); hg.addColorStop(1, SKIN[1]);
+    c.beginPath(); c.moveTo(hx - hw, hy - hh * 0.5); c.lineTo(hx + hw, hy - hh * 0.5); c.lineTo(hx + hw * 0.95, hy + hh * 0.45); c.quadraticCurveTo(hx + hw * 0.7, hy + hh, hx, hy + hh * 1.02); c.quadraticCurveTo(hx - hw * 0.7, hy + hh, hx - hw * 0.95, hy + hh * 0.45); c.closePath();
+    c.fillStyle = hg; c.fill(); c.lineWidth = 1.8; c.strokeStyle = INK; c.stroke();
+    c.fillStyle = 'rgba(40,24,16,.5)'; c.beginPath(); c.moveTo(hx - hw * 0.9, hy + hh * 0.42); c.quadraticCurveTo(hx - hw * 0.6, hy + hh * 0.95, hx, hy + hh); c.quadraticCurveTo(hx + hw * 0.6, hy + hh * 0.95, hx + hw * 0.9, hy + hh * 0.42); c.quadraticCurveTo(hx, hy + hh * 0.74, hx - hw * 0.9, hy + hh * 0.42); c.fill(); // stubble along the jaw
+    c.strokeStyle = INK; c.lineWidth = Math.max(1.2, d * 0.13); c.beginPath(); // mouth: flat when it is going badly, a grin when the room is up, a shout on the big moments
+    if (o.wow || o.up) { c.ellipse(hx, hy + hh * 0.62, hw * 0.26, hh * 0.17, 0, 0, Math.PI * 2); c.fillStyle = '#3a0f14'; c.fill(); } else if (o.slump > 0) { c.moveTo(hx - hw * 0.3, hy + hh * 0.66); c.lineTo(hx + hw * 0.3, hy + hh * 0.62); } else { c.moveTo(hx - hw * 0.32, hy + hh * 0.56); c.quadraticCurveTo(hx, hy + hh * (0.6 + 0.16 * o.energy), hx + hw * 0.34, hy + hh * 0.52); }
+    c.stroke();
+    if (k.shades) { c.fillStyle = '#060608'; rrect(c, hx - hw * 0.86, hy - hh * 0.08, hw * 1.72, hh * 0.36, d * 0.12); c.fill(); c.fillStyle = hexA(w0, 0.75); c.fillRect(hx - hw * 0.72, hy - hh * 0.02, hw * 0.5, hh * 0.09); c.fillStyle = hexA(w1, 0.75); c.fillRect(hx + hw * 0.16, hy - hh * 0.02, hw * 0.5, hh * 0.09); }
+    else { c.fillStyle = INK; for (const sd of [-1, 1]) { c.fillRect(hx + sd * hw * 0.42 - hw * 0.16, hy + hh * 0.04, hw * 0.32, hh * 0.1); c.fillRect(hx + sd * hw * 0.42 - hw * 0.24, hy - hh * 0.12, hw * 0.48, hh * 0.07); } } // eyes under heavy brows
+    c.fillStyle = k.hatCol; c.beginPath(); // hat
+    if (k.hat === 'beanie') { c.moveTo(hx - hw * 1.04, hy - hh * 0.3); c.quadraticCurveTo(hx - hw, hy - hh * 1.5, hx, hy - hh * 1.5); c.quadraticCurveTo(hx + hw, hy - hh * 1.5, hx + hw * 1.04, hy - hh * 0.3); c.closePath(); c.fill(); c.lineWidth = 1.6; c.strokeStyle = INK; c.stroke(); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(hx - hw * 1.04, hy - hh * 0.55, hw * 2.08, hh * 0.25); }
+    else { c.moveTo(hx - hw * 1.02, hy - hh * 0.36); c.quadraticCurveTo(hx - hw, hy - hh * 1.3, hx, hy - hh * 1.3); c.quadraticCurveTo(hx + hw, hy - hh * 1.3, hx + hw * 1.02, hy - hh * 0.36); c.closePath(); c.fill(); c.lineWidth = 1.6; c.strokeStyle = INK; c.stroke();
+      c.beginPath(); c.moveTo(hx - hw * 1.1, hy - hh * 0.36); c.lineTo(hx + hw * 1.5, hy - hh * 0.3); c.lineTo(hx + hw * 1.45, hy - hh * 0.12); c.lineTo(hx - hw * 1.1, hy - hh * 0.2); c.closePath(); c.fillStyle = k.hatCol; c.fill(); c.stroke(); // the brim
+      planet(c, hx, hy - hh * 0.82, hw * 0.2, lvl === 1 ? '#f4efe6' : INK, 1.2); }
+    c.strokeStyle = '#1b191f'; c.lineWidth = d * 0.26; c.beginPath(); c.arc(hx, hy - hh * 0.25, hw * 1.2, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); // headphones
+    for (const sd of [-1, 1]) { c.fillStyle = '#1b191f'; rrect(c, hx + sd * hw * 1.12 - d * 0.27, hy - hh * 0.3, d * 0.54, hh * 0.85, d * 0.2); c.fill(); c.lineWidth = 1.2; c.strokeStyle = INK; c.stroke(); c.fillStyle = sd < 0 ? w0 : w1; c.fillRect(hx + sd * hw * 1.12 - d * 0.08, hy - hh * 0.05, d * 0.16, hh * 0.34); }
+  }
+  // The whole grunge scene inside the band above the highway. Returns where a speech bubble from the crowd should sit.
+  function grungeStage(c, W, g, room, o) {
+    const band = g.horizon - g.top, u = band / 10, cx = W / 2, lvl = ROOMS.indexOf(room), fy = g.horizon, bwid = Math.max(u * 9.5, Math.min(W * 0.44, u * 17)), d = u * 1.36;
+    venueWall(c, W, g, lvl, o);
+    const body = djBody(c, cx, fy - u * 2.5, d, lvl, o);
+    djBooth(c, cx, fy, bwid, u, lvl, o);
+    djTop(c, cx, fy - u * 2.5, d, bwid, lvl, o, body);
+    if (lvl === 3 && (o.hyped || o.flash > 0 || o.ahaK > 0)) { // flame jets either side of the booth on the main stage
+      const pw = Math.max(o.flash, o.ahaK, o.hyped ? 0.55 + 0.25 * Math.sin(o.t * 21) : 0); c.save(); c.globalCompositeOperation = 'lighter';
+      for (const sd of [-1, 1]) { const x = cx + sd * (bwid / 2 + u * 2.2), h = u * 7 * pw, fg = c.createLinearGradient(0, fy, 0, fy - h); fg.addColorStop(0, 'rgba(255,255,220,.9)'); fg.addColorStop(0.35, 'rgba(255,150,30,.8)'); fg.addColorStop(1, 'rgba(255,60,0,0)'); c.fillStyle = fg; c.beginPath(); c.moveTo(x - u * 0.8, fy); c.quadraticCurveTo(x - u * 1.1, fy - h * 0.5, x, fy - h); c.quadraticCurveTo(x + u * 1.1, fy - h * 0.5, x + u * 0.8, fy); c.closePath(); c.fill(); }
+      c.restore();
+    }
+    return [W * 0.8, g.top + band * 0.72];
+  }
+
   // g: { top, horizon, aero } = top of the scene, top edge of the highway, and which theme draws it.
   function draw(c, W, H, g, G, reduce) {
     const room = roomFor(G), A = !!g.aero, pal = A ? AERO[room.id] : room, nowMs = performance.now(), t = reduce ? 0 : nowMs / 1000, running = G.state === 'running';
@@ -130,7 +284,22 @@
         c.fillStyle = gr; c.beginPath(); c.moveTo(x0 - 2, g.top); c.lineTo(x0 + 2, g.top); c.lineTo(x1 + wd, H * 0.9); c.lineTo(x1 - wd, H * 0.9); c.closePath(); c.fill();
       }
     }
-    if (band >= 30) {
+    if (!A && band >= 30) { // Grunge Arcade: the DJ, the booth and the venue (v4.10)
+      const energy = clamp((crowd - 0.3) / 0.5, 0, 1), up = hyped || ahaK > 0.2, beatN = running ? Math.floor((G.songTime() - G.leadIn) / beat) : 0;
+      const bubbleAt = grungeStage(c, W, g, room, { t, pulse, beatPh: ph, crowd, hyped, ahaK, flash, wash: pal.wash, energy, up, wow: ahaK > 0.05, slump: crowd < 0.3 ? band * 0.03 : 0,
+        bob: pulse * band * 0.022 * (0.4 + energy), nod: pulse * band * 0.03 * (0.3 + energy), scratch: running && !reduce && beatN % 16 >= 14 && crowd > 0.45 });
+      for (let i = 0; i < 4; i++) { // haze
+        const x = W * (0.12 + 0.25 * i) + Math.sin(t * 0.13 + i * 2.1) * W * 0.08, y = g.top + band * (0.3 + 0.4 * ((i * 0.37) % 1)), rad = band * (0.9 + (i % 3) * 0.4);
+        gr = c.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, 'rgba(215,225,220,' + (room.couch ? 0.09 : 0.06) + ')'); gr.addColorStop(1, 'rgba(215,225,220,0)'); c.fillStyle = gr; c.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+      }
+      const b = S.bubble;
+      if (b && nowMs - b.at < b.ms) { // a shout from the crowd
+        const fs = clamp(band * 0.14, 10, 14); c.font = '800 ' + fs + 'px system-ui, -apple-system, sans-serif';
+        const tw = c.measureText(b.text).width, bw = tw + 14, bh = fs + 9, by = bubbleAt[1] - bh / 2, bx = clamp(bubbleAt[0] - bw / 2, 4, W - bw - 4), k = clamp((nowMs - b.at) / 120, 0, 1) * clamp((b.at + b.ms - nowMs) / 200, 0, 1);
+        c.globalAlpha = k; c.fillStyle = '#f4efe6'; rrect(c, bx, by, bw, bh, 7); c.fill(); c.beginPath(); c.moveTo(bx + bw - 14, by + bh - 1); c.lineTo(bx + bw - 5, by + bh - 1); c.lineTo(bx + bw - 3, by + bh + 6); c.closePath(); c.fill();
+        c.fillStyle = '#17131a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.text, bx + bw / 2, by + bh / 2 + 0.5); c.globalAlpha = 1; c.textAlign = 'start'; c.textBaseline = 'alphabetic';
+      } else if (b) S.bubble = null;
+    } else if (band >= 30) {
       const r = clamp(band * 0.17, 4, 13), baseY = g.horizon - (room.couch ? r * 0.9 : 0), span = room.couch ? Math.min(W * 0.56, r * 12) : W * 0.9, n = room.people;
       if (A && room.beams) { // LED wall behind the crowd: an equaliser that moves with the beat and the crowd
         const lw = W * (room.rows ? 0.78 : 0.6), lh = band * 0.5, lx = cx - lw / 2, ly = g.top + band * 0.08, bars = room.rows ? 18 : 14, bw = lw / bars;
@@ -245,5 +414,5 @@
     return S.bubble || ahaK > 0;
   }
 
-  O.scene = { draw, aha, say, roomFor, state: S, ROOMS, AERO };
+  O.scene = { draw, aha, say, roomFor, level: G => ROOMS.indexOf(roomFor(G)), state: S, ROOMS, AERO };
 })();
