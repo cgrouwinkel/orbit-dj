@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.12.1)
+# ORBIT DJ — QA report (v4.12.2)
+
+## v4.12.2 automated results (warehouse party picture at full size)
+
+Headless Chrome on 2026-12-09: `qa.js` 114 / 114, `qa-v4.js` 52 / 52, `qa-mix.js` 86 / 86, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. Looked at the warehouse venue while playing at 395 x 702 and 737 x 287 (sideways: the tip of the mohawk is cut off at the top). All four venue pictures are 1280 x 720. Not tested: a real iPhone, frame rate on a phone, the live site, the fallback when a picture fails to load on a slow connection.
 
 ## v4.11.0 automated results (venue artwork in Grunge Arcade)
 

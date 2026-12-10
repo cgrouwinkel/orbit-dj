@@ -1,5 +1,9 @@
 # ORBIT DJ — Changelog
 
+## v4.12.2 — 2026-12-09 (warehouse party picture at full size)
+
+The warehouse party picture is now the 1280 x 720 original the owner attached (saved as JPEG). All four Grunge Arcade venue pictures are full size.
+
 ## v4.12.1 — 2026-12-09 (three venue pictures at full size)
 
 Basement, club and arena pictures are now the 1280 x 720 originals. The warehouse party picture is still the 512 x 288 preview: its full-size file was not among the ones the owner sent.
