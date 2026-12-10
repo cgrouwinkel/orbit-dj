@@ -116,7 +116,7 @@
       c.beginPath(); c.moveTo(xAt(0, 1), topY); c.lineTo(xAt(4, 1), topY); c.lineTo(xAt(4, pBottom), H); c.lineTo(xAt(0, pBottom), H); c.closePath();
       // The scenery beside the highway and the highway surface never change between frames, so they are painted once
       // into an offscreen canvas and copied; only the bubbles and fish are drawn live.
-      const lvl = O.scene.level(G), key = [W, H, Math.round(topY), P.aero, hw.dpr, lvl].join('|');
+      const lvl = O.scene.level(G), key = [W, H, Math.round(topY), P.aero, hw.dpr, lvl, !P.aero && O.scene.artReady(lvl)].join('|');
       if (!hw.bd || hw.bd.key !== key) {
         const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(W * hw.dpr)); cv.height = Math.max(1, Math.round(H * hw.dpr));
         const b = cv.getContext('2d'); b.setTransform(hw.dpr, 0, 0, hw.dpr, 0, 0);
@@ -380,7 +380,9 @@
         c.beginPath(); c.arc(xx - r * 0.35, yy - r * 0.35, Math.max(0.7, r * 0.22), 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill();
       }
     }
-    if (!P.aero && st) {
+    if (!P.aero && st && O.scene.drawArt(c, W, H, hw.inset, topY - hw.inset, lvl)) { // venue artwork: its floor runs on beside the neck
+      c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(0, topY, W, h);
+    } else if (!P.aero && st) {
       const g = c.createLinearGradient(0, topY, 0, H); g.addColorStop(0, '#15110f'); g.addColorStop(1, '#050405'); c.fillStyle = g; c.fillRect(0, topY, W, h);
       c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 1; c.beginPath(); // stage boards
       for (let i = -7; i <= 7; i++) { c.moveTo(W / 2 + i * W * 0.05, topY); c.lineTo(W / 2 + i * W * 0.36, H); }
@@ -1461,6 +1463,7 @@
   renderNowPlaying(); renderHUD(); renderTransport(); renderDifficulty(); renderStyle(); renderLevels(); renderMixer(); syncFaders(); renderBP();
   $('#ctrl-feedback').textContent = G.feedback || '';
   resizeCanvases(); updateStageMsg();
+  O.on('art', () => { if (G.state !== 'running') drawHighway(); }); // venue artwork arrived: repaint the idle stage
   if (!S.get('orbitV47Tour', false)) tourOpen(); // first open: what ORBIT is, then (for new players) the tutorial welcome
   else if (!S.get('orbitV22Tutorial', false)) openOverlay('ov-intro');
   // a real controller's pads on the Play tab (js/midi.js): same as touching the lane pads

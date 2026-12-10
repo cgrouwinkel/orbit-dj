@@ -156,3 +156,7 @@ The 18 songs below were generated with ElevenLabs Music (model eleven_music_v2_5
 | Sweat Equity | Dirty Euro club | 138.0 | tracks/sweatequity.mp3 |
 | Velvet Rope | 2000s club pop | 116.0 | tracks/velvetrope.mp3 |
 | Wobble Tax | Bass house | 126.0 | tracks/wobbletax.mp3 |
+
+## Venue artwork (v4.11.0)
+
+`art/venue-0.jpg` to `art/venue-3.jpg` were generated with ElevenLabs Image (model gpt-image-2.5-sunburst) on the project owner's account from text prompts describing an original DJ on four stages. They are not CC0; use is subject to the ElevenLabs terms for the owner's plan.

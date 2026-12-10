@@ -1,5 +1,15 @@
 # ORBIT DJ — Changelog
 
+## v4.11.0 — 2026-12-09 (Grunge Arcade: generated venue artwork)
+
+Owner asked for generated art in the style of her rock-stage references instead of the drawn DJ.
+
+- Four pictures (`art/venue-0..3.jpg`): basement, warehouse party, club, main stage, each with an original DJ behind his decks and clear floor for the highway. Generated with the owner's ElevenLabs account (gpt-image-2.5-sunburst, 190 credits each) from prompts that describe the style and name no game, artist or character.
+- The picture is scaled so its floor line meets the far end of the neck; its floor carries on beside the neck. Lights pulse on the beat and flash on PERFECT and HYPE; the room dims when the crowd meter is low. The picture itself does not move.
+- If a picture is missing or not yet loaded (and in the single-file build) the drawn DJ and stage from v4.10 are used.
+- **Shipped at preview size (512 x 288), which is soft on a phone.** Full size is 1280 x 720; the owner needs to download and attach the originals.
+- Use of the pictures follows the ElevenLabs terms for the owner's plan (see `sounds/CREDITS.md`).
+
 ## v4.10.0 — 2026-12-09 (Grunge Arcade: a DJ on stage, venues that get better)
 
 Owner: no stick-figure characters in the rock-stage theme; a DJ in the style of her reference screenshots, gritty DJ-set backgrounds, and nicer venues as the career moves on.

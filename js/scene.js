@@ -236,6 +236,22 @@
     c.strokeStyle = '#1b191f'; c.lineWidth = d * 0.26; c.beginPath(); c.arc(hx, hy - hh * 0.25, hw * 1.2, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); // headphones
     for (const sd of [-1, 1]) { c.fillStyle = '#1b191f'; rrect(c, hx + sd * hw * 1.12 - d * 0.27, hy - hh * 0.3, d * 0.54, hh * 0.85, d * 0.2); c.fill(); c.lineWidth = 1.2; c.strokeStyle = INK; c.stroke(); c.fillStyle = sd < 0 ? w0 : w1; c.fillRect(hx + sd * hw * 1.12 - d * 0.08, hy - hh * 0.05, d * 0.16, hh * 0.34); }
   }
+  // Venue artwork (v4.11): one picture per venue, generated from the owner's prompts, with the DJ and his stage in the
+  // top part and clear floor below for the highway. `floor` is how far down each picture the floor starts. If a
+  // picture has not loaded (or is missing, as in the single-file build) the drawn stage above is used instead.
+  const ART = { src: [0, 1, 2, 3].map(i => 'art/venue-' + i + '.jpg'), floor: [0.42, 0.44, 0.46, 0.5], img: [] };
+  function artImg(lvl) { let im = ART.img[lvl]; if (!im) { im = ART.img[lvl] = new Image(); im.decoding = 'async'; im.onload = () => O.emit('art', lvl); im.src = ART.src[lvl]; } return im.complete && im.naturalWidth ? im : null; }
+  function drawArt(c, W, H, top, band, lvl) {
+    const im = artImg(lvl); if (!im || band < 30) return false;
+    // scale so the picture's floor line sits on the highway's far edge, and never narrower than the canvas (then the top is cropped)
+    const s = Math.max(band / (ART.floor[lvl] * im.naturalHeight), W / im.naturalWidth), w = im.naturalWidth * s, h = im.naturalHeight * s, x = W / 2 - w / 2, y0 = top + band - h * ART.floor[lvl];
+    c.fillStyle = '#060506'; c.fillRect(0, top, W, H - top);
+    c.save(); c.beginPath(); c.rect(0, top, W, H - top); c.clip(); c.drawImage(im, x, y0, w, h); c.restore();
+    top = y0;
+    if (top + h < H) { const g = c.createLinearGradient(0, top + h * 0.8, 0, top + h); g.addColorStop(0, 'rgba(6,5,6,0)'); g.addColorStop(1, '#060506'); c.fillStyle = g; c.fillRect(0, top + h * 0.8, W, h * 0.2 + 1); }
+    if (x > 0) for (const sd of [0, 1]) { const g = c.createLinearGradient(sd ? x + w - w * 0.12 : x, 0, sd ? x + w : x + w * 0.12, 0); g.addColorStop(sd ? 0 : 1, 'rgba(6,5,6,0)'); g.addColorStop(sd ? 1 : 0, '#060506'); c.fillStyle = g; c.fillRect(sd ? x + w - w * 0.12 : x, top, w * 0.12, h); }
+    return true;
+  }
   // The whole grunge scene inside the band above the highway. Returns where a speech bubble from the crowd should sit.
   function grungeStage(c, W, g, room, o) {
     const band = g.horizon - g.top, u = band / 10, cx = W / 2, lvl = ROOMS.indexOf(room), fy = g.horizon, bwid = Math.max(u * 9.5, Math.min(W * 0.44, u * 17)), d = u * 1.36;
@@ -286,7 +302,14 @@
     }
     if (!A && band >= 30) { // Grunge Arcade: the DJ, the booth and the venue (v4.10)
       const energy = clamp((crowd - 0.3) / 0.5, 0, 1), up = hyped || ahaK > 0.2, beatN = running ? Math.floor((G.songTime() - G.leadIn) / beat) : 0;
-      const bubbleAt = grungeStage(c, W, g, room, { t, pulse, beatPh: ph, crowd, hyped, ahaK, flash, wash: pal.wash, energy, up, wow: ahaK > 0.05, slump: crowd < 0.3 ? band * 0.03 : 0,
+      const lvl = ROOMS.indexOf(room), painted = drawArt(c, W, H, g.top, band, lvl);
+      if (painted) { // the picture is still: the lights do the moving
+        c.save(); c.globalCompositeOperation = 'lighter';
+        for (const [x, col] of [[W * 0.1, w0], [W * 0.9, w1]]) { gr = c.createRadialGradient(x, g.top, 2, x, g.top, band * 1.6); gr.addColorStop(0, hexA(col, 0.05 + 0.16 * pulse * crowd + 0.2 * flash + 0.25 * ahaK + (hyped ? 0.1 : 0))); gr.addColorStop(1, hexA(col, 0)); c.fillStyle = gr; c.fillRect(0, g.top, W, band * 1.6); }
+        c.restore();
+        if (crowd < 0.3) { c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, g.top, W, band); } // the room goes dark when it is going badly
+      }
+      const bubbleAt = painted ? [W * 0.8, g.top + band * 0.72] : grungeStage(c, W, g, room, { t, pulse, beatPh: ph, crowd, hyped, ahaK, flash, wash: pal.wash, energy, up, wow: ahaK > 0.05, slump: crowd < 0.3 ? band * 0.03 : 0,
         bob: pulse * band * 0.022 * (0.4 + energy), nod: pulse * band * 0.03 * (0.3 + energy), scratch: running && !reduce && beatN % 16 >= 14 && crowd > 0.45 });
       for (let i = 0; i < 4; i++) { // haze
         const x = W * (0.12 + 0.25 * i) + Math.sin(t * 0.13 + i * 2.1) * W * 0.08, y = g.top + band * (0.3 + 0.4 * ((i * 0.37) % 1)), rad = band * (0.9 + (i % 3) * 0.4);
@@ -414,5 +437,5 @@
     return S.bubble || ahaK > 0;
   }
 
-  O.scene = { draw, aha, say, roomFor, level: G => ROOMS.indexOf(roomFor(G)), state: S, ROOMS, AERO };
+  O.scene = { draw, aha, say, roomFor, level: G => ROOMS.indexOf(roomFor(G)), drawArt, artReady: lvl => !!artImg(lvl), state: S, ROOMS, AERO };
 })();

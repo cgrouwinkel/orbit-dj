@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.10.0)
+# ORBIT DJ — QA report (v4.11.0)
+
+## v4.11.0 automated results (venue artwork in Grunge Arcade)
+
+Headless Chrome on 2026-12-09: `qa.js` 114 / 114, `qa-v4.js` 52 / 52, `qa-mix.js` 86 / 86, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. Looked at all four venues while playing at 395 x 702. Not tested: a real iPhone, sideways play, the fallback when a picture fails to load on a slow connection. Artwork is at preview size (512 x 288).
 
 ## v4.10.0 automated results (DJ and venues in Grunge Arcade)
 
