@@ -123,8 +123,8 @@
         drawBackdrop(b, W, H, topY, P, 0, true, 'static', lvl);
         b.beginPath(); b.moveTo(xAt(0, 1), topY); b.lineTo(xAt(4, 1), topY); b.lineTo(xAt(4, pBottom), H); b.lineTo(xAt(0, pBottom), H); b.closePath();
         const sg = b.createLinearGradient(0, topY, 0, H);
-        if (P.aero) { sg.addColorStop(0, 'rgba(20,96,190,.93)'); sg.addColorStop(0.5, 'rgba(6,52,132,.95)'); sg.addColorStop(1, 'rgba(3,30,92,.97)'); } // deep glass over the water
-        else { sg.addColorStop(0, '#2b1c12'); sg.addColorStop(0.45, '#1c120c'); sg.addColorStop(1, '#0d0806'); } // a dark wooden neck
+        const sf = SURF[P.aero ? 'aero' : 'grunge'][lvl] || SURF[P.aero ? 'aero' : 'grunge'][0]; // each venue has its own surface (v4.13.1): glass over that venue's floor, or that venue's wood
+        sg.addColorStop(0, sf.neck[0]); sg.addColorStop(P.aero ? 0.5 : 0.45, sf.neck[1]); sg.addColorStop(1, sf.neck[2]);
         b.fillStyle = sg; b.fill();
         if (!P.aero) { // wood grain running down the neck
           b.strokeStyle = 'rgba(255,196,130,.05)'; b.lineWidth = 1; b.beginPath();
@@ -135,12 +135,15 @@
             b.fillStyle = pg; b.beginPath(); b.ellipse(xAt(e0, pi), yi, ri, ri * 0.5, 0, 0, Math.PI * 2); b.fill();
             b.strokeStyle = 'rgba(250,244,230,.3)'; b.lineWidth = Math.max(1, 2.2 * si); b.beginPath(); b.ellipse(xAt(e0, pi), yi, ri * 1.75, ri * 0.3, -0.22, 0, Math.PI * 2); b.stroke();
           }
-          for (const [e, col] of [[0, 'rgba(34,211,160,'], [4, 'rgba(160,75,255,']]) { // stage light catching the edges of the neck
+          for (const [e, col] of [[0, sf.edge[0]], [4, sf.edge[1]]]) { // stage light catching the edges of the neck
             const x0 = xAt(e, 0.3), eg = b.createLinearGradient(x0, 0, x0 + (e ? -1 : 1) * bw * 0.16, 0); eg.addColorStop(0, col + '.26)'); eg.addColorStop(1, col + '0)'); b.beginPath(); b.moveTo(xAt(0, 1), topY); b.lineTo(xAt(4, 1), topY); b.lineTo(xAt(4, pBottom), H); b.lineTo(xAt(0, pBottom), H); b.closePath(); b.fillStyle = eg; b.fill();
           }
         } else { // a gloss streak down the glass
           const gl = b.createLinearGradient(xAt(0.2, 0.4), 0, xAt(1.6, 0.4), 0); gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(0.5, 'rgba(255,255,255,.10)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
           b.fillStyle = gl; b.fill();
+          for (const [e, col] of [[0, sf.edge[0]], [4, sf.edge[1]]]) { // that venue's light along the edges of the glass
+            const x0 = xAt(e, 0.3), eg = b.createLinearGradient(x0, 0, x0 + (e ? -1 : 1) * bw * 0.14, 0); eg.addColorStop(0, col + '.3)'); eg.addColorStop(1, col + '0)'); b.fillStyle = eg; b.fill();
+          }
         }
         hw.bd = { key, cv };
       }
@@ -320,6 +323,21 @@
   }
   // What shows beside the highway (v4.9). Aero: clear water under a sky, with light rays, rising bubbles, a few fish and a
   // wireframe ringed planet. Grunge: a stage floor with speaker stacks and coloured beams. All original shapes, drawn in code.
+  // The highway surface in each venue (index = venue). neck: three colours from far to near. edge: the venue's light on the two long edges.
+  const SURF = {
+    aero: [
+      { neck: ['rgba(70,150,225,.78)', 'rgba(28,96,186,.88)', 'rgba(10,54,136,.95)'], edge: ['rgba(157,255,90,', 'rgba(255,255,255,'] }, // bedroom: sky-blue glass, lime and daylight
+      { neck: ['rgba(0,150,205,.78)', 'rgba(0,100,178,.88)', 'rgba(2,56,128,.95)'], edge: ['rgba(255,190,90,', 'rgba(111,243,255,'] }, // rooftop pool: aqua glass, sunset and pool light
+      { neck: ['rgba(52,36,170,.82)', 'rgba(22,18,104,.91)', 'rgba(8,8,58,.96)'], edge: ['rgba(111,243,255,', 'rgba(210,110,255,'] }, // underwater dome: indigo glass, laser cyan and violet
+      { neck: ['rgba(24,150,220,.78)', 'rgba(14,104,194,.88)', 'rgba(8,60,146,.95)'], edge: ['rgba(255,226,110,', 'rgba(255,140,220,'] } // sky festival: lagoon glass, gold and rainbow pink
+    ],
+    grunge: [
+      { neck: ['#2b1c12', '#1c120c', '#0d0806'], edge: ['rgba(34,211,160,', 'rgba(255,178,58,'] }, // basement: worn brown wood, green bulb and amber
+      { neck: ['#2e1612', '#1e0e0b', '#0e0706'], edge: ['rgba(255,60,50,', 'rgba(255,150,40,'] }, // warehouse party: red-stained wood, red and orange light
+      { neck: ['#1e1628', '#130e1a', '#08060c'], edge: ['rgba(60,220,120,', 'rgba(170,80,255,'] }, // club: black-purple lacquer, green and purple beams
+      { neck: ['#2c2110', '#1b150a', '#0c0905'], edge: ['rgba(255,150,30,', 'rgba(90,170,255,'] } // arena: dark gold wood, fire and blue spots
+    ]
+  };
   const FISH = [[0.1, 0.5, 1, '#ffb347', 0.9], [0.9, 0.44, -1, '#ffe14a', 0.75], [0.06, 0.66, 1, '#6ff3ff', 0.62]];
   function drawBackdrop(c, W, H, topY, P, nowMs, reduce, mode, lvl) {
     const t = reduce ? 0 : nowMs / 1000, st = mode !== 'live', live = mode !== 'static', top0 = topY; let h = H - topY;

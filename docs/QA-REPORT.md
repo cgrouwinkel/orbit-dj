@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.12.2)
+# ORBIT DJ — QA report (v4.13.1)
+
+## v4.13.1 automated results (per-venue highways, Cyber Aero lane colours)
+
+Headless Chrome on 2026-12-09: `qa.js` 114 / 114, `qa-v4.js` 52 / 52, `qa-mix.js` 86 / 86, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. Looked at all four venues in both themes while playing at 395 x 702. Not tested: a real iPhone, frame rate on a phone, the live site, sideways play at this version, the new Aero lane colours on the Mix and Studio tabs.
 
 ## v4.12.2 automated results (warehouse party picture at full size)
 

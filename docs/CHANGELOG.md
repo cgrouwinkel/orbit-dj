@@ -1,5 +1,13 @@
 # ORBIT DJ — Changelog
 
+## v4.13.1 — 2026-12-09 (each venue's highway matches its stage; Cyber Aero lane colours)
+
+Owner: the kick, snare, hat and FX and the stage designs should match each theme on every stage.
+
+- **Highway per venue (`SURF` in js/ui.js):** Cyber Aero is tinted glass over that venue's floor (sky blue in the bedroom, aqua at the pool, indigo in the dome, lagoon blue at the festival) with that venue's light on its edges. Grunge Arcade is that venue's wood (worn brown, red-stained, black-purple lacquer, dark gold) with its stage lights on the edges.
+- **Cyber Aero lanes:** kick lime, snare pink, hat aqua, FX gold. Snare was blue and hard to tell from the hat on a blue highway; FX read as tan on the pads. Pads are solid gel in the lane colour with dark labels. These colours also apply wherever Aero uses lane colours (Mix deck B, Studio pads). Grunge keeps green / red / yellow / blue.
+- Two chats built the Cyber Aero pictures at the same time; v4.13.0 from the other chat is the base and this adds to it.
+
 ## v4.13.0 — 2026-12-09 (Cyber Aero: generated venue artwork)
 
 Owner asked for Cyber Aero backgrounds made the same way as the Grunge ones, in the Frutiger Aero / cybercore look of her reference pictures.

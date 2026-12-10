@@ -972,7 +972,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
   --panel: rgba(4, 44, 110, .46); --panel-hi: rgba(120, 205, 255, .3); --line: rgba(255, 255, 255, .5); --line-soft: rgba(255, 255, 255, .24);
   --ink: #ffffff; --muted: #d4f0ff; --dim: #9dcdea;
   --accent: #6ff3ff; --accent-ink: #032a4d; --hot: #ff7ad9; --cyan: #6ff3ff; --orange: #ffb347;
-  --lane0: #9dff5a; --lane1: #4fb0ff; --lane2: #6ff3ff; --lane3: #ffb347; --hype: #fff27a;
+  --lane0: #9dff5a; --lane1: #ff7ad9; --lane2: #6ff3ff; --lane3: #ffc23d; --hype: #fff27a;
   --good: #9dff5a; --great: #6ff3ff;
   --hw-bg: #0a4ea8; --hw-lane: rgba(140,230,255,.09); --hw-lane-alt: rgba(140,230,255,.03); --hw-sep: rgba(220,250,255,.5); --hw-beat: rgba(200,245,255,.2); --hw-bar: rgba(157,255,90,.6); --hw-hit: #ffffff; --hw-glow: rgba(111,243,255,.8);
 }
@@ -994,7 +994,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 .theme-aero .topbar, .theme-aero .hud { text-shadow: 0 1px 3px rgba(0,30,90,.65); }
 .theme-aero .highway-wrap { border: 2px solid rgba(255,255,255,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 0 0 1px rgba(10,70,150,.5), 0 8px 26px rgba(0,40,120,.45), 0 0 34px rgba(110,240,255,.35); }
 .theme-aero .btn-start { background: linear-gradient(180deg, #f4ffe6 0%, #b9ff7a 28%, #58d83a 52%, #2fa02a 100%); color: #06300a; border: 1px solid rgba(255,255,255,.85); box-shadow: inset 0 1px 0 #fff, inset 0 -6px 12px rgba(0,90,20,.35), 0 6px 20px rgba(80,255,120,.45); text-shadow: 0 1px 0 rgba(255,255,255,.55); }
-.theme-aero .lane-pad { border: 1.5px solid rgba(255,255,255,.8); text-shadow: 0 1px 3px rgba(0,30,90,.7); background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.1) 46%, transparent 50%), linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, #1670d2), color-mix(in srgb, var(--c) 58%, #0a3f98)); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -8px 14px rgba(0,30,90,.25), 0 4px 14px rgba(0,40,110,.4); }
+.theme-aero .lane-pad { border: 1.5px solid rgba(255,255,255,.8); text-shadow: 0 1px 3px rgba(0,30,90,.7); background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.1) 46%, transparent 50%), linear-gradient(180deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c) 45%, color-mix(in srgb, var(--c) 72%, #0a3f98)); color: #06284f; text-shadow: 0 1px 0 rgba(255,255,255,.55); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -8px 14px rgba(0,30,90,.2), 0 4px 14px rgba(0,40,110,.4); }
 .theme-aero .group, .theme-aero .panel { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 6px 18px rgba(0,40,110,.28); }
 
 .theme-grunge {
@@ -1016,3 +1016,4 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 .theme-grunge .lane-pad { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 34%, color-mix(in srgb, var(--c) 58%, #000) 100%); color: #0b0a0e; border: 2px solid #d6dae2; box-shadow: inset 0 0 0 2px #0a090c, inset 0 5px 0 rgba(255,255,255,.28), 0 4px 0 #000; text-shadow: 0 1px 0 rgba(255,255,255,.3); }
 .theme-grunge .lane-pad small { color: rgba(0,0,0,.62); }
 .theme-grunge .lane-pad.is-down { background: color-mix(in srgb, var(--c) 60%, #fff); box-shadow: inset 0 0 0 2px #0a090c, 0 0 24px var(--c), 0 1px 0 #000; transform: translateY(3px); }
+.theme-aero .lane-pad small { color: rgba(6,40,79,.7); }
