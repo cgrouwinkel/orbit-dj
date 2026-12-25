@@ -1,5 +1,12 @@
 # ORBIT DJ — Changelog
 
+## v4.16.1 — 2026-12-25 (two songs drop when they drop)
+
+- **Quick Play's crash lands on the real drop in Sunday Crates (bar 9, was 17) and Last Bus Home (bar 17, was 25).** THE DROP! and the crowd's shout come with it. The snare roll now runs right up to it.
+- **No more fake breakdowns.** Both songs had "breaks" that are as loud as the drop, so the chart went quiet while the music did not (one in Sunday Crates, two in Last Bus Home). Those bars get the normal beat now.
+- The Mix tab's waveform names and the deck's section readout follow the same labels, on 4- and 8-bar lines. Mix-outs did not move.
+- Labels only: `tools/ai-songs/*.json`, then `python3 tools/build_songs_ai.py`. Audio and app code are unchanged. Measured from the level and the bass of every bar; measurements for the other songs are in docs/DAILY.md.
+
 ## v4.16.0 — 2026-12-25 (House Party plays a produced song)
 
 The owner said yes to trying one produced song as a venue song, in House Party first, to compare with the other venues.

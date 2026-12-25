@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.16.0)
+# ORBIT DJ — QA report (v4.16.1)
+
+## v4.16.1 automated results (two songs drop when they drop)
+
+Headless Chrome on 2026-12-25: `qa.js` 114 / 114, `qa-v4.js` 61 / 61, `qa-mix.js` 87 / 87 (1 new), `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. The new check measures the audio the browser decodes: the four bars from the labelled drop are 6.3 dB louder than the four before in Sunday Crates and 8.2 dB in Last Bus Home; no bar labelled break is as loud as the drop; Quick Play's crash is on the drop at all three levels and no bar is empty. Looked at the drop in Quick Play and at the Mix tab in both themes at 395 x 702 and 737 x 287 (Last Bus Home in Cyber Aero, Sunday Crates in Grunge). Not tested: a real iPhone, listening to it, a full play-through of either song by hand, and the other songs' labels.
 
 ## v4.16.0 automated results (House Party plays a produced song)
 

@@ -14,7 +14,14 @@ finished, tested change a day. This file is the queue and the log.
 8. Say what was not tested. Nobody on Claude's side can listen, and there is no real iPhone.
 
 ## Queue (top first)
-1. **Quick Play drops land late on some songs.** The section labels in `tools/ai-songs/*.json` can be wrong: Sunday Crates' real drop is bar 9, its label says 17. Measure each song's level beat by beat and correct the labels for one or two songs a day, starting with Sunday Crates. The Mix tab reads the same labels for its phrases, so keep them on 4- or 8-bar lines and run `qa-mix`.
+1. **Quick Play drops, the other songs.** Sunday Crates and Last Bus Home are fixed (v4.16.1). Same method for one or two songs a day: change `sections` in `tools/ai-songs/<id>.json`, run `python3 tools/build_songs_ai.py`, add the id to the "Corrected section labels" check in `tests/qa-mix.js`. Keep to 4-bar lines, and the mix-out on an 8-bar line. Measured per bar on 2026-12-25 (bars counted from 1):
+   - Hands Up High: bass gone in bars 25 to 28, back at full level on bar 29. The label says 33.
+   - Old Photos: bars 25 to 32 are quiet with little bass but labelled verse; full again on bar 33.
+   - Bucharest: goes quiet at bar 29. The break label starts at 33.
+   - Smoke and Sax: bass gone from bar 46 to 52, back on bar 53. The break label is bars 41 to 48.
+   - Sweat Equity: the real drop is bar 31, not on a 4-bar line, label 33. Needs a decision about the grid first, so leave it for last.
+   - Midnight Terrace: quiet from bar 33 to 42, full again on bar 43, also off the 4-bar line. Leave with Sweat Equity.
+   - Glitter Riot, After Dark, Laser Heart: the level is nearly flat, so level alone will not find the drop.
 2. **ROOKIE drops are eight identical bars** in every career song. Give the second half its own shape, where the lead melody comes in, without adding fast notes. Keep it easy to tap along to.
 3. **Sideways phone:** the streak callout prints over the crowd's shout, and NEXT VENUE on the results card is below the fold.
 4. **"One thing to fix" on the Mix gig result card**, from what the gig already scores (phrase, beatmatch, levels).
@@ -32,3 +39,4 @@ Needs the owner first, so not for a daily run: produced songs in the other three
 - 2026-12-24 · v4.15.1 · Results card says the one thing to fix, with a tap test button when taps run late; each venue's crowd has its own lines; shouts stay clear of the HYPE dial.
 - 2026-12-24 · v4.15.2 · Career drops open on an FX crash the player hits, with THE DROP! and a crowd shout; the empty bar in builds and breakdowns keeps time on the hat. (The snare rolls this item asked for were already in the career charts.)
 - 2026-12-25 · v4.16.0 · House Party plays Sunday Crates, with crossfader moves, scratches and a drop on the song's own (asked for in chat, not a nightly item).
+- 2026-12-25 · v4.16.1 · Quick Play drops land on the song's own in Sunday Crates (bar 9) and Last Bus Home (bar 17); loud bars no longer charted as breakdowns; Mix tab names match.
