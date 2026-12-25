@@ -236,7 +236,7 @@
       drums: {
         A: { kick: [[0, 1, 0], [3, 0.55, 2], [10, 0.9, 0], [11, 0.6, 2]], snare: [[4, 1, 0], [12, 1, 0]], hat: eighths(0.62, 0.48, 2, 1), perc: [[7, 0.22, 9, 1], [15, 0.2, 9, 1]], fx: [[0, 0.5, 1, 11, 'first']] },
         B: { kick: [[0, 1, 0], [3, 0.55, 2], [7, 0.7, 1], [10, 0.9, 0]], snare: [[4, 1, 0], [12, 1, 0]], hat: eighths(0.62, 0.48, 2, 1), ohat: [[14, 0.45, 9]], perc: [[7, 0.22, 9, 1], [15, 0.2, 9, 1], [4, 0.35, 9, 10], [12, 0.35, 9, 10]], fx: [[0, 0.55, 1, 11, 'first']] },
-        F: { kick: [[0, 1, 0], [10, 0.9, 0]], snare: [[4, 1, 0], [12, 0.9, 0], [13, 0.55, 2], [14, 0.75, 2], [15, 0.95, 2]], hat: eighths(0.62, 0.48, 2, 1).slice(0, 6), perc: [[10, 0.7, 9, 9], [11, 0.75, 9, 8]] }
+        F: { kick: [[0, 1, 0], [10, 0.9, 0]], snare: [[4, 1, 0], [12, 0.9, 0], [13, 0.55, 2], [14, 0.75, 1], [15, 0.95, 2]], hat: eighths(0.62, 0.48, 2, 1).slice(0, 6), perc: [[10, 0.7, 9, 9], [11, 0.75, 9, 8]] }
       },
       play(c, L, bar, step, t, beat, H, X) {
         const ch = this.chords[bar], root = this.roots[bar], next = this.roots[(bar + 1) % 8], hook = X.full, intro = X.sec === 'intro', build = X.sec === 'build';
@@ -273,7 +273,7 @@
         A: { kick: [[0, 1, 0], [6, 0.6, 2], [8, 0.9, 0], [10, 0.7, 1]], snare: [[4, 1, 0], [12, 1, 0]], hat: eighths(0.58, 0.44, 2, 1), perc: [[4, 0.42, 9, 6], [12, 0.42, 9, 6], [2, 0.3, 9, 10], [6, 0.3, 9, 10], [10, 0.3, 9, 10], [14, 0.3, 9, 10]], fx: [[0, 0.5, 1, 11, 'first']] },
         B: { kick: [[0, 1, 0], [3, 0.6, 2], [8, 0.9, 0], [10, 0.75, 1], [11, 0.5, 2]], snare: [[4, 1, 0], [12, 1, 0]], hat: eighths(0.58, 0.44, 2, 1), ohat: [[6, 0.4, 9], [14, 0.4, 9]],
           perc: [[4, 0.45, 9, 6], [12, 0.45, 9, 6]].concat([0, 2, 4, 6, 8, 10, 12, 14].map(s => [s, 0.3, 9, 10]), [1, 3, 5, 7, 9, 11, 13, 15].map(s => [s, 0.2, 9, 7])), fx: [[0, 0.55, 1, 11, 'first']] },
-        F: { kick: [[0, 1, 0], [8, 0.9, 0]], snare: [[4, 1, 0], [12, 0.9, 0], [13, 0.55, 2], [14, 0.75, 2], [15, 0.85, 2]], hat: eighths(0.58, 0.44, 2, 1).slice(0, 6), perc: [[4, 0.42, 9, 6], [10, 0.7, 9, 9], [11, 0.75, 9, 8]] }
+        F: { kick: [[0, 1, 0], [8, 0.9, 0]], snare: [[4, 1, 0], [12, 0.9, 0], [13, 0.55, 2], [14, 0.75, 1], [15, 0.85, 2]], hat: eighths(0.58, 0.44, 2, 1).slice(0, 6), perc: [[4, 0.42, 9, 6], [10, 0.7, 9, 9], [11, 0.75, 9, 8]] }
       },
       play(c, L, bar, step, t, beat, H, X) {
         const ch = this.chords[bar], root = this.roots[bar], next = this.roots[(bar + 1) % 8], hook = X.full && X.sec !== 'break', brk = X.sec === 'break', build = X.sec === 'build';
@@ -448,6 +448,7 @@
         notes.push({ t, lane: c.lane, pad: j < 0 ? raw : j, done: false, bar });
       }
     }
+    const inKit = raw => { const j = padIn(S.kit, kitOf(S), raw); return j < 0 ? raw : j; }, crash = inKit(S.pads.fx), hatPad = inKit(S.pads.hat);
     M.song = was;
     // Hold notes on the FX lane sit where the arrangement thins out, leaving a hand free for the mixer.
     for (const X of form) {
@@ -458,6 +459,16 @@
       const end = h.t + h.dur;
       notes = notes.filter(n => n.lane === 3 ? !(n.t > h.t - unit * 0.6 && n.t < end + unit * 1.5) : !(lvl === 0 && n.t > h.t - unit * 0.6 && n.t < end - 0.01));
       notes.push({ t: h.t, lane: 3, pad: S.pads.fx, dur: h.dur, done: false, bar: X.n });
+    }
+    // The two places a career chart went flat (v4.15.2). The song hits a crash on every drop: now the player does too, in place of
+    // the kick (with it on HEADLINER). And the bar after a build's hold had nothing in it: keep time on the hat until the roll.
+    for (const X of form) {
+      if (X.src !== 'style') continue;
+      const t0 = leadIn + X.n * 16 * unit;
+      if (X.first && (X.sec === 'drop' || X.sec === 'drop2')) {
+        notes = notes.filter(n => !(Math.abs(n.t - t0) < 1e-6 && (lvl < 2 || n.lane !== 0)));
+        notes.push({ t: t0, lane: 3, pad: crash, done: false, bar: X.n, drop: true });
+      } else if (X.dk === 'K' && !notes.some(n => n.bar === X.n)) for (const st of lvl < 2 ? [0, 8] : [0, 4, 8, 12]) notes.push({ t: t0 + st * unit, lane: 2, pad: hatPad, done: false, bar: X.n });
     }
     // HYPE phrases: every note in these bars glows; hit them all to charge the meter.
     const glow = X => (X.sec === 'intro' && X.pos === 2) || ((X.sec === 'verse' || X.sec === 'drop' || X.sec === 'drop2') && X.pos % 4 === 1);

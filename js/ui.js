@@ -607,6 +607,7 @@
     wake(1400);
   }
   let lastMult = 1;
+  O.on('judge', j => { if (j.drop && !G.moves.some(m => m.started && !m.done)) callout('THE DROP!', 'hype'); }); // a mixer move on the drop has its own callout
   O.on('streak', n => callout(n + ' NOTE STREAK!', 'streak'));
   O.on('finale', () => { if (G.crowd >= 0.34 && !(G.custom && G.custom.battle)) callout('BIG FINISH!', 'hype'); });
   O.on('rival', r => { hw.flash[r.lane] = performance.now(); hw.sparks.push({ lane: r.lane, t: performance.now(), col: '#c9c6d2' }); wake(); });

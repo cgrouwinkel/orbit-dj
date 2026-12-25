@@ -1,5 +1,16 @@
 # ORBIT DJ — Changelog
 
+## v4.15.2 — 2026-12-24 (career drops you can play)
+
+Owner: career mode "could be refined to be more interesting and fun".
+
+- **You play the drop.** Every career song hits a crash on its drop, but on ROOKIE and CLUB the note was hidden behind the kick, so a drop opened exactly like a verse. It is now an FX note on beat 1 in place of the kick (with the kick on HEADLINER). Songs from the builder with their own beats keep those.
+- **Landing it sets the room off:** THE DROP! on screen, a flash and a shout from that venue's crowd. Quick Play's crash gets the same.
+- **No more empty bar.** The bar after a build's long FX hold, and one bar in each breakdown, had nothing to tap. They now keep time on the hat lane: two taps on ROOKIE and CLUB, four on HEADLINER.
+- **CLUB gets the pickup snare** at the end of a phrase in the first two venues. The song already played it.
+- On ROOKIE at the Underground Club and the Main Stage the drop is still the mixer move (BASS BACK!, OPEN IT!) with no note under it, so your hands stay free.
+- Notes per second barely move: ROOKIE 1.3 to 2.0, CLUB 2.5 to 3.7, HEADLINER 4.6 to 5.4.
+
 ## v4.15.1 — 2026-12-24 (results say what to fix; every venue has its own crowd)
 
 First of the small daily improvements the owner asked for (`docs/DAILY.md`).

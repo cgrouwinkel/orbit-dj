@@ -512,7 +512,7 @@
       if (best.dur) startHold(best, lane);
       if (STREAKS.includes(G.combo)) O.emit('streak', G.combo);
     }
-    O.emit('judge', { lane, kind, err: best ? now - best.t : 0, hype: !!(best && best.hype !== undefined), hold: !!(best && best.dur) });
+    O.emit('judge', { lane, kind, err: best ? now - best.t : 0, hype: !!(best && best.hype !== undefined), hold: !!(best && best.dur), drop: !!(best && best.drop) });
     observe();
     O.emit('stats');
     return kind;

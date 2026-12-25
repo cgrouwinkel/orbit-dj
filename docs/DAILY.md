@@ -14,7 +14,7 @@ finished, tested change a day. This file is the queue and the log.
 8. Say what was not tested. Nobody on Claude's side can listen, and there is no real iPhone.
 
 ## Queue (top first)
-1. **Career sets follow the song's shape**, the way Quick Play has since v4.15: a snare roll into each drop and an FX crash on it. Her words: career "could be refined to be more interesting and fun". Keep ROOKIE easy to tap along to.
+1. **ROOKIE drops are eight identical bars** in every career song. Give the second half its own shape, where the lead melody comes in, without adding fast notes. Keep it easy to tap along to.
 2. **Sideways phone:** the streak callout prints over the crowd's shout, and NEXT VENUE on the results card is below the fold.
 3. **"One thing to fix" on the Mix gig result card**, from what the gig already scores (phrase, beatmatch, levels).
 4. **A goal before each set:** one line on the idle Play screen from the last result ("Last time: snare cost you 9. Aim for 5.").
@@ -29,3 +29,4 @@ Needs the owner first, so not for a daily run: produced songs as venue songs; ad
 
 ## Log
 - 2026-12-24 · v4.15.1 · Results card says the one thing to fix, with a tap test button when taps run late; each venue's crowd has its own lines; shouts stay clear of the HYPE dial.
+- 2026-12-24 · v4.15.2 · Career drops open on an FX crash the player hits, with THE DROP! and a crowd shout; the empty bar in builds and breakdowns keeps time on the hat. (The snare rolls this item asked for were already in the career charts.)

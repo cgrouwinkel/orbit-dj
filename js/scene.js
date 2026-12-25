@@ -59,6 +59,7 @@
     if (j.kind === 'miss' || j.kind === 'off') { if (++S.missRun === 4 && performance.now() - S.quipAt > 5000) say(pick(quips().rough)); }
     else { S.missRun = 0; if (j.kind === 'perfect') S.flashAt = performance.now(); }
   });
+  O.on('judge', j => { if (j.drop && O.game.state === 'running') { S.flashAt = performance.now(); say(pick(quips().hype)); } }); // landing the drop sets the room off
   O.on('hype', h => { if (h.type === 'on') { S.flashAt = performance.now(); say(pick(quips().hype)); } });
   O.on('streak', n => { if (n >= 50) say(pick(quips().streak)); });
   O.on('finish', r => { const q = quips(); if (r && r.failed) say(q.fail[0], 4000); else if (O.game.crowd > 0.7) say(q.win[0], 4000); });

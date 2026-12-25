@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.15.1)
+# ORBIT DJ — QA report (v4.15.2)
+
+## v4.15.2 automated results (career drops you can play)
+
+Headless Chrome on 2026-12-24: `qa.js` 114 / 114, `qa-v4.js` 58 / 58 (2 new), `qa-mix.js` 86 / 86, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. The new checks go through all four venues at three levels: every drop opens on one FX crash, no bar is empty, no notes on top of each other. Printed every ROOKIE and CLUB career chart bar by bar. Played scripted sets to the first drop and looked at it: House Party in Cyber Aero upright and in Grunge sideways, Main Stage in Grunge upright. Not tested: a real iPhone, how the drop feels to a person, and whether the player's crash is too loud on top of the song's own (nobody on Claude's side can listen).
 
 ## v4.15.1 automated results (results say what to fix; per-venue crowd lines)
 

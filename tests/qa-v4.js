@@ -268,6 +268,26 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
   check('Cyber Aero draws its own room above the highway too', sc.aeroRoom, sc);
   check('Cyber Aero: a new set gets the OHHHH moment and THAT’S A BEAT callout', sc.aeroAha, sc);
 
+  current = 'Career drops';
+  const cd = await page.evaluate(async () => {
+    const O = ORBIT, G = O.game, M = O.music, wait = ms => new Promise(r => setTimeout(r, ms)), o = { bad: [], nps: {} };
+    for (const st of [0, 1, 2, 3]) for (const d of ['easy', 'normal', 'expert']) {
+      const v = G.VENUES[st], bars = G.barsFor(v.bpm), n = M.chartSet(v.style, v.bpm, 0, bars, d, st), bar = 240 / v.bpm, F = M.buildForm(bars), tag = v.name + ' ' + d;
+      const drops = F.filter(X => X.first && /^drop/.test(X.sec)), at = t => n.filter(x => Math.abs(x.t - t) < 1e-6);
+      for (const X of drops) { const h = at(X.n * bar); if (h.filter(x => x.lane === 3 && x.drop).length !== 1 || h.length !== (d === 'expert' ? 2 : 1)) o.bad.push(tag + ': crash at bar ' + X.n); }
+      for (const X of F) if (!n.some(x => x.bar === X.n)) o.bad.push(tag + ': nothing to play in bar ' + X.n);
+      if (n.some((x, i) => i && x.lane === n[i - 1].lane && x.t - n[i - 1].t < 0.08)) o.bad.push(tag + ': two notes on top of each other');
+      o.nps[tag] = +(n.length / (bars * bar)).toFixed(2);
+    }
+    // land one: the callout and the crowd answer
+    if (G.state !== 'idle') G.stop(); O.ui.showView('play'); G.setCustom(null); G.select(0); G.setDifficulty('easy'); const nf = G.noFail; G.noFail = true; await G.start();
+    const drop = G.notes.find(x => x.drop); G.notes = [drop, ...G.notes.filter(x => x.t > drop.t)]; drop.t = G.songTime() + 0.6; O.scene.state.bubble = null;
+    while (G.songTime() < drop.t) await wait(5); G.tap(3); await wait(60);
+    o.callout = document.getElementById('callout').textContent; o.shout = O.scene.state.bubble && O.scene.state.bubble.text; G.noFail = nf; G.stop(); return o;
+  });
+  check('Every career drop opens on the FX crash, no bar is empty, no stacked notes (4 venues x 3 levels)', cd.bad.length === 0, cd.bad.length ? cd.bad : cd.nps);
+  check('Landing the drop: THE DROP! callout and a shout from the room', cd.callout === 'THE DROP!' && /RUN IT BACK|AYOOO/.test(cd.shout || ''), cd);
+
   current = 'Results tip';
   const tp = await page.evaluate(async () => {
     const O = ORBIT, G = O.game, wait = ms => new Promise(r => setTimeout(r, ms)), o = {};
