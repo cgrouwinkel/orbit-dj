@@ -522,6 +522,7 @@
     s.drums.connect(s.hpD); s.hpD.connect(s.lpD); s.lpD.connect(s.satD); s.satD.connect(s.bodyD); s.bodyD.connect(s.presD); s.presD.connect(s.airD); s.airD.connect(nodes.drums);
     s.fx.connect(nodes.melody);
     s.clean = c.createGain(); s.clean.connect(nodes.melody); // finished audio (imports, produced songs): no sweep, saturation or EQ
+    s.cleanLow = c.createGain(); s.cleanLow.connect(nodes.bass); // its low half, so the crossfader has a BASS side (see M.start)
     return s;
   }
   const db = x => Math.pow(10, x / 20);
@@ -530,8 +531,8 @@
     if (!s || !E.ctx) return;
     const t = E.ctx.currentTime;
     if (s.bed) { try { s.bed.src.stop(t + 0.05); } catch (e) {} }
-    for (const k of ['melody', 'bass', 'drums', 'fx', 'clean']) { try { s[k].gain.cancelScheduledValues(t); s[k].gain.setTargetAtTime(0, t, 0.008); } catch (e) {} }
-    setTimeout(() => { for (const k of ['melody', 'bass', 'drums', 'dipM', 'dipB', 'echoOut', 'fx', 'hpM', 'lpM', 'gate', 'hpD', 'lpD', 'airM', 'airD', 'satM', 'satB', 'satD', 'bodyM', 'presM', 'presB', 'presD', 'bodyD', 'clean']) { try { s[k].disconnect(); } catch (e) {} } }, 150);
+    for (const k of ['melody', 'bass', 'drums', 'fx', 'clean', 'cleanLow']) { try { s[k].gain.cancelScheduledValues(t); s[k].gain.setTargetAtTime(0, t, 0.008); } catch (e) {} }
+    setTimeout(() => { for (const k of ['melody', 'bass', 'drums', 'dipM', 'dipB', 'echoOut', 'fx', 'hpM', 'lpM', 'gate', 'hpD', 'lpD', 'airM', 'airD', 'satM', 'satB', 'satD', 'bodyM', 'presM', 'presB', 'presD', 'bodyD', 'clean', 'cleanLow']) { try { s[k].disconnect(); } catch (e) {} } }, 150);
   }
   function startBed(c, s, t) {
     const S = STYLES[M.style];
@@ -691,7 +692,10 @@
     if (M.audio) { // beat 1 of the file lands on M.origin
       const src = c.createBufferSource(), g = c.createGain(), at = M.origin - M.audio.first, t = Math.max(c.currentTime + 0.02, at);
       const ag = M.audio.gain || 1.6; // imports are quiet and unlevelled; produced songs are already at deck level
-      src.buffer = M.audio.buffer; g.gain.value = ag; src.connect(g); g.connect(M.session.clean || M.session.melody);
+      src.buffer = M.audio.buffer; g.gain.value = ag; src.connect(g);
+      // v4.16 A finished song has no separate layers, so split it at 600 Hz: highs on the MELODY side of the crossfader, lows on the BASS side.
+      // Two Butterworth stages each way (Linkwitz-Riley) add back up to a flat response, so in the center it sounds as before.
+      for (const [type, out] of [['highpass', M.session.clean], ['lowpass', M.session.cleanLow]]) { let n = g; for (let i = 0; i < 2; i++) { const f = c.createBiquadFilter(); f.type = type; f.frequency.value = 600; f.Q.value = -3.01; n.connect(f); n = f; } n.connect(out); }
       src.start(t, Math.max(0, t - at)); if (M.endAt < Infinity) { g.gain.setValueAtTime(ag, M.endAt + 0.6); g.gain.linearRampToValueAtTime(0, M.endAt + 2); src.stop(M.endAt + 2.1); }
       M.session.bed = { src };
     } else startBed(c, M.session, Math.max(c.currentTime + 0.01, M.origin));

@@ -174,11 +174,22 @@
     prepare: async function () { const r = await D.decode(T.id); let on = prodCache.get(T.id); if (!on) { on = IM.analyse(r.buf).onsets; prodCache.set(T.id, on); }
       this.audio.buffer = r.buf; this.audio.first = r.first + (T.lead || 0); this.onsets = on; },
     chart: function (diff, leadIn) { return IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style, sections: T.sections }, this.onsets, leadIn, this.bars, diff); } });
+  // v4.16 A produced song as a career venue's song: about a minute from the top, with the venue's own mixer moves and scratches on it.
+  // cfg: { id, form: [[section, bars], ...] } from G.VENUES.
+  IM.venue = function (cfg) {
+    const T = D.track(cfg.id); if (!T) return null;
+    let bar = 0; const rows = cfg.form.map(([sec, bars]) => ({ sec, bars })), sections = rows.map(r => { const x = { sec: r.sec, bar, bars: r.bars }; bar += r.bars; return x; });
+    return Object.assign(IM.produced(T), { rows, bars: bar, warm: () => { D.fetchTrack(T.id).catch(() => {}); }, chart: function (diff, leadIn) {
+      const notes = IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style, sections }, this.onsets, leadIn, this.bars, diff);
+      return diff === 'easy' ? notes.filter(n => !notes.some(h => h.dur && h !== n && n.t > h.t - 0.02 && n.t < h.t + h.dur - 0.02)) : notes; // career Rookie: one thing at a time
+    } });
+  };
   SG.produced = () => D.TRACKS.filter(T => T.made === 'ai').map(IM.produced);
 
   // ---------- UI: one hidden file input, opened from the track picker and Quick Play ----------
   const input = document.createElement('input'); input.type = 'file'; input.accept = 'audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac'; input.hidden = true; input.id = 'import-file'; document.body.append(input);
   input.addEventListener('change', async () => { const f = input.files && input.files[0]; input.value = ''; if (f) await IM.add(f); });
+  O.emit('song'); // the career can name its produced songs now
   IM.pick = () => { E.unlock(); input.click(); };
   document.querySelectorAll('[data-import]').forEach(b => b.addEventListener('click', IM.pick));
 })();

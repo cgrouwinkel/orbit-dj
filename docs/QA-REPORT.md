@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.15.2)
+# ORBIT DJ — QA report (v4.16.0)
+
+## v4.16.0 automated results (House Party plays a produced song)
+
+Headless Chrome on 2026-12-25: `qa.js` 114 / 114, `qa-v4.js` 61 / 61 (3 new), `qa-mix.js` 86 / 86, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. Scripted sets played start to finish on ROOKIE (Cyber Aero, upright) and CLUB (Grunge, sideways): 100% accuracy, every mixer move counted, 3 stars saved to the career. That was before the first crossfader cut moved from bar 3 to bar 15; the final form was checked by the suite, not played through. Music level with the crossfader at center / MELODY / BASS in the quiet opening: -27 / -30 / -24 dB. Not tested: a real iPhone, load time on a phone connection, how the crossfader split and the snare roll over the stop sound to a person.
 
 ## v4.15.2 automated results (career drops you can play)
 

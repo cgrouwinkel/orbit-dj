@@ -1,5 +1,15 @@
 # ORBIT DJ — Changelog
 
+## v4.16.0 — 2026-12-25 (House Party plays a produced song)
+
+The owner said yes to trying one produced song as a venue song, in House Party first, to compare with the other venues.
+
+- **House Party now plays Sunday Crates** (soul, 90 BPM, 24 bars, 64 s) in place of Basement Bounce. SONG → Soul still plays the old one, and it also fills in if the new song cannot load. The download starts when the venue is picked (2.4 MB, first time only).
+- **Mixer moves work on a finished song.** They were switched off, and the BASS side of the crossfader was silent, because finished audio has no separate layers. It is now split at 600 Hz: highs on the MELODY side, lows on the BASS side, unchanged in the center (js/music.js, `M.start`). Quick Play and imported songs get the same crossfader.
+- **The set follows the song's own shape.** Its form is set by hand in `G.VENUES` from the level of every beat: the song stops for two beats in bar 8 and comes back 7 dB louder on bar 9. The snare roll carries the stop and the FX crash lands with the song. Two crossfader cuts, three scratch runs, one FX hold.
+- To give another venue a song: add `track: { id, form: [[section, bars], ...] }` to it in `G.VENUES` (js/game.js). `verse` rows of 4 bars or more get the crossfader cut and scratches; `build` gets the hold and the roll; `drop` gets the crash. LOW EQ and FILTER moves are not tried on a finished song yet (venues 3 and 4).
+- **Found, not fixed:** the stored section labels put Sunday Crates' drop at bar 17, eight bars after the real one, so its Quick Play crash comes late. The other songs' labels were made the same way. In the queue.
+
 ## v4.15.2 — 2026-12-24 (career drops you can play)
 
 Owner: career mode "could be refined to be more interesting and fun".

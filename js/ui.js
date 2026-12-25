@@ -63,9 +63,9 @@
     $('#hud-stars').setAttribute('aria-label', st + ' of 3 stars');
   }
   function renderNowPlaying() {
-    const v = G.VENUES[G.stage], c = G.custom;
-    $('#np-venue').textContent = c ? 'QUICK PLAY · ' + M.STYLES[M.resolve(c.style)].label + ' · ' + c.bpm + ' BPM' : 'VENUE ' + String(G.stage + 1).padStart(2, '0') + ' · ' + v.name + ' · ' + v.bpm + ' BPM';
-    $('#np-song').textContent = c ? c.name : v.song;
+    const v = G.VENUES[G.stage], c = G.custom, now = G.track() ? G.venueSong(G.stage) : v;
+    $('#np-venue').textContent = c ? 'QUICK PLAY · ' + M.STYLES[M.resolve(c.style)].label + ' · ' + c.bpm + ' BPM' : 'VENUE ' + String(G.stage + 1).padStart(2, '0') + ' · ' + v.name + ' · ' + now.bpm + ' BPM';
+    $('#np-song').textContent = c ? c.name : now.song;
     $('#quick-name').textContent = c ? c.name : 'VENUE SONG'; $('#quick-exit').hidden = !c;
     document.documentElement.classList.toggle('is-battle', !!(c && c.battle));
   }
@@ -930,7 +930,7 @@
   const UNLOCK_AT = 4; // stars needed in a venue to open the next one
   function nodeInfo(v, n) {
     const SC = O.school;
-    if (n.t === 'set') return { label: 'SET', sub: G.VENUES[v].song, stars: (G.progress[v] || {}).stars || 0, go: () => playVenue(v) };
+    if (n.t === 'set') return { label: 'SET', sub: G.venueSong(v).song, stars: (G.progress[v] || {}).stars || 0, go: () => playVenue(v) };
     if (n.t === 'battle') return { label: 'ECHO BATTLE', sub: 'vs ' + G.RIVALS[v].name, stars: Math.max(0, ...['easy', 'normal', 'expert'].map(d => (G.quickBests['battle:' + v + ':' + d] || {}).stars || 0)), go: () => { G.select(v); G.setCustom(G.battle(v)); showView('play'); } };
     if (n.t === 'beat') { const c = SC.BEAT_CHALLENGES.find(x => x.id === n.id); return { label: 'BEAT CHALLENGE', sub: c.name, stars: (SC.progress.challenges[n.id] || {}).stars || 0, go: () => { showView('pads'); const t = document.querySelector('[data-bptab="train"]'); if (t) t.click(); E.unlock(); SC.startChallenge(n.id).then(() => SC.listenChallenge()); } }; }
     if (n.t === 'gig') { const g = SC.GIGS.find(x => x.id === n.id); return { label: 'MIX GIG', sub: g.name, stars: gigStars(SC.progress.gigs[n.id]), go: () => { showView('mix'); E.unlock(); SC.startGig(n.id); } }; }
@@ -970,8 +970,8 @@
       card.className = 'venue-card' + (i === G.stage ? ' is-current' : ''); card.dataset.v = i;
       card.innerHTML = '<div class="vnum">' + String(i + 1).padStart(2, '0') + '</div>' +
         '<div class="eyebrow">VENUE ' + String(i + 1).padStart(2, '0') + '</div><h3>' + v.name + '</h3>' +
-        '<div class="vsong">“' + v.song + '” · ' + v.tag + '</div>' +
-        '<div class="vmeta"><span class="chip">' + v.bpm + ' BPM</span><span class="chip">' + M.STYLES[v.style].label.toUpperCase() + '</span></div>' +
+        '<div class="vsong">“' + G.venueSong(i).song + '” · ' + v.tag + '</div>' +
+        '<div class="vmeta"><span class="chip">' + G.venueSong(i).bpm + ' BPM</span><span class="chip">' + M.STYLES[v.style].label.toUpperCase() + '</span></div>' +
         '<div class="vteach">Learn: ' + v.teaches + '</div>' +
         '<div class="vstars">' + starsHTML(rec.stars || 0) + '</div>' +
         '<div class="vrec"><div>BEST SCORE<b>' + (rec.score ? rec.score.toLocaleString() : '—') + '</b></div><div>' + G.DIFFS[G.difficulty].label + ' GRADE<b>' + grade + (ctrl !== undefined ? ' · ' + ctrl + '/300' : '') + '</b></div></div>';
@@ -1452,6 +1452,7 @@
   // ---------- event wiring ----------
   O.on('stats', () => { renderHUD(); wake(); });
   O.on('game-state', () => { renderTransport(); renderHUD(); updateStageMsg(); wake(); });
+  O.on('song', renderNowPlaying); O.on('style', renderNowPlaying);
   O.on('stage', () => { renderNowPlaying(); renderMixer(); renderHUD(); syncFaders(); stageKey = ''; updateStageMsg(); if (view === 'career') renderCareer(); wake(); });
   O.on('difficulty', () => { renderDifficulty(); if (view === 'career') renderCareer(); });
   O.on('style', renderStyle);

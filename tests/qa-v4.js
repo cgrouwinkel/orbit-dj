@@ -288,6 +288,34 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
   check('Every career drop opens on the FX crash, no bar is empty, no stacked notes (4 venues x 3 levels)', cd.bad.length === 0, cd.bad.length ? cd.bad : cd.nps);
   check('Landing the drop: THE DROP! callout and a shout from the room', cd.callout === 'THE DROP!' && /RUN IT BACK|AYOOO/.test(cd.shout || ''), cd);
 
+  current = 'House Party song';
+  const hs = await page.evaluate(async () => {
+    const O = ORBIT, G = O.game, E = O.engine, wait = ms => new Promise(r => setTimeout(r, ms)), o = { bad: [] }, txt = id => document.getElementById(id).textContent;
+    if (G.state !== 'idle') G.stop(); O.ui.showView('play'); const nf = G.noFail; G.noFail = true; G.select(1);
+    o.label = txt('np-song') + ' / ' + txt('np-venue'); o.others = [0, 2, 3].every(i => G.venueSong(i).song === G.VENUES[i].song);
+    for (const d of ['easy', 'normal', 'expert']) {
+      G.setDifficulty(d); await G.start(); const bar = 240 / G.bpm(), n = G.notes, at = b => G.leadIn + b * bar;
+      if (G.bpm() !== 90 || G.bars !== 24 || G.custom || !O.music.audio) o.bad.push(d + ': not the produced song');
+      if (!n.some(x => x.drop && Math.abs(x.t - at(8)) < 1e-6)) o.bad.push(d + ': no crash on the drop');
+      if (G.moves.filter(x => x.ctrl === 'xf').length !== 6) o.bad.push(d + ': crossfader moves ' + G.moves.length);
+      if (n.filter(x => x.scr).length < 4 || n.filter(x => x.dur).length < 1 || !n[n.length - 1].finale) o.bad.push(d + ': scratches, hold or finale missing');
+      if (n.some(h => h.dur && n.some(x => x !== h && (d === 'easy' || x.lane === 3) && x.t > h.t - 0.02 && x.t < h.t + h.dur - 0.02))) o.bad.push(d + ': a note under a hold');
+      if (d === 'easy' && n.some(x => G.moves.some(q => x.t > q.t - 0.04 && x.t < q.t + q.dur - 0.06))) o.bad.push('easy: notes during a mixer move');
+      if (d !== 'expert') G.stop();
+    }
+    // both sides of the crossfader carry sound, and center is unchanged
+    const buf = new Float32Array(1024), lvl = async x => { E.setControl('xf', x); await wait(250); let s = 0, c = 0; const t = performance.now(); while (performance.now() - t < 1300) { E.nodes.analyser.getFloatTimeDomainData(buf); for (const v of buf) s += v * v; c++; await wait(12); } return Math.round(10 * Math.log10(s / c / 1024)); };
+    while (G.songTime() < G.leadIn) await wait(10); o.levels = [await lvl(50), await lvl(0), await lvl(100)]; E.setControl('xf', 50);
+    G.pause(); await wait(200); await G.resume(); await wait(500); o.resumed = G.state === 'running' && !!O.music.audio;
+    G._finishForTest(false); await wait(300); o.saved = !G.lastResult.custom && G.lastResult.stage === 1 && !!G.progress[1]; O.ui.closeOverlay('ov-results');
+    // the file will not load: the in-code song fills in, and the next try uses the real one again
+    const T = G.venueTrack(1), was = T.prepare; T.prepare = () => Promise.reject(new Error('offline')); G.select(1); const ok = await G.start(); o.backup = [ok, G.bpm(), txt('np-song'), !!O.music.audio, G.notes.length > 40]; G.stop(); T.prepare = was;
+    await G.start(); o.again = G.bpm(); G.stop(); const st = G.styleChoice; G.setStyle('soul'); o.old = [G.bpm(), txt('np-song')]; G.setStyle(st); G.setDifficulty('easy'); G.select(0); G.noFail = nf; return o;
+  });
+  check('House Party plays Sunday Crates: drop on the song\u2019s own, 6 crossfader steps, scratches, a hold, hands free on Rookie', hs.bad.length === 0 && hs.others && /Sunday Crates.*90 BPM/.test(hs.label), hs);
+  check('A finished song answers the crossfader on both sides, survives a pause and saves to the career', hs.levels.every(x => x > -45) && hs.resumed && hs.saved, hs.levels);
+  check('If the song cannot load the old one fills in, then it is back; SONG \u2192 Soul still plays the old one', JSON.stringify(hs.backup) === '[true,100,"Basement Bounce",false,true]' && hs.again === 90 && JSON.stringify(hs.old) === '[100,"Basement Bounce"]', [hs.backup, hs.again, hs.old]);
+
   current = 'Results tip';
   const tp = await page.evaluate(async () => {
     const O = ORBIT, G = O.game, wait = ms => new Promise(r => setTimeout(r, ms)), o = {};

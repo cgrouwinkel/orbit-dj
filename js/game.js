@@ -11,7 +11,7 @@
 
   const VENUES = [
     { name: 'BEDROOM DJ', song: 'The First Groove', tag: 'Dusty boom bap. Own the backbeat.', bpm: 88, style: 'boombap', teaches: 'Rhythm, downbeats, performance pads' },
-    { name: 'HOUSE PARTY', song: 'Basement Bounce', tag: 'Soul. Keep the groove moving.', bpm: 100, style: 'soul', teaches: 'Cue, play/pause, crossfader blends' },
+    { name: 'HOUSE PARTY', song: 'Basement Bounce', tag: 'Soul. Keep the groove moving.', bpm: 100, style: 'soul', track: { id: 'sundaycrates', form: [['intro', 4], ['build', 4], ['drop', 4], ['verse', 4], ['verse', 8]] }, teaches: 'Cue, play/pause, crossfader blends' },
     { name: 'UNDERGROUND CLUB', song: 'Neon Pressure', tag: 'Tech house. Catch the syncopation.', bpm: 126, style: 'house', teaches: 'Low EQ and bass swaps' },
     { name: 'MAIN STAGE', song: 'Final Frequency', tag: 'Dubstep. Everything comes together.', bpm: 140, style: 'dubstep', teaches: 'Filter sweeps and the full set' }
   ];
@@ -98,10 +98,16 @@
 
   // Quick Play: G.custom = { id, name, style, bpm, rows (song form), song (music.js song settings) } replaces the venue's song. Nothing is saved to the career.
   G.custom = null;
+  // v4.16 A venue with a `track` plays that produced song as its VENUE SONG. The in-code song stays as the backup if the file cannot load.
+  // form is set by hand from the song's level, beat by beat: Sunday Crates stops dead in bar 8 and slams back in on bar 9.
+  const vtracks = {}; let backup = false;
+  G.venueTrack = function (st) { const c = VENUES[st === undefined ? G.stage : st].track; if (!c || !O.imports || !O.imports.venue) return null; return vtracks[c.id] || (vtracks[c.id] = O.imports.venue(c)); };
+  G.venueSong = st => { const T = G.venueTrack(st); return T ? { song: T.name, bpm: T.bpm } : { song: VENUES[st].song, bpm: VENUES[st].bpm }; };
+  G.track = () => (G.drill || G.custom || backup || G.styleChoice !== 'auto' ? null : G.venueTrack()); // the produced song the next set plays, if any
   // Tutorial drills run over the song the player picked (G.tutSong = { style, bpm, name }); without one they use boom bap at 88.
-  G.bpm = () => (G.drill ? (G.tutSong ? G.tutSong.bpm : 88) : G.custom ? G.custom.bpm : VENUES[G.stage].bpm);
+  G.bpm = () => (G.drill ? (G.tutSong ? G.tutSong.bpm : 88) : G.custom ? G.custom.bpm : (G.track() || VENUES[G.stage]).bpm);
   G.styleFor = () => (G.drill ? (G.tutSong ? M.resolve(G.tutSong.style) : 'boombap') : G.custom ? M.resolve(G.custom.style) : M.resolve(G.styleChoice === 'auto' ? VENUES[G.stage].style : G.styleChoice));
-  G.form = () => (G.custom && G.custom.rows ? G.custom.rows : G.custom && G.custom.bars ? G.custom.bars : barsFor(G.bpm()));
+  G.form = () => (G.custom && G.custom.rows ? G.custom.rows : G.custom && G.custom.bars ? G.custom.bars : G.track() ? G.track().rows : barsFor(G.bpm()));
   G.formBars = () => { const f = G.form(); return Array.isArray(f) ? f.reduce((n, r) => n + r.bars, 0) : f; };
   G.songCfg = () => (G.custom && !G.drill ? G.custom.song || null : null);
   G.setCustom = function (c) {
@@ -264,9 +270,10 @@
   // ---------- note chart (identical patterns to v1) ----------
   // v2.1: notes are charted from the song's own drum parts (see music.js chartAt).
   function makeNotes(stage, level, leadIn) {
-    if (G.custom && G.custom.audio) { G.moves = []; const S0 = M.STYLES[G.styleFor()]; return G.custom.chart(level, leadIn).map(n => Object.assign(n, { pad: S0.pads[['kick', 'snare', 'hat', 'fx'][n.lane]] })); }
+    const chartOf = src => { const S0 = M.STYLES[G.styleFor()]; return src.chart(level, leadIn).map(n => Object.assign(n, { pad: S0.pads[['kick', 'snare', 'hat', 'fx'][n.lane]] })); };
+    if (G.custom && G.custom.audio) { G.moves = []; return chartOf(G.custom); }
     if (G.custom && G.custom.battle) { G.moves = []; return battleNotes(leadIn, G.bpm(), G.custom.battle.stage, level); }
-    const st = G.custom ? 3 : stage; let notes = M.chartSet(G.styleFor(), G.bpm(), leadIn, G.form(), level, st, G.songCfg());
+    const st = G.custom ? 3 : stage, tk = stage === G.stage ? G.track() : null; let notes = tk && tk.onsets ? chartOf(tk) : M.chartSet(G.styleFor(), G.bpm(), leadIn, G.form(), level, st, G.songCfg());
     G.moves = [];
     if (G.movesOn) {
       const form = M.buildForm(G.form());
@@ -298,7 +305,8 @@
     G.custom = null;
     G.stage = O.clamp(stage, 0, 3);
     S.set('orbitV2Stage', G.stage);
-    G.state = 'idle';
+    G.state = 'idle'; backup = false;
+    if (G.track()) G.track().warm(); // start the download while the player reads the screen
     resetLessonFeedback();
     challengeReset();
     O.emit('stage', G.stage);
@@ -354,7 +362,7 @@
     M.start(Object.assign({ style: G.setStyleLocked, bpm: G.bpm(), origin: G.startAt + G.leadIn, countIn: true, endAt: G.startAt + G.songEnd() - 0.01 }, music));
     holdScreen();
   }
-  const setMusic = () => (G.custom && G.custom.audio ? { mode: 'set', audio: G.custom.audio } : { mode: 'set', guide: G.guideLevel(), chartRule: chartRule(), form: G.form(), song: G.songCfg() });
+  const setMusic = () => (G.custom && G.custom.audio ? { mode: 'set', audio: G.custom.audio } : G.track() ? { mode: 'set', audio: G.track().audio } : { mode: 'set', guide: G.guideLevel(), chartRule: chartRule(), form: G.form(), song: G.songCfg() });
   const drillMusic = () => ({ mode: 'bare', click: true });
 
   G.start = async function () {
@@ -364,9 +372,13 @@
     const ok = await E.ensureRunning();
     if (!ok) { O.emit('needs-audio', 'start'); return false; }
     O.emit('loading', true);
-    G.drill = null;
+    G.drill = null; backup = false;
     await O.assets.ensure(M.assetsFor(G.styleFor(), G.songCfg()).concat(FX.map(O.assets.fxPath)), G.custom ? 6000 : 2500);
     if (G.custom && G.custom.prepare) { try { await G.custom.prepare(); } catch (e) { O.emit('loading', false); O.toast('That imported track could not be loaded.'); return false; } }
+    const tk = G.track();
+    if (tk) try { await Promise.race([tk.prepare(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 15000))]); }
+      catch (e) { backup = true; O.toast('“' + tk.name + '” could not load, so the house band is filling in.'); }
+    O.emit('song');
     O.emit('loading', false);
     G.stop(true);
     const beat = 60 / G.bpm();
