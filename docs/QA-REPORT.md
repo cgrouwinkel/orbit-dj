@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.15.0)
+# ORBIT DJ — QA report (v4.15.1)
+
+## v4.15.1 automated results (results say what to fix; per-venue crowd lines)
+
+Headless Chrome on 2026-12-24: `qa.js` 114 / 114, `qa-v4.js` 56 / 56 (4 new), `qa-mix.js` 86 / 86, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. One new check plays a set with every tap 120 ms late: the card reports about 125 ms late and its button opens the tap test. Looked at the results card and the crowd shouts in both themes at 395 x 702 and 737 x 287, House Party only. Sideways, the streak callout still prints over a shout, and NEXT VENUE needs a scroll. Not tested: a real iPhone, a real Bluetooth speaker, whether the 45 ms threshold is right for a human player.
 
 ## v4.15.0 automated results (Quick Play charts follow the song's shape)
 

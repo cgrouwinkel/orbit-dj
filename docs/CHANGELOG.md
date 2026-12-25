@@ -1,5 +1,13 @@
 # ORBIT DJ — Changelog
 
+## v4.15.1 — 2026-12-24 (results say what to fix; every venue has its own crowd)
+
+First of the small daily improvements the owner asked for (`docs/DAILY.md`).
+
+- **ONE THING TO FIX on the results card** (`G.tipFor` in js/game.js): one line picked from the set just played. In order: taps that run steadily late or early (median 45 ms or more), no taps near a note, more extra taps than misses, the lane that cost the most, dropped holds, mixer points left behind, or nothing to fix. A steady offset comes first because it makes every other number look bad. When that is the problem, a **Tap test** button sits next to it. Taps just outside the timing window count too, since a Bluetooth delay can push every tap out of the window on CLUB and HEADLINER.
+- **Each venue's crowd has its own lines** (`QUIPS` in js/scene.js). The party, the club and the main stage used to share one set. The first venue's "wait he's actually DJing" is now "wait, you can DJ?", since the DJ in Cyber Aero is a woman.
+- **Crowd shouts stay clear of the HYPE dial** over the venue pictures, and in Grunge Arcade they sit above the streak callout on an upright phone instead of behind it.
+
 ## v4.15.0 — 2026-12-10 (Quick Play charts follow the song's shape)
 
 Owner: Quick Play is better and more consistent with the music, career mode more so, but both could be more interesting and fun.

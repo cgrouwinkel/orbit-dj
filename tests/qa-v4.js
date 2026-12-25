@@ -268,6 +268,28 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
   check('Cyber Aero draws its own room above the highway too', sc.aeroRoom, sc);
   check('Cyber Aero: a new set gets the OHHHH moment and THAT’S A BEAT callout', sc.aeroAha, sc);
 
+  current = 'Results tip';
+  const tp = await page.evaluate(async () => {
+    const O = ORBIT, G = O.game, wait = ms => new Promise(r => setTimeout(r, ms)), o = {};
+    const base = { counts: { miss: 2, off: 0 }, laneMiss: [1, 1, 0, 0], timing: 0.01, taps: 60, holdsTotal: 4, holdsDone: 4, accuracy: 0.97, ctrl: 300, custom: '', failed: false, difficulty: 'easy', maxCombo: 30 };
+    const id = x => G.tipFor(Object.assign({}, base, x)).id;
+    o.ids = [id({}), id({ timing: 0.12 }), id({ timing: -0.09 }), id({ taps: 0 }), id({ counts: { miss: 3, off: 20 } }), id({ counts: { miss: 14, off: 2 }, laneMiss: [2, 9, 3, 0], accuracy: 0.8 }), id({ holdsDone: 1 }), id({ ctrl: 0 }), id({ accuracy: 0.8, maxCombo: 12 })].join();
+    o.lane = G.tipFor(Object.assign({}, base, { counts: { miss: 14, off: 2 }, laneMiss: [2, 9, 3, 0] })).text;
+    // a real set, every tap 120 ms late (Bluetooth): the card has to say so and offer the tap test
+    if (G.state !== 'idle') G.stop(); O.ui.showView('play'); G.setCustom(null); G.select(0); G.setDifficulty('easy'); const nf = G.noFail; G.noFail = true; await G.start();
+    const auto = setInterval(() => { if (G.state !== 'running') return; const now = G.songTime(); for (const n of G.notes) { if (n.t + 0.12 > now) break; if (!n.done) G.tap(n.lane); } }, 8);
+    const t0 = performance.now(); while (G.hits < 16 && performance.now() - t0 < 30000) await wait(50);
+    clearInterval(auto); G._finishForTest(false); await wait(700);
+    o.timing = Math.round(G.lastResult.timing * 1000); o.shown = document.getElementById('res-tip-text').textContent; o.btn = !document.getElementById('res-calib').hidden && !document.getElementById('ov-results').hidden;
+    document.getElementById('res-calib').click(); await wait(100); o.opens = !document.getElementById('ov-calib').hidden && document.getElementById('ov-results').hidden;
+    O.ui.closeOverlay('ov-calib'); G.noFail = nf; G.stop(); return o;
+  });
+  check('One tip per result: clean, late, early, no taps, extra taps, worst lane, holds, equipment, streak', tp.ids === 'clean,timing,timing,none,extra,lane,holds,equipment,streak', tp.ids);
+  check('The lane tip names the lane and the count', /SNARE cost you 9 of 14/.test(tp.lane), tp.lane);
+  check('A set tapped 120 ms late says late and offers the tap test', tp.timing > 90 && tp.timing < 160 && /late/.test(tp.shown) && tp.btn && tp.opens, tp);
+  const crowds = await page.evaluate(() => { const O = ORBIT, G = O.game, S = O.scene.state, seen = []; for (const st of [0, 1, 2, 3]) { G.select(st); G.crowd = 1; S.bubble = null; O.emit('streak', 50); seen.push(S.bubble && S.bubble.text); } G.crowd = 0.5; S.bubble = null; return seen; });
+  check('Each venue’s crowd has its own lines', new Set(crowds).size === 4 && crowds.every(Boolean), crowds);
+
   current = 'Career map';
   const cr = await page.evaluate(async () => {
     const O = ORBIT, G = O.game, C = O.ui.career, out = {};

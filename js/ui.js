@@ -1342,11 +1342,14 @@
       $('#res-equip-bar').style.width = (r.equipmentPts / 3) + '%';
       const c = r.counts;
       $('#res-counts').innerHTML = '<span>PERFECT <b>' + c.perfect + '</b></span><span>GREAT <b>' + c.great + '</b></span><span>GOOD <b>' + c.good + '</b></span><span>MISS <b>' + c.miss + '</b></span><span>BEST STREAK <b>' + r.maxCombo + '</b></span><span>HOLDS <b>' + r.holdsDone + '/' + r.holdsTotal + '</b></span>' + (r.movesTotal ? '<span>DJ MOVES <b>' + r.movesDone + '/' + r.movesTotal + '</b></span>' : '') + '<span>HYPE <b>×' + r.hypeUses + '</b></span><span>TOTAL <b>' + r.combined + '/1000</b></span>';
+      $('#res-tip').querySelector('small').textContent = r.tip.id === 'clean' ? 'THE VERDICT' : 'ONE THING TO FIX';
+      $('#res-tip-text').textContent = r.tip.text; $('#res-calib').hidden = r.tip.id !== 'timing';
       const next = $('#res-next');
       next.querySelector('span').textContent = r.failed ? 'TRY AGAIN' : r.custom ? 'PLAY AGAIN' : r.stage < 3 ? 'NEXT VENUE' : 'PLAY AGAIN';
       openOverlay('ov-results');
     }, 450);
   });
+  $('#res-calib').addEventListener('click', () => { closeOverlay('ov-results'); openOverlay('ov-calib'); });
   $('#res-retry').addEventListener('click', () => { closeOverlay('ov-results'); G.start(); });
   $('#res-career').addEventListener('click', () => { closeOverlay('ov-results'); G.state = 'idle'; O.emit('game-state', 'idle'); showView('career'); });
   $('#res-next').addEventListener('click', () => {

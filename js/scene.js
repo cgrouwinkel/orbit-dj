@@ -27,10 +27,15 @@
   };
   const HOODIES = ['#6b7a3a', '#7a4468', '#3f6676', '#8a5a2c', '#51508a', '#2f7a5c'];
   const HOODIES_AERO = ['#35c8f0', '#a98cf0', '#5fe0a4', '#4a8fe8', '#f07ccc', '#7fd8f0'];
+  // What the room shouts, per venue. Lines have to work in both themes and stay under about 20 characters (one bubble on an upright phone).
   const QUIPS = {
-    crib: { rough: ['bro. what is this', 'is it plugged in?', 'pass the aux', '…you good?'], hype: ['RUN IT BACK!', 'AYOOO'], streak: ['wait he’s actually DJing', 'who taught you that'], fail: ['we’re getting food'], win: ['one more. ONE MORE.'] },
-    crowd: { rough: ['?', 'BOOO', 'next DJ!'], hype: ['LET’S GO!', 'AYOOO'], streak: ['TUNE!', 'RELOAD!'], fail: ['*leaves*'], win: ['ONE MORE TUNE!'] }
+    crib: { rough: ['bro. what is this', 'is it plugged in?', 'pass the aux', '…you good?'], hype: ['RUN IT BACK!', 'AYOOO'], streak: ['wait, you can DJ?', 'who taught you that'], fail: ['we’re getting food'], win: ['one more. ONE MORE.'] },
+    party: { rough: ['who invited the DJ', 'my cousin DJs too', 'is this the intro?', 'got any bangers?'], hype: ['WHO IS THIS?!', 'TURN IT UP!'], streak: ['drink DOWN. dancing.', 'neighbours can wait'], fail: ['anyone got a speaker?'], win: ['nobody’s going home'] },
+    club: { rough: ['I’ll be at the bar', 'checking coats…', 'still soundcheck?', 'BOOO'], hype: ['LET’S GO!', 'HANDS UP!'], streak: ['TUNE!', 'RELOAD!'], fail: ['*lights come on*'], win: ['ONE MORE TUNE!'] },
+    stage: { rough: ['we queued for this?', 'which stage is this?', 'next DJ!', 'BOOO'], hype: ['OPEN IT UP!', 'AYOOO'], streak: ['I’M FILMING THIS', 'BEST SET ALL DAY'], fail: ['*finds other stage*'], win: ['ONE MORE TUNE!'] }
   };
+  const DIAL = 68; // px kept clear on the right for the HYPE dial over the venue pictures
+  const quips = () => QUIPS[roomFor(O.game).id];
   const S = { set: null, aha: false, ahaAt: -1e9, flashAt: -1e9, bubble: null, missRun: 0, quipAt: -1e9, n: 0 };
   const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a.toFixed(3) + ')'; };
   const pick = arr => arr[(S.n++) % arr.length];
@@ -51,12 +56,12 @@
 
   O.on('judge', j => {
     const G = O.game; if (G.state !== 'running') return;
-    if (j.kind === 'miss' || j.kind === 'off') { if (++S.missRun === 4 && performance.now() - S.quipAt > 5000) say(pick(QUIPS[roomFor(G).couch ? 'crib' : 'crowd'].rough)); }
+    if (j.kind === 'miss' || j.kind === 'off') { if (++S.missRun === 4 && performance.now() - S.quipAt > 5000) say(pick(quips().rough)); }
     else { S.missRun = 0; if (j.kind === 'perfect') S.flashAt = performance.now(); }
   });
-  O.on('hype', h => { if (h.type === 'on') { S.flashAt = performance.now(); say(pick(QUIPS[roomFor(O.game).couch ? 'crib' : 'crowd'].hype)); } });
-  O.on('streak', n => { if (n >= 50) say(pick(QUIPS[roomFor(O.game).couch ? 'crib' : 'crowd'].streak)); });
-  O.on('finish', r => { const q = QUIPS[roomFor(O.game).couch ? 'crib' : 'crowd']; if (r && r.failed) say(q.fail[0], 4000); else if (O.game.crowd > 0.7) say(q.win[0], 4000); });
+  O.on('hype', h => { if (h.type === 'on') { S.flashAt = performance.now(); say(pick(quips().hype)); } });
+  O.on('streak', n => { if (n >= 50) say(pick(quips().streak)); });
+  O.on('finish', r => { const q = quips(); if (r && r.failed) say(q.fail[0], 4000); else if (O.game.crowd > 0.7) say(q.win[0], 4000); });
 
   // o: { bob, slump, up, wow, cap, ember, phone, gloss, rim, t, skin }
   function person(c, x, y, r, col, o) {
@@ -292,12 +297,12 @@
     c.fillStyle = gr; c.fillRect(0, g.top, W, band * 0.45);
   }
   // A shout from the room: a speech bubble whose tail points down at `at` ([x, y]). Clears the bubble once it has run out.
-  function shout(c, W, g, band, at, nowMs, A) {
+  function shout(c, W, g, band, at, nowMs, A, dial) {
     const b = S.bubble; if (!b) return;
     if (nowMs - b.at >= b.ms) { S.bubble = null; return; }
     if (!at) return;
     const fs = clamp(band * 0.2, 10, 15); c.font = '800 ' + fs + 'px ' + (A ? 'ui-rounded, "SF Pro Rounded", ' : '') + 'system-ui, -apple-system, sans-serif';
-    const tw = c.measureText(b.text).width, bw = tw + (A ? 18 : 14), bh = fs + 9, by = Math.max(g.top + 2, at[1] - bh - 6), bx = clamp(at[0] - bw / 2, 4, W - bw - 4), k = clamp((nowMs - b.at) / 120, 0, 1) * clamp((b.at + b.ms - nowMs) / 200, 0, 1);
+    const tw = c.measureText(b.text).width, bw = tw + (A ? 18 : 14), bh = fs + 9, by = Math.max(g.top + 2, at[1] - bh - 6), bx = Math.max(4, Math.min(at[0] - bw / 2, W - bw - (dial || 4))), k = clamp((nowMs - b.at) / 120, 0, 1) * clamp((b.at + b.ms - nowMs) / 200, 0, 1);
     c.globalAlpha = k;
     if (A) { const gr = c.createLinearGradient(0, by, 0, by + bh); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#bdf3ff'); c.fillStyle = gr; } else c.fillStyle = '#f4efe6';
     rrect(c, bx, by, bw, bh, A ? bh / 2 : 7); c.fill();
@@ -348,7 +353,7 @@
         c.restore();
         if (crowd < 0.3) { c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, g.top, W, band); } // the room goes dark when it is going badly
       }
-      const bubbleAt = painted ? [W * 0.8, g.top + band * 0.72] : grungeStage(c, W, g, room, { t, pulse, beatPh: ph, crowd, hyped, ahaK, flash, wash: pal.wash, energy, up, wow: ahaK > 0.05, slump: crowd < 0.3 ? band * 0.03 : 0,
+      const bubbleAt = painted ? [W * 0.8, g.top + band * 0.44] : grungeStage(c, W, g, room, { t, pulse, beatPh: ph, crowd, hyped, ahaK, flash, wash: pal.wash, energy, up, wow: ahaK > 0.05, slump: crowd < 0.3 ? band * 0.03 : 0,
         bob: pulse * band * 0.022 * (0.4 + energy), nod: pulse * band * 0.03 * (0.3 + energy), scratch: running && !reduce && beatN % 16 >= 14 && crowd > 0.45 });
       for (let i = 0; i < 4; i++) { // haze
         const x = W * (0.12 + 0.25 * i) + Math.sin(t * 0.13 + i * 2.1) * W * 0.08, y = g.top + band * (0.3 + 0.4 * ((i * 0.37) % 1)), rad = band * (0.9 + (i % 3) * 0.4);
@@ -357,7 +362,7 @@
       const b = S.bubble;
       if (b && nowMs - b.at < b.ms) { // a shout from the crowd
         const fs = clamp(band * 0.14, 10, 14); c.font = '800 ' + fs + 'px system-ui, -apple-system, sans-serif';
-        const tw = c.measureText(b.text).width, bw = tw + 14, bh = fs + 9, by = bubbleAt[1] - bh / 2, bx = clamp(bubbleAt[0] - bw / 2, 4, W - bw - 4), k = clamp((nowMs - b.at) / 120, 0, 1) * clamp((b.at + b.ms - nowMs) / 200, 0, 1);
+        const tw = c.measureText(b.text).width, bw = tw + 14, bh = fs + 9, by = bubbleAt[1] - bh / 2, bx = Math.max(4, Math.min(bubbleAt[0] - bw / 2, W - bw - (painted ? DIAL : 4))), k = clamp((nowMs - b.at) / 120, 0, 1) * clamp((b.at + b.ms - nowMs) / 200, 0, 1);
         c.globalAlpha = k; c.fillStyle = '#f4efe6'; rrect(c, bx, by, bw, bh, 7); c.fill(); c.beginPath(); c.moveTo(bx + bw - 14, by + bh - 1); c.lineTo(bx + bw - 5, by + bh - 1); c.lineTo(bx + bw - 3, by + bh + 6); c.closePath(); c.fill();
         c.fillStyle = '#17131a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.text, bx + bw / 2, by + bh / 2 + 0.5); c.globalAlpha = 1; c.textAlign = 'start'; c.textBaseline = 'alphabetic';
       } else if (b) S.bubble = null;
@@ -367,7 +372,7 @@
       c.restore();
       if (crowd < 0.3) { c.fillStyle = 'rgba(2,22,60,.32)'; c.fillRect(0, g.top, W, band); } // the room goes dim when it is going badly
       rise(c, W, g, band, t, crowd, ahaK, reduce);
-      shout(c, W, g, band, [W * 0.68, g.top + band * 0.62], nowMs, true); // beside the DJ, clear of the HYPE button in the top-right corner
+      shout(c, W, g, band, [W * 0.68, g.top + band * 0.62], nowMs, true, DIAL); // beside the DJ, clear of the HYPE button in the top-right corner
     } else if (band >= 30) {
       const r = clamp(band * 0.17, 4, 13), baseY = g.horizon - (room.couch ? r * 0.9 : 0), span = room.couch ? Math.min(W * 0.56, r * 12) : W * 0.9, n = room.people;
       if (A && room.beams) { // LED wall behind the crowd: an equaliser that moves with the beat and the crowd

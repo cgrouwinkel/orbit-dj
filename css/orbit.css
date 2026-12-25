@@ -790,6 +790,9 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 .res-bars > div { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font: 800 10px var(--font-ui); letter-spacing: .14em; color: var(--muted); }
 .res-bars b { color: var(--ink); font-size: 12px; letter-spacing: .04em; }
 .res-bars .meter { grid-column: 1 / -1; height: 8px; }
+.res-tip { margin: 0 0 10px; padding: 8px 10px; border-radius: var(--r); background: rgba(0,0,0,.28); border: 1px solid var(--accent); text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; }
+.res-tip small { grid-column: 1 / -1; font: 800 9px var(--font-ui); letter-spacing: .16em; color: var(--accent); }
+.res-tip p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink); }
 .res-counts { display: flex; flex-wrap: wrap; gap: 6px; }
 .res-counts span { font: 800 10px var(--font-ui); letter-spacing: .1em; padding: 5px 7px; border-radius: 4px; background: rgba(0,0,0,.35); color: var(--muted); }
 .res-counts b { color: var(--ink); }

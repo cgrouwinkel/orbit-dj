@@ -338,8 +338,9 @@
     G.phrases = {};
     for (const n of G.notes) if (n.hype !== undefined) { const ph = G.phrases[n.hype] || (G.phrases[n.hype] = { total: 0, hit: 0, dead: false }); ph.total++; }
     holdCarry = 0; lastNow = null; lastMissFx = -9; finaleDone = false;
+    tally = { miss: [0, 0, 0, 0], errs: [] };
   }
-  let holdCarry = 0, lastNow = null, lastMissFx = -9, finaleDone = false;
+  let holdCarry = 0, lastNow = null, lastMissFx = -9, finaleDone = false, tally = { miss: [0, 0, 0, 0], errs: [] };
 
   // Shared by sets and drills: clock, state and backing track.
   function launch(music) {
@@ -497,8 +498,11 @@
     if (!best) {
       if (now > G.songEnd() + 0.3) return null; // free taps over the outro
       G.combo = 0; G.counts.off++; kind = 'off'; crowdMove(-CROWD[G.difficulty].off);
+      // A tap just outside the window still says whether the player runs early or late (see tipFor).
+      let near = null; for (const n of G.notes) { if (n.t > now + 0.3) break; if (n.lane !== lane || n.hit || n.rival || n.scr) continue; const e = now - n.t; if (Math.abs(e) < 0.3 && (near === null || Math.abs(e) < Math.abs(near))) near = e; }
+      if (near !== null) tally.errs.push(near);
     } else {
-      best.done = true; best.hit = true;
+      best.done = true; best.hit = true; tally.errs.push(now - best.t);
       G.hits++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
       kind = bestErr < 0.055 ? 'perfect' : bestErr < 0.11 ? 'great' : 'good';
       G.counts[kind]++;
@@ -597,7 +601,7 @@
     for (const n of G.notes) {
       if (n.t > now) break;
       if (!n.done && !n.rival && now > n.t + MISS_AFTER) {
-        n.done = true; G.misses++; G.counts.miss++; G.combo = 0; changed = true;
+        n.done = true; G.misses++; G.counts.miss++; tally.miss[n.lane]++; G.combo = 0; changed = true;
         if (n.hype !== undefined && G.phrases[n.hype]) G.phrases[n.hype].dead = true;
         crowdMove(-CROWD[G.difficulty].miss); missFx();
         O.emit('judge', { lane: n.lane, kind: 'miss', err: 0 });
@@ -660,10 +664,28 @@
     G.lastResult = { custom: custom ? custom.name : '', customId: custom ? custom.id : '', battle, stage: st, difficulty: diff, score: G.score, accuracy, stars, newBest, maxCombo: G.maxCombo, counts: Object.assign({}, G.counts),
       ctrl, ctrlBest: G.ctrlBests[key] || 0, ctrlGrade, rhythmPts, equipmentPts, combined, grade, newCombinedBest: !failed && !custom && combined > prevCombined, cleared: stars > 0,
       failed, movesDone: G.movesDone, movesTotal: G.moves.filter(m => !m.skipped).length, hypeUses: G.hypeUses, holdsDone: G.holdsDone, holdsTotal: G.holdsTotal, crowd: G.crowd, progressPct: failed ? O.clamp((G.songTime() - G.leadIn) / (G.songEnd() - G.leadIn), 0, 1) : 1 };
+    G.lastResult.laneMiss = tally.miss.slice(); G.lastResult.timing = median(tally.errs); G.lastResult.taps = tally.errs.length;
+    G.lastResult.tip = G.tipFor(G.lastResult);
     O.emit('game-state', G.state);
     O.emit('finish', G.lastResult);
   }
   G._finishForTest = finish;
+
+  // ---------- one thing to fix (results card) ----------
+  // The single change that would have helped this set most. Order matters: a steady timing offset makes every other number look bad.
+  function median(a) { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; }
+  const LANE_TIP = ['That’s the thump. Your foot already knows where it is.', 'That’s the crack that answers the kick.', 'That’s the tss-tss. Small, steady, a bit smug.', 'Long ones want a press and hold, right to the end of the tail.'];
+  G.tipFor = function (r) {
+    const ms = Math.round((r.timing || 0) * 1000), miss = r.counts.miss, off = r.counts.off, lost = r.laneMiss || [0, 0, 0, 0], worst = lost.indexOf(Math.max(...lost));
+    if (r.taps >= 12 && Math.abs(ms) >= 45) return { id: 'timing', text: 'You land about ' + Math.abs(ms) + ' ms ' + (ms > 0 ? 'late. If you’re on Bluetooth, blame the speaker, not your thumbs: the tap test corrects for it.' : 'early. Either you’re rushing or the delay setting is off: the tap test sorts out which.') };
+    if (!r.taps) return { id: 'none', text: 'No taps landed near a note. Tap a pad when its note reaches the line.' };
+    if (off >= 10 && off > miss) return { id: 'extra', text: off + ' extra taps with no note under them. Each one resets your streak. Wait for the note to reach the line.' };
+    if (lost[worst] >= 3 && lost[worst] >= miss * 0.4) return { id: 'lane', lane: worst, text: LANES[worst].name + ' cost you ' + lost[worst] + ' of ' + miss + ' misses. ' + LANE_TIP[worst] };
+    if (r.holdsTotal >= 2 && r.holdsDone < r.holdsTotal / 2) return { id: 'holds', text: 'You finished ' + r.holdsDone + ' of ' + r.holdsTotal + ' holds. Keep the pad down until the tail runs out.' };
+    if (!r.custom && !r.failed && r.accuracy >= 0.85 && r.ctrl < 300) return { id: 'equipment', text: 'Your timing is solid. The points still on the table are in EQUIPMENT: work the mixer while you play.' };
+    if (r.accuracy >= 0.95) return { id: 'clean', text: r.difficulty === 'expert' ? 'Nothing to fix. Go outside, tell someone.' : 'Nothing to fix. Try ' + DIFFS[r.difficulty === 'easy' ? 'normal' : 'expert'].label + '.' };
+    return { id: 'streak', text: 'Best streak ' + r.maxCombo + '. Misses were spread out, so slow is smooth: beat that streak next time.' };
+  };
 
   // ---------- career stats ----------
   G.totals = function () {
