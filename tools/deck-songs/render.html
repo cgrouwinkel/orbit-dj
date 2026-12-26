@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><title>render</title>
+<script type=module>
+import { core, mini, tonal, draw, webaudio, codemirror, transpilerModule } from '/engine.js';
+const files = { gm_pad_halo:{g3:'halo_g3.wav',d4:'halo_d4.wav',a4:'halo_a4.wav',e5:'halo_e5.wav'}, gm_synth_bass_2:{e1:'sbass_e1.wav',b1:'sbass_b1.wav','f#2':'sbass_fs2.wav'}, breaks165:['breaks165.wav'], vox:['vox.wav'],
+  bd:[0,1,2,3,4,5,6,7].map(i=>`bd_${i}.wav`), sd:['sd_0.wav'], cp:['cp_0.wav','cp_1.wav'], cr:['cr_0.wav','cr_1.wav'], hh:[0,1,2].map(i=>`hh_${i}.wav`) };
+const ac = new AudioContext({sampleRate:44100}); webaudio.setAudioContext(ac);
+await core.evalScope(core, draw, mini, tonal, webaudio, codemirror);
+webaudio.registerSynthSounds();
+await webaudio.samples(files,'/kit/');
+// keep the float result of the long render, and give generated reverbs a moment to arrive before each chunk
+const start = OfflineAudioContext.prototype.startRendering, resume = OfflineAudioContext.prototype.resume, wait = ms => new Promise(r=>setTimeout(r,ms));
+OfflineAudioContext.prototype.startRendering = function(){ if (this.length < 44100*15) return start.call(this); const ctx=this; return wait(400).then(()=>start.call(ctx)).then(b=>{ window.BUF=b; return b; }); };
+OfflineAudioContext.prototype.resume = function(){ const c=this; return wait(45).then(()=>resume.call(c)); };
+window.logs=[]; document.addEventListener('strudel.log', e => { const m=e.detail?.message||''; if (/error|not found|exist|fail/i.test(m) && window.logs.length<40) window.logs.push(m); });
+window.render = async (code, bars) => {
+  let cps; const repl = core.repl({ onSchedule: ()=>{}, getTime: () => ac.currentTime, transpiler: transpilerModule.transpiler, onEvalError: e => { window.logs.push('EVAL '+(e.message||e)); } });
+  const pat = await repl.evaluate(code, false); cps = repl.scheduler.cps; window.BUF = null;
+  await webaudio.renderPatternAudio(pat, cps, 0, bars, 44100, 512, false, 'x');
+  const b = window.BUF, n = b.length, out = new Float32Array(n*2), l=b.getChannelData(0), r=b.getChannelData(1); for (let i=0;i<n;i++){out[2*i]=l[i];out[2*i+1]=r[i];}
+  const url = URL.createObjectURL(new Blob([out])); const a=document.createElement('a'); a.href=url; a.download='mix.f32'; a.click(); return { cps, n };
+};
+window.READY = true;
+</script>

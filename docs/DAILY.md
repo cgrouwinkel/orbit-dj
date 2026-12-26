@@ -38,4 +38,5 @@ Needs the owner first, so not for a daily run: produced songs in the other three
 - 2026-12-24 · v4.15.2 · Career drops open on an FX crash the player hits, with THE DROP! and a crowd shout; the empty bar in builds and breakdowns keeps time on the hat. (The snare rolls this item asked for were already in the career charts.)
 - 2026-12-25 · v4.16.0 · House Party plays Sunday Crates, with crossfader moves, scratches and a drop on the song's own (asked for in chat, not a nightly item).
 - 2026-12-25 · v4.16.1 · Quick Play drops land on the song's own in Sunday Crates (bar 9) and Last Bus Home (bar 17); loud bars no longer charted as breakdowns; Mix tab names match.
+- 2026-12-26 · v4.17.0 · The four Live code deck songs ORBIT did not have: First Light, Cloud Hopper, Paper Hearts, Slow Haze (asked for in chat, not a nightly item).
 - 2026-12-26 · v4.16.2 · Quick Play drops land on the song's own in Hands Up High (bar 29) and Old Photos (bar 33, with a real breakdown before it); the Mix waveform names sections that start between two phrase lines.

@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.16.2)
+# ORBIT DJ — QA report (v4.17.0)
+
+## v4.17.0 automated results (the four Live code deck songs)
+
+Headless Chrome on 2026-12-26: `qa.js` 114 / 114, `qa-v4.js` 61 / 61, `qa-mix.js` 89 / 89 (1 new), `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. The new check measures the audio the browser decodes: both drops in each new song start 5.7 to 6.4 dB louder than the bar before, the breakdown is quieter than the drop, Quick Play's crash is on the drop and no bar is empty at all three levels, and ROOKIE stays at 1.2 to 2.4 notes a second. Tone balance compared with the 24 older tracks in seven bands: inside their range. Played Paper Hearts (ROOKIE) and Cloud Hopper (CLUB) to the first drop with scripted taps, no misses, and looked at Paper Hearts' drop in Cyber Aero upright and at the Quick Play list in both themes. Not tested: how the songs sound (nobody on Claude's side can listen), a real iPhone, mixing the new songs by hand.
 
 ## v4.16.2 automated results (two more songs drop when they drop)
 

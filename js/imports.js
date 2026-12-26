@@ -185,6 +185,8 @@
     } });
   };
   SG.produced = () => D.TRACKS.filter(T => T.made === 'ai').map(IM.produced);
+  // v4.17 The songs from the owner's Live code deck: rendered from code, but finished audio like the produced ones, so they play the same way.
+  SG.liveCoded = () => D.TRACKS.filter(T => T.made === 'code').map(IM.produced);
 
   // ---------- UI: one hidden file input, opened from the track picker and Quick Play ----------
   const input = document.createElement('input'); input.type = 'file'; input.accept = 'audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac'; input.hidden = true; input.id = 'import-file'; document.body.append(input);

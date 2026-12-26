@@ -105,6 +105,6 @@ if __name__ == '__main__':
     man = json.load(open(os.path.join(ROOT, 'sounds', 'manifest.json')))
     want = sum(len(v) for v in man['kits'].values()) + sum(len(v) for v in man['inst'].values()) + len(man['fx'])  # 143 in v4.6
     assert sum(n.startswith('sounds/') and n.endswith('.wav') for n in names) == want, f'expected {want} sounds'
-    assert sum(n.startswith('tracks/') and n.endswith('.mp3') for n in names) == 24, 'expected 24 deck tracks (7 rendered + 17 produced)'
+    assert sum(n.startswith('tracks/') and n.endswith('.mp3') for n in names) == 28, 'expected 28 deck tracks (7 rendered + 17 produced + 4 live-coded)'
     for p in (netlify_zip, standalone, source):
         print(f'{os.path.relpath(p, ROOT)}  {os.path.getsize(p) / 1024:.0f} KB')

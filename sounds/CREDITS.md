@@ -156,6 +156,17 @@ The 18 songs below were generated with ElevenLabs Music (model eleven_music_v2_5
 | Velvet Rope | 2000s club pop | 116.0 | tracks/velvetrope.mp3 |
 | Wobble Tax | Bass house | 126.0 | tracks/wobbletax.mp3 |
 
+## Live-coded songs (v4.17.0)
+
+Rendered from code by `tools/deck-songs`, using the sounds in the owner's Live code deck app: Strudel's public-domain drum kit (uzu-drumkit), sounds made for that app (breakbeat, voice, pad and bass), and Strudel's synths. Notes and arrangements are original. The Strudel engine (AGPL-3.0-or-later, https://codeberg.org/uzu/strudel) made the audio and is not part of this repo.
+
+| Title | Style | BPM | Key | File |
+|---|---|---|---|---|
+| First Light | Trance | 140 | D major | tracks/firstlight.mp3 |
+| Cloud Hopper | Hard trance | 150 | E minor | tracks/cloudhopper.mp3 |
+| Paper Hearts | Breakbeat | 165 | B minor | tracks/paperhearts.mp3 |
+| Slow Haze | Chill beat | 96 | D major | tracks/slowhaze.mp3 |
+
 ## Venue artwork (v4.11.0)
 
 `art/venue-0.jpg` to `art/venue-3.jpg` were generated with ElevenLabs Image (model gpt-image-2.5-sunburst) on the project owner's account from text prompts describing an original DJ on four stages. They are not CC0; use is subject to the ElevenLabs terms for the owner's plan.

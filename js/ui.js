@@ -64,7 +64,7 @@
   }
   function renderNowPlaying() {
     const v = G.VENUES[G.stage], c = G.custom, now = G.track() ? G.venueSong(G.stage) : v;
-    $('#np-venue').textContent = c ? 'QUICK PLAY · ' + M.STYLES[M.resolve(c.style)].label + ' · ' + c.bpm + ' BPM' : 'VENUE ' + String(G.stage + 1).padStart(2, '0') + ' · ' + v.name + ' · ' + now.bpm + ' BPM';
+    $('#np-venue').textContent = c ? 'QUICK PLAY · ' + (c.sub ? c.sub.split(' · ')[0] : M.STYLES[M.resolve(c.style)].label) + ' · ' + c.bpm + ' BPM' : 'VENUE ' + String(G.stage + 1).padStart(2, '0') + ' · ' + v.name + ' · ' + now.bpm + ' BPM';
     $('#np-song').textContent = c ? c.name : now.song;
     $('#quick-name').textContent = c ? c.name : 'VENUE SONG'; $('#quick-exit').hidden = !c;
     document.documentElement.classList.toggle('is-battle', !!(c && c.battle));

@@ -1,5 +1,15 @@
 # ORBIT DJ — Changelog
 
+## v4.17.0 — 2026-12-26 (the four Live code deck songs ORBIT did not have)
+
+Owner: add any songs her live coding app (Live code deck) has that ORBIT does not. The deck has 28; ORBIT had 24 of them.
+
+- **Four new songs: First Light (140 BPM trance), Cloud Hopper (150, hard trance), Paper Hearts (165, breakbeat) and Slow Haze (96, chill).** In Quick Play under LIVE-CODED, on both Mix decks and in Club Night. Library: 28 tracks (17 produced, 4 live-coded, 7 practice beats).
+- **Full tracks, not loops.** In the deck each is a short loop you build up by hand. Here the same parts (same notes, sounds and tempo) are arranged with a mix-in, build, drop, breakdown, second drop and mix-out, 103 to 121 seconds. Builds take the bass away and end on a snare roll; each drop comes back about 6 dB louder than the bar before it.
+- Compared with the deck: chords, lead and voice sit a little louder against the bass, and the top end is lifted toward the other songs. Cloud Hopper gained the deck's own clap on 2 and 4, so there is a backbeat to tap to.
+- The Play screen names a finished song's own style ("Breakbeat · 165 BPM") instead of the nearest built-in one. Club Night reads a track's own energy when it has one.
+- Made with `tools/deck-songs` (arrangements in `songs.js`, `render.js`, `master.py`). The Strudel engine is not copied into this repo. No paid generation.
+
 ## v4.16.2 — 2026-12-26 (two more songs drop when they drop)
 
 - **Quick Play's crash lands on the real drop in Hands Up High (bar 29, was 33) and Old Photos (bar 33, was 9).** In both, that is where the bass comes back. The snare roll runs up to it.

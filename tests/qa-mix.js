@@ -31,12 +31,12 @@ async function newPage(browser, viewport) {
       // the mix-in is drums only: kicks should sit on the beat grid. Compare bass level on beats 1 and 3 with the bass level just before them.
       // the sharpest rise in level near each predicted downbeat should sit on the grid
       let sum = 0, n = 0, worst = 0; for (let bar = 0; bar < 8; bar++) { const t = d.track.first + bar * 4 * d.track.beat, j0 = Math.floor((t - 0.05) * per), j1 = Math.floor((t + 0.05) * per); let best = j0, rise = -1; for (let j = Math.max(1, j0); j <= j1; j++) { const r = pk[j] - pk[j - 1]; if (r > rise) { rise = r; best = j; } } const off = best / per - t; sum += off; n++; worst = Math.max(worst, Math.abs(off)); }
-      out.push({ id: T.id, ai: T.made === 'ai', bpm: T.bpm, first: +d.track.first.toFixed(3), dur: +d.buf.duration.toFixed(1), bars: T.bars, gridMs: Math.round(sum / n * 1000), worstMs: Math.round(worst * 1000), sections: T.sections.map(s => s.sec).join('>') });
+      out.push({ id: T.id, made: T.made || '', bpm: T.bpm, first: +d.track.first.toFixed(3), dur: +d.buf.duration.toFixed(1), bars: T.bars, gridMs: Math.round(sum / n * 1000), worstMs: Math.round(worst * 1000), sections: T.sections.map(s => s.sec).join('>') });
     }
     return out;
   });
-  const old = tracks.filter(t => !t.ai), made = tracks.filter(t => t.ai);
-  check('The seven rendered tracks and the 17 produced songs load and decode', old.length === 7 && made.length === 17 && tracks.every(t => t.dur > 95 && t.dur < 140), tracks.map(t => t.id + ' ' + t.dur + 's'));
+  const old = tracks.filter(t => !t.made), made = tracks.filter(t => t.made), ai = made.filter(t => t.made === 'ai'), live = made.filter(t => t.made === 'code');
+  check('The seven rendered tracks, the 17 produced songs and the 4 live-coded songs load and decode', old.length === 7 && ai.length === 17 && live.map(t => t.id).join() === 'firstlight,cloudhopper,paperhearts,slowhaze' && tracks.every(t => t.dur > 95 && t.dur < 140), tracks.map(t => t.id + ' ' + t.dur + 's'));
   check('Rendered tracks: beat 1 is found after the MP3 padding (0.04–0.12 s in)', old.every(t => t.first > 0.04 && t.first < 0.12), old.map(t => t.first));
   check('Produced songs: beat 1 is at the start of the song (within 0.2 s)', made.every(t => t.first >= 0 && t.first < 0.2), made.map(t => t.first));
   check('Rendered tracks: downbeats in the drums-only mix-in sit on the detected beat grid (within 12 ms on average)', old.every(t => Math.abs(t.gridMs) <= 12), old.map(t => t.id + ' ' + t.gridMs + ' ms (worst ' + t.worstMs + ')'));
@@ -60,6 +60,22 @@ async function newPage(browser, viewport) {
     return o;
   }, ['sundaycrates', 'lastbus', 'handsuphigh', 'oldphotos']);
   check('Corrected section labels: the drop sits where the song (or its bass) comes back, breaks are quieter, and Quick Play puts its crash there', labels.bad.length === 0, labels.bad.length ? labels.bad : labels.jump);
+  // v4.17: the Live code deck's songs. Their sections are exact (the arrangement was written, not measured), so check the sound against them.
+  const coded = await page.evaluate(async () => {
+    const D = ORBIT.decks, o = { bad: [], jump: {}, nps: {} };
+    for (const T of D.TRACKS.filter(x => x.made === 'code')) {
+      const P = ORBIT.imports.produced(T); await P.prepare(); const a = P.audio.buffer.getChannelData(0), sr = P.audio.buffer.sampleRate, bar = 240 / T.bpm, id = T.id;
+      const db = b => { let q = 0, c = 0; for (let i = Math.floor((P.audio.first + b * bar) * sr); i < (P.audio.first + (b + 1) * bar) * sr; i += 2) { q += a[i] * a[i]; c++; } return 10 * Math.log10(q / c + 1e-9); };
+      let at = 0; for (const x of T.sections) { if (x.bar !== at || x.bar % 4) o.bad.push(id + ': ' + x.sec + ' is not on a 4-bar line'); at += x.bars; } if (at !== T.bars) o.bad.push(id + ': sections do not add up');
+      o.jump[id] = T.sections.filter(x => /^drop/.test(x.sec)).map(x => +(db(x.bar) - db(x.bar - 1)).toFixed(1)); if (o.jump[id].length !== 2 || o.jump[id].some(v => v < 5)) o.bad.push(id + ': a drop does not hit');
+      const brk = T.sections.find(x => x.sec === 'break'); if (db(T.sections.find(x => x.sec === 'drop').bar) - db(brk.bar + 1) < 5) o.bad.push(id + ': the break is as loud as the drop');
+      const drop = T.sections.find(x => x.sec === 'drop'); o.nps[id] = [];
+      for (const d of ['easy', 'normal', 'expert']) { const n = P.chart(d, 0); o.nps[id].push(+(n.length / (P.bars * bar)).toFixed(1)); if (!n.some(x => x.drop && Math.abs(x.t - drop.bar * bar) < 1e-6)) o.bad.push(id + ' ' + d + ': no crash on the drop'); for (let b = 0; b < P.bars; b++) if (!n.some(x => x.t < (b + 1) * bar - 1e-6 && x.t + (x.dur || 0) >= b * bar - 1e-6)) o.bad.push(id + ' ' + d + ': nothing to play in bar ' + (b + 1)); }
+      if (o.nps[id][0] > 2.6) o.bad.push(id + ': too busy for Rookie');
+    }
+    return o;
+  });
+  check('Live-coded songs: both drops hit at least 5 dB harder than the bar before, the crash lands there, no bar is empty, Rookie stays easy', coded.bad.length === 0, coded.bad.length ? coded : { jump: coded.jump, nps: coded.nps });
   const wave = await page.evaluate(async () => {
     const D = ORBIT.decks, C = CanvasRenderingContext2D.prototype, real = C.fillText, said = new Set(), out = {}; C.fillText = function (t) { if (this.canvas.id === 'mix-wave' || this.canvas.closest('#mix-wave')) said.add(String(t)); return real.apply(this, arguments); };
     for (const [id, bar] of [['handsuphigh', 29], ['oldphotos', 33], ['sundaycrates', 5]]) { await D.load(0, id); const d = D.decks[0]; D.seek(d, d.track.first + (bar - 1) * 4 * d.track.beat); await wait(80); said.clear(); await wait(250); out[id] = [...said]; }

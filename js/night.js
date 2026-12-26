@@ -6,7 +6,7 @@
   'use strict';
   const O = window.ORBIT, E = O.engine, D = O.decks, SC = O.school, clamp = O.clamp;
   const STYLE_META = { house: ['house', 3], basshouse: ['house', 4], garage: ['garage', 3], dubstep: ['bass', 5], trap: ['bass', 4], boombap: ['hip-hop', 2], soul: ['hip-hop', 3] };
-  const meta = T => { const m = STYLE_META[T.style] || ['house', 3]; return { fam: m[0], e: m[1] }; };
+  const meta = T => { const m = STYLE_META[T.style] || ['house', 3]; return { fam: m[0], e: T.energy || m[1] }; }; // a track can carry its own energy (a 150 BPM trance track is not a 124 BPM house one)
   const near = (a, b) => Math.abs(a / b - 1) <= D.RANGE;
   const base = id => String(id).split(':').slice(0, 2).join(':'); // a song's id without its revision
   const REQUESTS = [
