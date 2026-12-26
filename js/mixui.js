@@ -202,7 +202,8 @@
         const x = Math.round(xAt(T.first + b * T.beat)), bar = b % 4 === 0, phrase = b % 32 === 0;
         c.fillStyle = phrase ? P.hype : bar ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.4)';
         c.fillRect(x, i ? y0 : y0 + half - (bar ? half : 7), phrase ? 2 : 1, bar ? half : 7);
-        if (phrase) { const s = T.sections.find(z => z.bar === b / 4); c.font = '800 8px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = i ? 'bottom' : 'top'; c.fillText(s ? SECNAME[s.sec] : 'PHRASE', x + 4, i ? y0 + half - 2 : y0 + 2); }
+        const s = bar && T.sections.find(z => z.bar === b / 4); // a section can start between two phrase lines: name it there, in white
+        if (phrase || s) { c.font = '800 8px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = i ? 'bottom' : 'top'; c.fillText(s ? SECNAME[s.sec] : 'PHRASE', x + 4, i ? y0 + half - 2 : y0 + 2); }
       }
       const mark = (t, colr, label) => { const x = xAt(t); if (x < -6 || x > W + 6) return; c.fillStyle = colr; c.beginPath(); c.moveTo(x - 5, i ? y0 + half : y0); c.lineTo(x + 5, i ? y0 + half : y0); c.lineTo(x, i ? y0 + half - 7 : y0 + 7); c.closePath(); c.fill(); if (label) { c.font = '900 8px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = i ? 'bottom' : 'top'; c.fillText(label, x, i ? y0 + half - 8 : y0 + 8); } };
       mark(d.cue, '#ffffff', '');

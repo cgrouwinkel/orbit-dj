@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.16.1)
+# ORBIT DJ — QA report (v4.16.2)
+
+## v4.16.2 automated results (two more songs drop when they drop)
+
+Headless Chrome on 2026-12-26: `qa.js` 114 / 114, `qa-v4.js` 61 / 61, `qa-mix.js` 88 / 88 (1 new), `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. The label check now covers Hands Up High and Old Photos, and measures the bass (below 120 Hz) as well as the level, because these two come back mostly in the bass: +14.7 dB of bass and +2.6 dB of level at the drop in Hands Up High, +10.2 and +2.2 in Old Photos. The same check fails on the v4.16.1 labels for exactly these two songs. New check: the Mix waveform prints the section name on a phrase line and between two. Scripted ROOKIE sets played from the start to the drop, one per song in each theme: one crash each, at 52.5 s and 55.65 s, with THE DROP! on screen. Looked at that moment and at the Mix tab in both themes at 395 x 702 and 737 x 287. Not tested: a real iPhone, listening to it, and the rest of either song after the drop.
 
 ## v4.16.1 automated results (two songs drop when they drop)
 

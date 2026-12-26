@@ -44,20 +44,28 @@ async function newPage(browser, viewport) {
   check('Rendered tracks have a drums-only mix-in and mix-out and 8-bar phrasing; produced songs are mapped mix-in to mix-out', old.every(t => /^mixin>/.test(t.sections) && />mixout$/.test(t.sections) && t.bars % 8 === 0) && made.every(t => /^mixin>/.test(t.sections) && />mixout$/.test(t.sections)), tracks.map(t => t.sections)[0]);
 
   // v4.16.1: songs whose section labels were corrected from the measured level. Add an id here with each song that is fixed.
+  // v4.16.2: some songs come back in the bass more than in the level, so a drop or a break may also show below 120 Hz.
   const labels = await page.evaluate(async ids => {
     const D = ORBIT.decks, o = { bad: [], jump: {} };
     for (const id of ids) {
       const T = D.track(id), P = ORBIT.imports.produced(T); await P.prepare(); const a = P.audio.buffer.getChannelData(0), sr = P.audio.buffer.sampleRate, bar = 240 / T.bpm;
       const db = (b, n) => { let q = 0, c = 0; for (let i = Math.floor((P.audio.first + b * bar) * sr); i < (P.audio.first + (b + n) * bar) * sr; i += 4) { q += a[i] * a[i]; c++; } return 10 * Math.log10(q / c + 1e-9); };
-      const drop = T.sections.find(x => x.sec === 'drop'), full = db(drop.bar, 4); o.jump[id] = [drop.bar + 1, +(full - db(drop.bar - 4, 4)).toFixed(1)];
-      if (o.jump[id][1] < 5) o.bad.push(id + ': no jump in level at the drop');
-      let at = 0; for (const x of T.sections) { if (x.bar !== at || x.bar % 4) o.bad.push(id + ': ' + x.sec + ' is not on a 4-bar line'); at += x.bars; if (x.sec === 'break' && full - db(x.bar, x.bars) < 3) o.bad.push(id + ': the break at bar ' + (x.bar + 1) + ' is as loud as the drop'); }
+      const k = 1 - Math.exp(-2 * Math.PI * 120 / sr), low = (b, n) => { let q = 0, c = 0, u = 0, v = 0; for (let i = Math.floor((P.audio.first + b * bar) * sr); i < (P.audio.first + (b + n) * bar) * sr; i++) { u += k * (a[i] - u); v += k * (u - v); q += v * v; c++; } return 10 * Math.log10(q / c + 1e-9); };
+      const drop = T.sections.find(x => x.sec === 'drop'), full = db(drop.bar, 4), bass = low(drop.bar, 4); o.jump[id] = [drop.bar + 1, +(full - db(drop.bar - 4, 4)).toFixed(1), +(bass - low(drop.bar - 4, 4)).toFixed(1)];
+      if (o.jump[id][1] < 5 && !(o.jump[id][1] >= 2 && o.jump[id][2] >= 8)) o.bad.push(id + ': no jump in level or bass at the drop');
+      let at = 0; for (const x of T.sections) { if (x.bar !== at || x.bar % 4) o.bad.push(id + ': ' + x.sec + ' is not on a 4-bar line'); at += x.bars; if (x.sec === 'break' && full - db(x.bar, x.bars) < 3 && bass - low(x.bar, x.bars) < 6) o.bad.push(id + ': the break at bar ' + (x.bar + 1) + ' is as loud as the drop'); }
       if (at !== T.bars || T.sections.some(x => x.sec === 'mixout' && x.bar % 8)) o.bad.push(id + ': sections do not add up, or the mix-out is off the 8-bar phrase');
       for (const d of ['easy', 'normal', 'expert']) { const n = P.chart(d, 0); if (!n.some(x => x.drop && Math.abs(x.t - drop.bar * bar) < 1e-6)) o.bad.push(id + ' ' + d + ': no crash on the drop'); for (let b = 0; b < P.bars; b++) if (!n.some(x => x.t < (b + 1) * bar - 1e-6 && x.t + (x.dur || 0) >= b * bar - 1e-6)) o.bad.push(id + ' ' + d + ': nothing to play in bar ' + (b + 1)); }
     }
     return o;
-  }, ['sundaycrates', 'lastbus']);
-  check('Corrected section labels: the drop sits where the song gets louder, breaks are quieter, and Quick Play puts its crash there', labels.bad.length === 0, labels.bad.length ? labels.bad : labels.jump);
+  }, ['sundaycrates', 'lastbus', 'handsuphigh', 'oldphotos']);
+  check('Corrected section labels: the drop sits where the song (or its bass) comes back, breaks are quieter, and Quick Play puts its crash there', labels.bad.length === 0, labels.bad.length ? labels.bad : labels.jump);
+  const wave = await page.evaluate(async () => {
+    const D = ORBIT.decks, C = CanvasRenderingContext2D.prototype, real = C.fillText, said = new Set(), out = {}; C.fillText = function (t) { if (this.canvas.id === 'mix-wave' || this.canvas.closest('#mix-wave')) said.add(String(t)); return real.apply(this, arguments); };
+    for (const [id, bar] of [['handsuphigh', 29], ['oldphotos', 33], ['sundaycrates', 5]]) { await D.load(0, id); const d = D.decks[0]; D.seek(d, d.track.first + (bar - 1) * 4 * d.track.beat); await wait(80); said.clear(); await wait(250); out[id] = [...said]; }
+    C.fillText = real; return out;
+  });
+  check('The waveform names a section where it starts, on a phrase line or between two', wave.handsuphigh.includes('DROP') && wave.oldphotos.includes('DROP') && wave.sundaycrates.includes('BUILD'), wave);
 
   // ---------------------------------------------------------------- transport
   current = 'Decks';

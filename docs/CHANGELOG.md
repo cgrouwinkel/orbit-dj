@@ -1,5 +1,12 @@
 # ORBIT DJ — Changelog
 
+## v4.16.2 — 2026-12-26 (two more songs drop when they drop)
+
+- **Quick Play's crash lands on the real drop in Hands Up High (bar 29, was 33) and Old Photos (bar 33, was 9).** In both, that is where the bass comes back. The snare roll runs up to it.
+- **Old Photos has its breakdown.** Bars 25 to 28 are charted as one (hats and a long FX hold), then a build into the drop. The old crash on bar 9, and another on bar 17, sat where nothing in the song changes, so they are gone.
+- **The Mix tab's waveform names every section.** A section that starts between two 8-bar phrase lines had no name, so Hands Up High's drop would have been blank. Those names are white; phrase lines keep their color (js/mixui.js).
+- Mix-outs did not move. Audio is unchanged.
+
 ## v4.16.1 — 2026-12-25 (two songs drop when they drop)
 
 - **Quick Play's crash lands on the real drop in Sunday Crates (bar 9, was 17) and Last Bus Home (bar 17, was 25).** THE DROP! and the crowd's shout come with it. The snare roll now runs right up to it.
