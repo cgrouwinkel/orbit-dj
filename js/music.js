@@ -341,9 +341,21 @@
   const LOOP = [0, 1, 2, 3, 4, 5, 6, 7].map(bar => ({ n: bar, sec: bar >= 4 ? 'drop' : 'verse', pos: bar % 4, len: 4, first: firstOfSection(bar), last: bar === 3 || bar === 7, full: bar >= 4, dk: sectionOf(bar), bass: true, hb: bar, start: bar >= 4 ? 4 : 0, lead: false }));
   const barInfo = (form, nbar) => (form ? form[Math.min(Math.max(nbar, 0), form.length - 1)] : LOOP[((nbar % 8) + 8) % 8]);
 
+  // ROOKIE, second half of a drop (v4.18.1): still one tap a beat, but its own shape, so a drop is not eight identical bars.
+  // Lanes on beats 1 to 4 as [bar, last bar of the drop]: the hat takes beat 3 and the last bar is a snare fill. Half-time styles
+  // (snare on beat 3) get a kick on beat 4 instead. js/imports.js uses the same table for finished songs.
+  const LIFT = { back: [[0, 1, 2, 1], [0, 1, 1, 1]], half: [[0, 2, 1, 0], [0, 2, 1, 1]] };
+  function liftAt(S, X, step) {
+    if (step % 4) return [];
+    const spec = S.drums[X.dk] || {}, half = !(spec.snare || []).some(h => h[0] === 4), lane = LIFT[half ? 'half' : 'back'][X.last ? 1 : 0][step / 4];
+    const el = ['kick', 'snare', 'hat'][lane], h = (spec[el] || []).find(x => x[0] === step);
+    return [{ el, lane, hit: h || [step, 0.8, 0], extra: !h }]; // extra: not in the groove, so the guide drums play it too (scheduleStep)
+  }
+
   // Which drum hits at this step are notes for the player. X: bar info; rule: { lvl, single, stage }
   function chartAt(S, X, step, rule) {
     if (X.src && X.src !== 'style') return X.src === 'none' ? [] : beatChart(X, step, rule);
+    if (rule.lvl === 0 && /^drop/.test(X.sec) && X.pos % 8 >= 4) return liftAt(S, X, step);
     const spec = S.drums[X.dk] || {}, first = X.first, out = [];
     for (const el of ['kick', 'snare', 'hat', 'fx']) {
       if (el === 'fx' && rule.stage === 0) continue;
@@ -401,7 +413,7 @@
   }
 
   const M = (O.music = {
-    STYLES, resolve, chartAt, sectionOf, SOUNDS, song: null,
+    STYLES, LIFT, resolve, chartAt, sectionOf, SOUNDS, song: null,
     playing: false, mode: null, style: 'boombap', bpm: 88, origin: 0, k: 0, endAt: Infinity,
     guideLevel: 0, chartRule: null, timer: 0, session: null, onStep: null, form: null, roll: null
   });
@@ -601,6 +613,9 @@
         const tune = el === 'snare' && X.sec === 'build' ? (X.dk === 'R2' ? 0.3 * step : X.dk === 'R1' ? 0.06 * step : 0) : 0; // the build's snare roll climbs in pitch
         if (v > 0.02 && pad >= 0) Synth.kit(c, L.drums, kit, pad, t, { vel: v, tune, pan: el === 'perc' ? ((step % 4) - 1.5) * 0.15 : el === 'hat' ? 0.12 : 0 });
       }
+    }
+    if (!noDrums && M.guideLevel > 0.02) for (const x of chartedNow) if (x.extra) { // ROOKIE's own notes in a drop: heard as a guide, like the rest
+      const pad = padIn(S.kit, kit, S.pads[x.el]); if (pad >= 0) Synth.kit(c, L.drums, kit, pad, t, { vel: x.hit[1] * M.guideLevel * (x.el === 'hat' ? TOPS_LEVEL : 1) });
     }
     if (M.click && step % 4 === 0) Synth.kit(c, L.drums, S.kit, S.pads.count, t, { vel: step === 0 ? 0.7 : 0.45 }); // tutorial metronome
     if (M.form && M.mode !== 'bare') transition(c, L, S, X, step, t, beat, H);

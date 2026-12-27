@@ -20,16 +20,15 @@ finished, tested change a day. This file is the queue and the log.
    - Sweat Equity: the real drop is bar 31, not on a 4-bar line, label 33. Needs a decision about the grid first, so leave it for last.
    - Midnight Terrace: quiet from bar 33 to 42, full again on bar 43, also off the 4-bar line. Leave with Sweat Equity.
    - Glitter Riot, After Dark, Laser Heart: the level is nearly flat, so level alone will not find the drop.
-2. **ROOKIE drops are eight identical bars** in every career song. Give the second half its own shape, where the lead melody comes in, without adding fast notes. Keep it easy to tap along to.
-3. **Sideways phone:** the streak callout prints over the crowd's shout, and NEXT VENUE on the results card is below the fold.
-4. **"One thing to fix" on the Mix gig result card**, from what the gig already scores (phrase, beatmatch, levels).
-5. **A goal before each set:** one line on the idle Play screen from the last result ("Last time: snare cost you 9. Aim for 5.").
-6. **The crowd in Mix gigs:** the same per-venue shouts when a blend lands or trainwrecks. First step towards giving two-deck mixing the live-show scene.
-7. **Venue twist, one venue per day:** something only that venue does in a set (House Party: a friend shouts a request; Club: lights drop for the break; Main Stage: a call and response bar).
-8. **Bigger step buttons** on the upright beat pad (known gap; she wants to learn the beat pad herself).
-9. **Practise the lane that cost you:** a button beside the lane tip that opens the matching drill.
-10. **Standalone build** (`tools/build.py`): `JS_ORDER` leaves out `scene.js` and `midi.js`. Add them in page order and check that the single file opens.
-11. **Colour-blind lanes:** a shape per lane as well as a colour, as a Setup switch.
+2. **Sideways phone:** the streak callout prints over the crowd's shout, and NEXT VENUE on the results card is below the fold.
+3. **"One thing to fix" on the Mix gig result card**, from what the gig already scores (phrase, beatmatch, levels).
+4. **A goal before each set:** one line on the idle Play screen from the last result ("Last time: snare cost you 9. Aim for 5.").
+5. **The crowd in Mix gigs:** the same per-venue shouts when a blend lands or trainwrecks. First step towards giving two-deck mixing the live-show scene.
+6. **Venue twist, one venue per day:** something only that venue does in a set (House Party: a friend shouts a request; Club: lights drop for the break; Main Stage: a call and response bar).
+7. **Bigger step buttons** on the upright beat pad (known gap; she wants to learn the beat pad herself).
+8. **Practise the lane that cost you:** a button beside the lane tip that opens the matching drill.
+9. **Standalone build** (`tools/build.py`): `JS_ORDER` leaves out `scene.js` and `midi.js`. Add them in page order and check that the single file opens.
+10. **Colour-blind lanes:** a shape per lane as well as a colour, as a Setup switch.
 
 Needs the owner first, so not for a daily run: produced songs in the other three venues (House Party has one since v4.16.0; waiting for her verdict); adding the new ElevenLabs takes (she has to download and attach them); anything about how a song sounds; which license to use.
 
@@ -41,3 +40,4 @@ Needs the owner first, so not for a daily run: produced songs in the other three
 - 2026-12-26 · v4.17.0 · The four Live code deck songs ORBIT did not have: First Light, Cloud Hopper, Paper Hearts, Slow Haze (asked for in chat, not a nightly item).
 - 2026-12-27 · v4.18.0 · New song: Him and Her, 129 BPM (asked for in chat, not a nightly item).
 - 2026-12-26 · v4.16.2 · Quick Play drops land on the song's own in Hands Up High (bar 29) and Old Photos (bar 33, with a real breakdown before it); the Mix waveform names sections that start between two phrase lines.
+- 2026-12-27 · v4.18.1 · On ROOKIE the second half of every 8-bar drop has its own shape (hat on beat 3, or a kick on beat 4 in half-time songs) and ends on a snare fill. House Party's drop is only 4 bars long, so it has no second half and did not change. (Queue item 1 was skipped this once: another chat had changed the song files two hours before.)

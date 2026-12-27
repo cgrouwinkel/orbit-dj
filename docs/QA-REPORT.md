@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.18.0)
+# ORBIT DJ — QA report (v4.18.1)
+
+## v4.18.1 automated results (ROOKIE drops change halfway)
+
+Headless Chrome on 2026-12-27: `qa.js` 114 / 114, `qa-v4.js` 62 / 62 (1 new), `qa-mix.js` 89 / 89, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. The new check goes through the four in-code career songs on ROOKIE: bars 5 to 8 of every drop have the new shape, all on the beat; with the guide drums on, the backing plays every one of those notes, and with them off it plays none; CLUB is unchanged. It also charts a made-up finished song in a normal and a half-time style. The same check fails on v4.18.0. Scripted ROOKIE sets played from the start into the second half of the drop, looked at in both themes: Bedroom DJ (Cyber Aero 395 x 702, Grunge 737 x 287; no misses) and Main Stage (Grunge 395 x 702, Cyber Aero 737 x 287; the 3 misses are mixer moves the script does not make). Paper Hearts, the fastest song, has 2.1 notes a second on ROOKIE. Not tested: a real iPhone, how the new notes feel or sound to a person (nobody on Claude's side can listen), and a finished song played by hand into the second half of its drop.
 
 ## v4.18.0 automated results (Him and Her)
 

@@ -152,6 +152,9 @@
         }
         if (sec === 'build' && pos === 0) put(0, 3, 4); // hold the riser on the FX lane while the beat carries on
         else if (sec === 'drop' && pos === 0) { put(0, 3); notes[notes.length - 1].drop = true; } // the crash on the drop
+        if (easy && sec === 'drop' && pos % 8 >= 4) { // Rookie, second half of a drop: its own shape (LIFT in js/music.js)
+          O.music.LIFT[half ? 'half' : 'back'][lastOfSec ? 1 : 0].forEach((lane, i) => put(i * 4, lane)); continue;
+        }
         const fill = !easy && !edge && bar === b0 + nb - 1 && nb === 8 && !(sec === 'build'); // the last bar of each 8: a fill across snare and hat
         for (const st of kick) if (!used.has(st) && !(fill && st >= 8)) put(st, 0);
         for (const st of snare) if (!(fill && st >= 8)) put(st, 1);

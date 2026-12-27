@@ -1,5 +1,14 @@
 # ORBIT DJ — Changelog
 
+## v4.18.1 — 2026-12-27 (ROOKIE drops change halfway)
+
+From the daily queue: on ROOKIE a drop was the same bar eight times.
+
+- **The second half of a drop has its own shape on ROOKIE.** Kick, snare, **hat**, snare for three bars, then a snare fill (kick, snare, snare, snare) to close it. In half-time songs, such as Main Stage: kick, hat, snare, **kick**, then a fill. In Bedroom DJ and House Party's old song it starts where the lead melody comes in.
+- **Still one tap a beat.** Nothing falls between the beats; in Bedroom DJ the off-beat kick makes way for the hat in those bars.
+- The guide drums play the new notes too, so ROOKIE still only asks for hits you can hear (js/music.js, `LIFT`, `liftAt`).
+- Quick Play's finished songs get the same shape in drops of 8 bars or more (js/imports.js). House Party's own drop is 4 bars, so it is unchanged. CLUB and HEADLINER are unchanged.
+
 ## v4.18.0 — 2026-12-27 (Him and Her)
 
 Owner: add her new song to ORBIT and to the Live code deck.

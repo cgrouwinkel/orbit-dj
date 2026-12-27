@@ -287,6 +287,30 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
   });
   check('Every career drop opens on the FX crash, no bar is empty, no stacked notes (4 venues x 3 levels)', cd.bad.length === 0, cd.bad.length ? cd.bad : cd.nps);
   check('Landing the drop: THE DROP! callout and a shout from the room', cd.callout === 'THE DROP!' && /RUN IT BACK|AYOOO/.test(cd.shout || ''), cd);
+  // v4.18.1: on Rookie the second half of a drop has its own shape, still one tap a beat, and the guide drums play every note of it
+  const lift = await page.evaluate(async () => {
+    const O = ORBIT, G = O.game, M = O.music, Syn = O.synth, o = { bad: [], shape: {} }, real = Syn.kit, OAC = OfflineAudioContext.prototype, start = OAC.startRendering; let log = [];
+    const row = (n, b, bar) => { const r = Array(16).fill('.'); for (const x of n) if (x.bar === b && !x.finale) r[Math.round((x.t - b * bar) / (bar / 16) - 0.01)] = x.dur ? 'O' : x.drop ? 'X' : 'KSHF'[x.lane]; return r.join(''); };
+    Syn.kit = function (c, d, kit, pad, t, q) { log.push({ pad, t, vel: q && q.vel }); return null; }; OAC.startRendering = () => Promise.resolve(null);
+    const WANT = { back: ['K...S...H...S...', 'K...S...S...S...'], half: ['K...H...S...K...', 'K...H...S...S...'] };
+    try {
+      for (const st of [0, 1, 2, 3]) {
+        const v = G.VENUES[st], bars = G.barsFor(v.bpm), bar = 240 / v.bpm, F = M.buildForm(bars), w = WANT[v.style === 'dubstep' ? 'half' : 'back'], E = M.chartSet(v.style, v.bpm, 0, bars, 'easy', st), N = M.chartSet(v.style, v.bpm, 0, bars, 'normal', st);
+        const X2 = F.filter(X => /^drop/.test(X.sec) && X.pos >= 4); if (X2.length % 4 || !X2.length) o.bad.push(v.name + ': no second half');
+        for (const X of X2) { if (row(E, X.n, bar) !== w[X.last ? 1 : 0]) o.bad.push(v.name + ' bar ' + X.n + ': ' + row(E, X.n, bar)); if (!X.last && row(N, X.n, bar) !== row(N, X.n - X.pos + 1, bar)) o.bad.push(v.name + ': CLUB changed'); }
+        o.shape[v.name] = [row(E, X2[0].n - 1, bar), row(E, X2[0].n, bar), row(E, X2[3].n, bar)];
+        for (const guide of [0.5, 0]) { // guide drums on: each note is heard. Off: only the player's taps fill them
+          log = []; await M.renderOffline(v.style, v.bpm, bars * bar, { form: bars, noBed: true, tail: 0, guide, chartRule: { lvl: 0, single: true, stage: st } });
+          const mine = E.filter(n => X2.some(X => X.n === n.bar)), heard = mine.filter(n => log.some(h => Math.abs(h.t - 0.05 - n.t) < 1e-3 && h.pad === n.pad && h.vel > 0.05)).length;
+          if (heard !== (guide ? mine.length : 0)) o.bad.push(v.name + ' guide ' + guide + ': ' + heard + ' of ' + mine.length + ' heard');
+        }
+      }
+      const on = { low: new Float32Array(4000).fill(1) }, song = style => ({ bpm: 120, first: 0, style, sections: [{ sec: 'drop', bar: 0, bars: 8 }, { sec: 'drop2', bar: 8, bars: 4 }] });
+      for (const [style, w] of [['house', WANT.back], ['trap', WANT.half]]) { const n = O.imports.groove(song(style), on, 0, 12, 'easy'), r = [4, 5, 6, 7].map(b => row(n, b, 2)); if (r.join() !== [w[0], w[0], w[0], w[1]].join() || row(n, 11, 2) === w[1]) o.bad.push('finished song, ' + style + ': ' + r); }
+    } finally { Syn.kit = real; OAC.startRendering = start; }
+    return o;
+  });
+  check('Rookie: the second half of a drop has its own shape and a fill, one tap a beat, every note in the guide drums; CLUB is unchanged', lift.bad.length === 0, lift.bad.length ? lift.bad : lift.shape);
 
   current = 'House Party song';
   const hs = await page.evaluate(async () => {
