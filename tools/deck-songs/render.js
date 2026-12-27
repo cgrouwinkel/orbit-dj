@@ -1,4 +1,4 @@
-/* Renders the four Live code deck songs (songs.js) with the deck's own engine, faster than real time.
+/* Renders the Live code deck songs (songs.js) with the deck's own engine, faster than real time.
    node tools/deck-songs/render.js DECK_DIR OUT_DIR [ids]     then     python3 tools/deck-songs/master.py OUT_DIR [ids]
    DECK_DIR holds the deck's engine.js and kit/ (from the owner's Live code deck; Strudel, AGPL-3.0, so it is not copied into this repo).
    Needs Playwright (NODE_PATH) and Chrome. Writes OUT_DIR/<id>.f32 (stereo, 44.1 kHz, 32-bit float). */

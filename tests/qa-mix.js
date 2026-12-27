@@ -36,7 +36,7 @@ async function newPage(browser, viewport) {
     return out;
   });
   const old = tracks.filter(t => !t.made), made = tracks.filter(t => t.made), ai = made.filter(t => t.made === 'ai'), live = made.filter(t => t.made === 'code');
-  check('The seven rendered tracks, the 17 produced songs and the 4 live-coded songs load and decode', old.length === 7 && ai.length === 17 && live.map(t => t.id).join() === 'firstlight,cloudhopper,paperhearts,slowhaze' && tracks.every(t => t.dur > 95 && t.dur < 140), tracks.map(t => t.id + ' ' + t.dur + 's'));
+  check('The seven rendered tracks, the 17 produced songs and the 5 live-coded songs load and decode', old.length === 7 && ai.length === 17 && live.map(t => t.id).join() === 'firstlight,cloudhopper,paperhearts,slowhaze,himandher' && tracks.every(t => t.dur > 95 && t.dur < 140), tracks.map(t => t.id + ' ' + t.dur + 's'));
   check('Rendered tracks: beat 1 is found after the MP3 padding (0.04–0.12 s in)', old.every(t => t.first > 0.04 && t.first < 0.12), old.map(t => t.first));
   check('Produced songs: beat 1 is at the start of the song (within 0.2 s)', made.every(t => t.first >= 0 && t.first < 0.2), made.map(t => t.first));
   check('Rendered tracks: downbeats in the drums-only mix-in sit on the detected beat grid (within 12 ms on average)', old.every(t => Math.abs(t.gridMs) <= 12), old.map(t => t.id + ' ' + t.gridMs + ' ms (worst ' + t.worstMs + ')'));

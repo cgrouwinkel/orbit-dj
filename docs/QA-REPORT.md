@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.17.0)
+# ORBIT DJ — QA report (v4.18.0)
+
+## v4.18.0 automated results (Him and Her)
+
+Headless Chrome on 2026-12-27: `qa.js` 114 / 114, `qa-v4.js` 61 / 61, `qa-mix.js` 89 / 89, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. The live-coded song check failed on the first render (the breakdown was nearly as loud as the drop, and the second drop rose only 4.6 dB), so the breakdown was made quieter: the drops now start 7.8 and 6.3 dB louder than the bar before. Quick Play: 2.0 / 2.8 / 4.8 notes a second on ROOKIE / CLUB / EXPERT. Not tested: how it sounds to a person, a real iPhone.
 
 ## v4.17.0 automated results (the four Live code deck songs)
 

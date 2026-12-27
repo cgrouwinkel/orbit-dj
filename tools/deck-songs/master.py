@@ -9,7 +9,8 @@ SR=44100
 META={'firstlight':('First Light','house','D major','Trance · chopped voice',4,dict(hi=4.5,air=3.5,low=0)),
  'cloudhopper':('Cloud Hopper','house','E minor','Hard trance · big lead',5,dict(hi=4.5,air=4,low=0)),
  'paperhearts':('Paper Hearts','garage','B minor','Breakbeat · chopped voice',4,dict(hi=3.5,air=3,low=0)),
- 'slowhaze':('Slow Haze','soul','D major','Chill beat · soft bells',2,dict(hi=5,air=5,low=0))}
+ 'slowhaze':('Slow Haze','soul','D major','Chill beat · soft bells',2,dict(hi=5,air=5,low=0)),
+ 'himandher':('Him and Her','house','G# minor','Bouncy garage · two voices',4,dict(hi=2,air=2,low=0))}
 LIFT={'mixin':-1.5,'verse':-1.8,'build':-1.8,'drop':0,'drop2':0.3,'break':-0.5,'mixout':-1.2}
 def shelf(x,db,f0,high=True):
     if not db: return x

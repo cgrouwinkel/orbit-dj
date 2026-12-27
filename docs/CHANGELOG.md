@@ -1,5 +1,13 @@
 # ORBIT DJ — Changelog
 
+## v4.18.0 — 2026-12-27 (Him and Her)
+
+Owner: add her new song to ORBIT and to the Live code deck.
+
+- **New song: Him and Her (129 BPM, G# minor).** Her own live-coded song: a bouncy synth, a deep voice and a high voice that take turns. In Quick Play under LIVE-CODED, on both Mix decks and in Club Night. Library: 29 tracks (17 produced, 5 live-coded, 7 practice beats).
+- **One steady tempo here.** The version in her video changes speed (129, 161, 194 BPM), which a deck cannot beatmatch. In ORBIT it stays at 129 and the three speeds live inside the synth: the riff at 1x in the first drop, at 1x, 1.25x and 1.5x together in the second.
+- Same parts, sounds and notes as the deck's code, arranged with a mix-in, build, drop, breakdown, second drop and mix-out in 64 bars (`tools/deck-songs/songs.js`). No paid generation.
+
 ## v4.17.0 — 2026-12-26 (the four Live code deck songs ORBIT did not have)
 
 Owner: add any songs her live coding app (Live code deck) has that ORBIT does not. The deck has 28; ORBIT had 24 of them.

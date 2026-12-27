@@ -1,4 +1,4 @@
-/* The four practice songs from the Live code deck, arranged as full tracks. Every part is the deck's own code (same notes, sounds and tempo);
+/* Songs from the Live code deck, arranged as full tracks. Every part is the deck's own code (same notes, sounds and tempo);
    what is added is the arrangement: when each part plays, the filter moves, a snare roll and a riser into each drop, and a crash on it. */
 const R = (v, n) => `${v}!${n}`;
 // form: [[section, bars], ...]; on('KEY', {section index: 1}) builds the bar-by-bar switch for a part
@@ -52,4 +52,24 @@ CHORD: note("<[g3,b3,d4,f#4] [b3,d4,f#4] [a3,c#4,e4] [a3,d4,f#4]>").s("[supersaw
 BELL: note("<f#5 ~ d5 ~ a5 ~ ~ e5>*4").s("[sine,triangle]").decay(0.3).sustain(0).delay(0.4).room(0.6).lpf(3500).gain(0.32).orbit(3).mask(${list((s) => /^drop/.test(s) || s === 'break' ? 1 : 0)})
 ` + RISE(list, 0.12) + ROLL(list, 0.35) + CRASH(list, 0.3));
 
-module.exports = { SONGS: [FIRST_LIGHT, CLOUD_HOPPER, PAPER_HEARTS, SLOW_HAZE] };
+// Him and Her: the owner's own song. A deep and a high voice (the Last Bus Home singer, cut and re-pitched) take turns and never sing together.
+// The song in the deck changes speed; a deck track cannot, so this one stays at 129 and the three speeds live inside the synth: the riff at 1x, then 1.25x and 1.5x on top of it.
+const HIM_AND_HER = song('himandher', 129, [['mixin', 8], ['verse', 8], ['build', 4], ['drop', 8], ['verse', 4], ['break', 4], ['build', 4], ['drop2', 16], ['mixout', 8]], ({ list }) => {
+  const drums = (from) => list((s, p, n) => s === 'break' || (s === 'build' && p >= n - 1) || (s === 'mixin' && p < from) || (s === 'mixout' && p >= 8 - from) ? 0 : 1);
+  const cut = list((s, p, n, i) => s === 'mixin' ? lerp(450, 900, p / n) : s === 'verse' ? (i === 1 ? 1800 : 2600) : s === 'build' ? lerp(900, 4000, p / n) : s === 'break' ? 1100 : /^drop/.test(s) ? 3600 : lerp(2400, 450, p / n));
+  const RIFF = 'note("<[g#3 g#4 ~ d#4 ~ g#4 b3 f#4] [g#3 g#4 ~ c#5 ~ b4 g#4 f#4]>")', TAIL = `.s("[square, supersaw]").penv(${list((s, p) => s === 'drop2' && p > 7 ? 24 : 12)}).pdecay(0.05).decay(0.18).sustain(0.1).release(0.04).clip(0.8).lpf(${cut}).room(0.2).orbit(3)`;
+  const voice = (f) => list((s, p, n, i) => f(s, p, i) ? 1 : 0), him = (s, p, i) => (s === 'verse' && i === 1 && p > 3) || (s === 'verse' && i === 4) || s === 'drop' || (s === 'drop2' && p > 3) ? p % 2 === 0 : s === 'break' && p < 2, her = (s, p, i) => (s === 'verse' && i === 1 && p > 3) || (s === 'verse' && i === 4) || s === 'drop' || (s === 'drop2' && p > 3) ? p % 2 === 1 : s === 'break' && p > 1;
+  return `KICK: s("bd*4").bank("RolandTR909").decay(0.24).sustain(0).gain(1.25).duck("2:3:5").duckattack(0.14).mask(${list((s, p, n) => s === 'break' || (s === 'build' && p >= n - 1) ? 0 : 1)})
+CLAP: s("~ cp ~ cp").bank("RolandTR909").lpf(9000).gain(1.2).room(0.15).mask(${drums(2)})
+HATS: s("[~ hh]*4").bank("RolandTR808").speed(0.7).gain(2.6).mask(${drums(1)})
+TICK: s("sh*16").bank("RolandTR808").lpf(8500).gain(1.9).mask(${drums(4)})
+BASS: note("<[g#1 b1 c#2] [g#1 b1 f#1] [e1 g#1 b1] [f#1 c#2 b1]>").add(note("[0, 7, 12]")).struct("x@3 x@3 x@4 x@3 x@3").s("[square, supersaw]").lpf(${cut}).orbit(2).postgain(1.2).mask(${list((s, p) => s === 'mixin' || s === 'build' || s === 'break' || (s === 'mixout' && p > 3) ? 0 : 1)})
+ONE: ${RIFF}${TAIL}.postgain(${list((s) => s === 'drop2' ? 1.9 : s === 'break' ? 1.2 : s === 'build' ? 2.2 : 2.6)}).mask(${list((s, p) => (s === 'mixin' && p < 4) || (s === 'mixout' && p > 5) ? 0 : 1)})
+FAST: ${RIFF}.fast(1.25).pan(0.85)${TAIL}.postgain(${list((s) => s === 'build' ? 1.5 : 1.9)}).mask(${list((s, p) => (s === 'build' && p > 0) || s === 'drop2' ? 1 : 0)})
+FASTER: ${RIFF}.fast(1.5).trans(12).pan(0.15)${TAIL}.postgain(${list((s) => s === 'build' ? 1.2 : 1.7)}).mask(${list((s, p, n, i) => (s === 'build' && i > 4 && p > 1) || s === 'drop2' ? 1 : 0)})
+HIM: s("him").bank(1).loopAt(2).chop(8).clip(0.9).room(0.4).orbit(5).gain(${list((s) => s === 'break' ? 1.05 : 1.45)}).mask(${voice(him)})
+HER: s("her").bank(1).slice(16, "8 9 10 10 8 9 10 [11 11]").clip(0.9).room(0.4).orbit(5).gain(${list((s) => s === 'break' ? 1.05 : 1.45)}).mask(${voice(her)})
+` + RISE(list, 0.12) + ROLL(list, 0.6) + CRASH(list, 0.4);
+});
+
+module.exports = { SONGS: [FIRST_LIGHT, CLOUD_HOPPER, PAPER_HEARTS, SLOW_HAZE, HIM_AND_HER] };

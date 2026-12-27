@@ -39,4 +39,5 @@ Needs the owner first, so not for a daily run: produced songs in the other three
 - 2026-12-25 · v4.16.0 · House Party plays Sunday Crates, with crossfader moves, scratches and a drop on the song's own (asked for in chat, not a nightly item).
 - 2026-12-25 · v4.16.1 · Quick Play drops land on the song's own in Sunday Crates (bar 9) and Last Bus Home (bar 17); loud bars no longer charted as breakdowns; Mix tab names match.
 - 2026-12-26 · v4.17.0 · The four Live code deck songs ORBIT did not have: First Light, Cloud Hopper, Paper Hearts, Slow Haze (asked for in chat, not a nightly item).
+- 2026-12-27 · v4.18.0 · New song: Him and Her, 129 BPM (asked for in chat, not a nightly item).
 - 2026-12-26 · v4.16.2 · Quick Play drops land on the song's own in Hands Up High (bar 29) and Old Photos (bar 33, with a real breakdown before it); the Mix waveform names sections that start between two phrase lines.
