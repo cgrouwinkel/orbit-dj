@@ -329,7 +329,7 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
       if (d === 'easy' && n.some(x => G.moves.some(q => x.t > q.t - 0.04 && x.t < q.t + q.dur - 0.06))) o.bad.push('easy: notes during a mixer move');
       if (d !== 'expert') G.stop();
     }
-    // both sides of the crossfader carry sound, and center is unchanged
+    // both sides of the crossfader carry sound, and center is unchanged (nobody is tapping, so the kicks are missing from the BASS side: v5)
     const buf = new Float32Array(1024), lvl = async x => { E.setControl('xf', x); await wait(250); let s = 0, c = 0; const t = performance.now(); while (performance.now() - t < 1300) { E.nodes.analyser.getFloatTimeDomainData(buf); for (const v of buf) s += v * v; c++; await wait(12); } return Math.round(10 * Math.log10(s / c / 1024)); };
     while (G.songTime() < G.leadIn) await wait(10); o.levels = [await lvl(50), await lvl(0), await lvl(100)]; E.setControl('xf', 50);
     G.pause(); await wait(200); await G.resume(); await wait(500); o.resumed = G.state === 'running' && !!O.music.audio;
@@ -339,7 +339,7 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
     await G.start(); o.again = G.bpm(); G.stop(); const st = G.styleChoice; G.setStyle('soul'); o.old = [G.bpm(), txt('np-song')]; G.setStyle(st); G.setDifficulty('easy'); G.select(0); G.noFail = nf; return o;
   });
   check('House Party plays Sunday Crates: drop on the song\u2019s own, 6 crossfader steps, scratches, a hold, hands free on Rookie', hs.bad.length === 0 && hs.others && /Sunday Crates.*90 BPM/.test(hs.label), hs);
-  check('A finished song answers the crossfader on both sides, survives a pause and saves to the career', hs.levels.every(x => x > -45) && hs.resumed && hs.saved, hs.levels);
+  check('A finished song answers the crossfader on both sides, survives a pause and saves to the career', hs.levels.every(x => x > -54) && hs.resumed && hs.saved, hs.levels);
   check('If the song cannot load the old one fills in, then it is back; SONG \u2192 Soul still plays the old one', JSON.stringify(hs.backup) === '[true,100,"Basement Bounce",false,true]' && hs.again === 90 && JSON.stringify(hs.old) === '[100,"Basement Bounce"]', [hs.backup, hs.again, hs.old]);
 
   current = 'Results tip';

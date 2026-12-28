@@ -1,5 +1,20 @@
 # ORBIT DJ — Changelog
 
+## v5.0.0-preview — 2026-12-28, second round (branch `orbit-5`, not live)
+
+Owner, after trying the preview on her iPhone: Live code opened frozen with no terminal; the game should offer every song from both sites; the hi-hat is "a horrible sound"; and "I want the snare in the sound being played in the game to match and be played at the same time as the user tapping it".
+
+- **Taps play the song's own drums** (js/keys.js). Every finished song now ships its drums on a separate track and a map of its real hits. Each note is a real kick, snare or hat, placed where you hear it. While a note is on the road that one hit is taken out of the song; tap it and you play it back in, miss it and it is missing. Rookie keeps a faint trace of missed hits (GUIDE DRUMS: AUTO); ALWAYS keeps half, OFF none.
+- **Notes sit on the drums, not on the grid.** The songs' drums land up to 20 ms before the beat grid used until now (Old Photos), so notes were that late. Now they match to about a millisecond.
+- **Where a song has no drums, FX notes play the song itself:** it goes dark and the pad opens it up; long notes keep it open while held. The riser sample is gone from finished songs, and so is the buzzer on a miss.
+- **Bluetooth:** past 55 ms of speaker delay a tap cannot sound on the beat, so there the song plays its own hits and a miss silences the next ones.
+- **Hi-hat:** in finished songs it is the song's own hat. In the practice beats and career songs the HAT pad used the kit's open hat at full level (a quarter second, 75% of it above 9 kHz); it is now the closed hat, short, softer and rounded off.
+- **The tutorial lists all 33 songs** (17 produced, 9 live-coded, 7 practice beats), previews the real song from its drop, and runs its drills over that song, with no metronome.
+- **Live code on a phone:** the deck is ready as soon as its page is, not when all its sounds are; it loads ahead when you open Create or Learn; its page is never fully hidden (iPhones freeze hidden pages); and the lesson card sits above the terminal instead of on top of it.
+- **Memory:** ORBIT kept every song it had decoded (about 45 MB each). It now keeps the last three.
+- **For new songs:** `tools/song-drums/separate.py`, then `hits.py`, then `node tests/qa-keys.js`. A song without them still plays, the old way.
+- Size: 46 MB of drum tracks in tracks/drums, loaded one at a time when a song is played.
+
 ## v5.0.0-preview — 2026-12-27 (one ORBIT; branch `orbit-5`, not live)
 
 Owner: make ORBIT the one platform for DJing, production and live-coding music, with every lesson in the same place. Merge the Live code deck in. Built on its own branch; `main` and the live site are unchanged until she approves it.

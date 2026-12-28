@@ -433,7 +433,7 @@
   // Sound for a rhythm-game lane in the current style (so player hits match the song's kit).
   M.laneSound = function (id, lane, song) { const S = STYLES[resolve(id)], el = ['kick', 'snare', 'hat', 'fx'][lane], kit = (song && song.kit) || S.kit, j = padIn(S.kit, kit, S.pads[el]);
     // v5 The hat a player taps (owner: "a horrible sound"): it was the kit's OPEN hat at full level, a quarter-second hiss above 9 kHz. Now the closed one, short, soft and rounded off, like the hats in the finished songs.
-    if (lane === 2) return { kit, pad: 2, vel: 0.62, decay: 0.45, tone: 7000 };
+    if (lane === 2) return { kit, pad: 2, vel: 0.85, decay: 0.45, tone: 7000 };
     return { kit, pad: j < 0 ? S.pads[el] : j, vel: 1 }; };
 
   // Notes for a rhythm set, charted from the style's own drum parts.

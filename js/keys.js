@@ -55,7 +55,7 @@
     const steady = {};
     for (const k of ['K', 'S', 'H']) { const f = (steady[k] = new Uint8Array(D.n)); for (let b0 = 0; b0 < D.bars; b0 += 8) { const nb = Math.min(8, D.bars - b0); let on = 0; const c = new Uint8Array(16); for (let b = b0; b < b0 + nb; b++) { let hit = 0; for (let s = 0; s < 16; s++) if (D[k][b * 16 + s] >= 2) { c[s]++; hit = 1; } on += hit; } for (let b = b0; b < b0 + nb; b++) for (let s = 0; s < 16; s++) if (on && c[s] >= on * 0.5) f[b * 16 + s] = 1; } }
     const real = (k, i) => D[k][i] >= 2 && (steady[k][i] || D[k][i] === 3);
-    let claps = 0; for (let i = 0; i < D.n; i++) claps += D.S[i] >= 2; const clap = claps > D.bars * 0.5;
+    let claps = 0; for (let i = 0; i < D.n; i += 4) claps += D.S[i] >= 2; const clap = claps > D.bars * 0.5;
     const drums = bar => { for (let i = bar * 16; i < bar * 16 + 16; i++) if (D.K[i] >= 2 || D.S[i] >= 2) return true; return false; };
     const end = Math.min(from + bars, D.bars); let quiet = 0;
     for (let bar = from; bar < end; bar++) {
@@ -80,12 +80,18 @@
       const step = easy ? 4 : expert ? 1 : 2, gap = expert ? 0.1 : 0.19;
       for (let s = 0; s < 16; s += step) {
         if (used.has(s)) continue; const i = s0 + s, k = real('K', i), sn = real('S', i);
-        if (s % 2 && !(steady.K[i] || steady.S[i])) continue;
+        if (s % 2 && (!(steady.K[i] || steady.S[i]) || (D.any(i - 1) && time(i) - time(i - 1) < 0.1))) continue;
         if (easy && k && !clap && s % 8 === 4 && pos % 8 >= 4 && real('H', i + 2)) { put(claim(s + 2), 2); continue; } // a song with no clap: trade two of the four kicks for the off-beat hat
+        if (notes.some(x => x.lane !== 3 && x.key.at < time(i) - 1e-4 && time(i) - x.key.at < 0.085)) continue; // a flam is one tap
         if (sn && k && expert) { claim(s); put(i, 0, { double: true }).key.part = 'low'; put(i, 1).key.part = 'high'; } else if (sn) put(claim(s), 1); else if (k) put(claim(s), 0);
       }
       const hats = easy ? false : expert || sec === 'drop' ? !(sec === 'mixout' && bar % 2 === 0) : bar % 2 === 1;
       if (hats) for (let s = 0; s < 16; s += expert && m.bpm <= 100 ? 1 : 2) { const i = s0 + s; if (used.has(s) || !(D.H[i] >= 2 && steady.H[i])) continue; const t = time(i); if (notes.some(x => x.lane !== 3 && Math.abs(x.key.at - t) < gap)) continue; put(claim(s), 2); }
+      if (easy) { // Rookie in a slow or broken beat: hats that fall on the beat, then the off-beat kicks and snares, up to four taps a bar
+        const far = i => !notes.some(x => Math.abs(x.key.at - time(i)) < 0.3);
+        for (let s = 0; s < 16 && used.size < 4; s += 4) if (!used.has(s) && D.H[s0 + s] >= 2 && steady.H[s0 + s] && far(s0 + s)) put(claim(s), 2);
+        if (m.bpm <= 100 || used.size < 2) for (let s = 2; s < 16 && used.size < 4; s += 4) { const i = s0 + s; if (used.has(s) || !(steady.K[i] || steady.S[i]) || !far(i)) continue; if (real('S', i)) put(claim(s), 1); else if (real('K', i)) put(claim(s), 0); }
+      }
       if (easy && !used.size) for (let s = 0; s < 16; s += 2) if (real('S', s0 + s) || real('K', s0 + s)) { put(claim(s), real('S', s0 + s) ? 1 : 0); if (used.size >= 2) break; } // a bar with nothing on the beat still gets its main hit
     }
     notes.sort((a, b) => a.t - b.t || a.lane - b.lane);
