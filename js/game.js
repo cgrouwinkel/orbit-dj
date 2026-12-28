@@ -226,7 +226,7 @@
       if (n.t > now + 0.06) break;
       if (!n.rival || n.done) continue;
       n.done = true; n.hit = true; changed = true;
-      if (E.isRunning()) { const snd = M.laneSound(G.styleFor(), n.lane); Synth.kit(E.ctx, E.nodes.pads, snd.kit, n.pad, G.startAt + n.t, { vel: 0.9 }); }
+      if (E.isRunning()) { const snd = M.laneSound(G.styleFor(), n.lane); Synth.kit(E.ctx, E.nodes.pads, snd.kit, n.pad, G.startAt + n.t, { vel: 0.9 * snd.vel, decay: snd.decay, tone: snd.tone }); }
       // seeded "performance": the rival's skill is the chance of a perfect, otherwise a good or a miss
       const roll = ((n.round * 31 + n.lane * 17 + Math.round(n.t * 1000)) % 100) / 100, sk = B.rival.skill;
       G.rivalScore += roll < sk ? 150 * G.rivalMult() : roll < sk + (1 - sk) * 0.6 ? 65 * G.rivalMult() : 0;
@@ -271,9 +271,9 @@
   // v2.1: notes are charted from the song's own drum parts (see music.js chartAt).
   function makeNotes(stage, level, leadIn) {
     const chartOf = src => { const S0 = M.STYLES[G.styleFor()]; return src.chart(level, leadIn).map(n => Object.assign(n, { pad: S0.pads[['kick', 'snare', 'hat', 'fx'][n.lane]] })); };
-    if (G.custom && G.custom.audio) { G.moves = []; return chartOf(G.custom); }
+    if (G.custom && G.custom.audio) { G.moves = []; return G.custom.stem ? G.custom.chart(level, leadIn) : chartOf(G.custom); }
     if (G.custom && G.custom.battle) { G.moves = []; return battleNotes(leadIn, G.bpm(), G.custom.battle.stage, level); }
-    const st = G.custom ? 3 : stage, tk = stage === G.stage ? G.track() : null; let notes = tk && tk.onsets ? chartOf(tk) : M.chartSet(G.styleFor(), G.bpm(), leadIn, G.form(), level, st, G.songCfg());
+    const st = G.custom ? 3 : stage, tk = stage === G.stage ? G.track() : null; let notes = tk && tk.stem ? tk.chart(level, leadIn) : tk && tk.onsets ? chartOf(tk) : M.chartSet(G.styleFor(), G.bpm(), leadIn, G.form(), level, st, G.songCfg());
     G.moves = [];
     if (G.movesOn) {
       const form = M.buildForm(G.form());
@@ -362,8 +362,13 @@
     M.start(Object.assign({ style: G.setStyleLocked, bpm: G.bpm(), origin: G.startAt + G.leadIn, countIn: true, endAt: G.startAt + G.songEnd() - 0.01 }, music));
     holdScreen();
   }
-  const setMusic = () => (G.custom && G.custom.audio ? { mode: 'set', audio: G.custom.audio } : G.track() ? { mode: 'set', audio: G.track().audio } : { mode: 'set', guide: G.guideLevel(), chartRule: chartRule(), form: G.form(), song: G.songCfg() });
-  const drillMusic = () => ({ mode: 'bare', click: true });
+  // v5 A finished song with its drums on a separate track: the pads play the song's own hits (js/keys.js). `src`: { stem, trackId }.
+  const LEAK = { easy: 0.22, normal: 0.08, expert: 0 }; // how much of a hit still sounds when you miss it
+  const keysFor = src => (src && src.stem && O.keys && G.padSound === 'drums' ? { keys: { id: src.trackId, stem: src.stem, notes: G.notes, guide: G.guideMode === 'off' ? 0 : G.guideMode === 'on' ? 0.5 : G.drill ? 0.3 : LEAK[G.difficulty], slow: E.latency() + Math.max(0, E.offsetMs) / 1000 } } : {});
+  G.keys = () => (M.session && M.session.keys) || null; // the play-through in progress, if its pads are the song's drums
+  const setMusic = () => (G.custom && G.custom.audio ? Object.assign({ mode: 'set', audio: G.custom.audio }, keysFor(G.custom)) : G.track() ? Object.assign({ mode: 'set', audio: G.track().audio }, keysFor(G.track())) : { mode: 'set', guide: G.guideLevel(), chartRule: chartRule(), form: G.form(), song: G.songCfg() });
+  // Drills on a finished song play the song itself, from its steadiest bars, instead of a metronome.
+  const drillMusic = () => (G.drill.song ? Object.assign({ mode: 'set', countIn: false, fadeIn: 0.6, audio: G.drill.song.audio }, keysFor(G.drill.song)) : { mode: 'bare', click: true });
 
   G.start = async function () {
     if (O.sampler) O.sampler.stopAll();
@@ -397,9 +402,9 @@
 
   // ---------- tutorial drills ----------
   function drillRun() {
-    const beat = 60 / G.bpm(), half = G.bpm() >= 136 ? 2 : 1, d = G.drill; // 140 BPM songs are half-time: kick on 1, snare on 3
+    const beat = 60 / G.bpm(), d = G.drill, half = (d.song ? O.keys.half(d.song.trackId) : G.bpm() >= 136) ? 2 : 1, leadIn = Math.max(2.7, 4 * beat + 0.3); // half-time songs: kick on 1, snare on 3
     G.bars = d.bars * half;
-    G.notes = d.notes(beat * half, Math.max(2.7, 4 * beat + 0.3)).sort((a, b) => a.t - b.t);
+    G.notes = d.song ? O.keys.drill(d.song.map, leadIn, d.song.from, G.bars, d.id) : d.notes(beat * half, leadIn).sort((a, b) => a.t - b.t);
     const keep = d.id === 'hype' && d.tries ? G.hype : 0; // a charged meter survives a retry
     resetRun();
     G.hype = keep;
@@ -415,8 +420,13 @@
     if (!ok) { O.emit('needs-audio', 'drill'); return false; }
     G.stop(true);
     G.drill = Object.assign({ id, tries: 0 }, DRILLS[id]);
-    await O.assets.ensure(M.assetsFor(G.styleFor()).concat(FX.map(O.assets.fxPath)), G.tutSong ? 6000 : 2500);
-    if (!G.drill || G.drill.id !== id) return false; // tutorial was closed while loading
+    const T = G.tutSong && G.tutSong.track, mine = G.drill;
+    O.emit('loading', true);
+    if (T) try { const P = O.imports.produced(O.decks.track(T)); await Promise.race([P.prepare(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 20000))]);
+      if (P.stem) { const map = { id: T, bpm: P.bpm }, from = O.keys.groove(map, 8, P.bars); mine.song = { trackId: T, stem: P.stem, map, from, audio: { id: T, buffer: P.audio.buffer, gain: P.audio.gain, first: P.audio.first + from * 240 / P.bpm } }; } } catch (e) {}
+    await O.assets.ensure((mine.song ? [] : M.assetsFor(G.styleFor())).concat(FX.map(O.assets.fxPath)), G.tutSong ? 6000 : 2500);
+    O.emit('loading', false);
+    if (G.drill !== mine) return false; // tutorial was closed while loading
     drillRun();
     O.emit('drill', { id, status: 'start' });
     return true;
@@ -486,13 +496,14 @@
     if (G.padSound === 'chops') Synth.chop(c, E.nodes.pads, G.chopBank, lane, t);
     else {
       const snd = M.laneSound(G.state === 'running' && G.setStyleLocked ? G.setStyleLocked : G.styleFor(), lane, G.songCfg());
-      if (G.state === 'running') { const now = G.songTime(); const n = G.notes.find(x => x.lane === lane && Math.abs(x.t - now) < 0.2); if (n && n.pad !== undefined) { snd.pad = n.pad; if (n.kit) snd.kit = n.kit; } }
-      Synth.kit(c, E.nodes.pads, snd.kit, snd.pad, t, { vel: 1 });
+      if (G.state === 'running' && lane !== 2) { const now = G.songTime(); const n = G.notes.find(x => x.lane === lane && Math.abs(x.t - now) < 0.2); if (n && n.pad !== undefined) { snd.pad = n.pad; if (n.kit) snd.kit = n.kit; } }
+      Synth.kit(c, E.nodes.pads, snd.kit, snd.pad, t, { vel: snd.vel, decay: snd.decay, tone: snd.tone });
     }
   };
 
   G.tap = function (lane, perfMs) {
-    G.tapSound(lane);
+    const keys = G.state === 'running' ? G.keys() : null; // the song's own drums: which hit to play depends on the note, so it sounds below
+    if (!keys) G.tapSound(lane);
     O.emit('pad', lane);
     if (G.state !== 'running') return null;
     const now = G.songTime(perfMs), win = G.drill ? DIFFS.easy.window : DIFFS[G.difficulty].window;
@@ -505,6 +516,7 @@
       else if (err <= win && err < bestErr) { best = n; bestErr = err; }
       if (n.t - now > win) break;
     }
+    if (keys) { if (best && best.key) keys.hit(best); else if (!arm) keys.tap(lane); }
     if (!best && arm) { armed = arm; return 'arm'; } // a scratch note: this touch sets the timing, the swipe finishes it
     let kind;
     if (!best) {
@@ -533,7 +545,7 @@
   // ---------- hold notes ----------
   function startHold(n, lane) {
     let snd = null;
-    if (E.isRunning()) {
+    if (E.isRunning() && !(G.keys() && n.key)) { // on a real song the pad opens the song up instead (js/keys.js)
       const buf = O.assets.get(O.assets.fxPath('riser'));
       snd = Synth.oneShot(E.ctx, E.nodes.pads, O.assets.fxPath('riser'), E.ctx.currentTime + 0.005, 0.5);
       if (snd && buf) snd.src.playbackRate.value = O.clamp(buf.duration / n.dur, 0.5, 2.5);
@@ -545,6 +557,7 @@
     const h = G.holding[lane]; if (!h) return;
     delete G.holding[lane];
     if (h.snd && E.ctx) { const t = E.ctx.currentTime; try { h.snd.gain.gain.setTargetAtTime(0, t, complete ? 0.06 : 0.025); h.snd.src.stop(t + 0.3); } catch (e) {} }
+    if (!complete && G.keys()) G.keys().drop(h.n);
     if (complete) { h.n.holdDone = true; G.holdsDone++; crowdMove(CROWD[G.difficulty].hit); } else h.n.dropped = true;
     O.emit('hold', { lane, complete });
   }
@@ -593,7 +606,7 @@
   }
   G.canFail = () => G.difficulty !== 'easy' && !G.drill && !G.noFail && !(G.custom && G.custom.battle); // noFail: test hook only
   function missFx() {
-    if (G.drill || !E.isRunning()) return;
+    if (G.drill || !E.isRunning() || G.keys()) return; // on a real song the missing drum is what you hear
     const t = E.ctx.currentTime;
     if (t - lastMissFx < 0.45) return;
     lastMissFx = t;
@@ -613,7 +626,7 @@
     for (const n of G.notes) {
       if (n.t > now) break;
       if (!n.done && !n.rival && now > n.t + MISS_AFTER) {
-        n.done = true; G.misses++; G.counts.miss++; tally.miss[n.lane]++; G.combo = 0; changed = true;
+        n.done = true; G.misses++; G.counts.miss++; tally.miss[n.lane]++; G.combo = 0; changed = true; if (n.key && G.keys()) G.keys().miss(n);
         if (n.hype !== undefined && G.phrases[n.hype]) G.phrases[n.hype].dead = true;
         crowdMove(-CROWD[G.difficulty].miss); missFx();
         O.emit('judge', { lane: n.lane, kind: 'miss', err: 0 });
@@ -813,7 +826,7 @@
     M.start({ style: G.styleFor(), bpm, origin: t0, mode: kind === 'pads' ? 'bare' : 'demo', endAt: t0 + bar * 4 });
     const at = t0 + bar * 2;
     if (kind === 'pads') {
-      for (let i = 0; i < 8; i++) { const snd = M.laneSound(G.styleFor(), i % 4 === 0 ? 0 : i % 4 === 2 ? 1 : 2); Synth.kit(c, n.pads, snd.kit, snd.pad, at + i * (60 / bpm), { vel: 0.9 }); }
+      for (let i = 0; i < 8; i++) { const snd = M.laneSound(G.styleFor(), i % 4 === 0 ? 0 : i % 4 === 2 ? 1 : 2); Synth.kit(c, n.pads, snd.kit, snd.pad, at + i * (60 / bpm), { vel: 0.9 * snd.vel, decay: snd.decay, tone: snd.tone }); }
     } else if (kind === 'xf') {
       n.melody.gain.setValueAtTime(1, at); n.bass.gain.setValueAtTime(0, at);
       n.melody.gain.setValueAtTime(0, at + bar); n.bass.gain.setValueAtTime(1, at + bar);

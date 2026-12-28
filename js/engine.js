@@ -421,7 +421,7 @@
     const len = buf.duration / s.playbackRate.value, decay = o.decay === undefined ? 1 : o.decay;
     g.gain.setValueAtTime(vel * vel, t);
     if (decay < 0.999) { const end = t + Math.max(0.03, len * decay); g.gain.setTargetAtTime(0, end - 0.02, 0.012); }
-    s.connect(g);
+    if (o.tone) { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = o.tone; lp.Q.value = -3; s.connect(lp); lp.connect(g); } else s.connect(g);
     let out = g;
     if (o.pan) { if (panOK === null) panOK = typeof c.createStereoPanner === 'function'; if (panOK) { const p = c.createStereoPanner(); p.pan.value = o.pan; g.connect(p); out = p; } }
     out.connect(dest);

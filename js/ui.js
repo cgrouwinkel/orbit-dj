@@ -39,6 +39,7 @@
     if (name === 'songs' && O.songs) O.songs.enter();
     if (name === 'code') O.code.enter();
     if (name === 'learn') O.learn.render();
+    if ((modeOf(name) === 'create' || name === 'learn') && !window.ORBIT_STANDALONE) setTimeout(() => O.code.warm(), 400); // Live code is ready before it is tapped
     requestAnimationFrame(() => { resizeCanvases(); wake(); });
   }
   function markView() { // which mode and screen are lit; css/orbit.css shows the matching second row
@@ -1098,11 +1099,11 @@
     { id: 'kick', title: 'PADS: KICK', goal: 'kicks', lanes: [0],
       real: 'The eight rubber pads under each jog wheel. In sampler mode a pad plays its sound the instant you press it.',
       why: 'The kick drum marks the beat. DJs count kicks to find beat 1, and every mix starts from beat 1.',
-      text: 'Notes slide down the lanes. When one lands on the ring, tap the KICK pad (or the lane itself).' },
+      text: 'Notes slide down the lanes. When one lands on the ring, tap the KICK pad (or the lane itself). Your tap plays the song’s own kick.' },
     { id: 'snare', title: 'PADS: SNARE', goal: 'snares', lanes: [1],
       real: 'The next pad in the same bank. Pads sit side by side so two fingers can trade kick and snare. That is finger drumming.',
       why: 'The snare answers the kick. Kick, snare, kick, snare is the count that beatmatching relies on.',
-      text: 'Same move, next lane. Listen for the tick and tap the SNARE pad with it.' },
+      text: 'Same move, next lane. Each tap is the song’s real snare: miss one and the song plays without it.' },
     { id: 'beat', title: 'FULL BEAT + HI-HAT', goal: 'notes', lanes: [0, 1, 2],
       real: 'Three pads in play at once: kick, snare, hi-hat. On real pads this is drumming live over a running track.',
       why: 'Music moves in bars of four beats and phrases of eight bars. DJs time every move to the start of one, so a steady pattern is the core skill.',
@@ -1187,35 +1188,46 @@
   }
   // 1 of 3: the song. Rows preview on tap; nothing moves on until the player confirms.
   let tutPick = null;
-  const tutSongs = () => O.songs.builtin().slice().sort((a, b) => a.bpm - b.bpm);
-  function tutStopPreview() { if (tut.preview) { tut.preview = false; M.stop(); } }
+  // Every song on both sites: the produced ones, the ones from the Live code deck and the practice beats, all with their own drums to play.
+  const tutGroups = () => [['PRODUCED SONGS', O.songs.produced()], ['LIVE-CODED · FROM THE LIVE CODE DECK', O.songs.liveCoded()], ['PRACTICE BEATS · MADE IN CODE', O.songs.beats()]].filter(g => g[1].length);
+  const tutFind = id => { for (const g of tutGroups()) for (const c of g[1]) if (c.id === id) return c; return null; };
+  let tutTimer = 0, tutBusy = '';
+  function tutStopPreview() { clearTimeout(tutTimer); if (tut.preview) { tut.preview = false; M.stop(); } }
   function tutSongRender() {
-    $('#tutsong-list').replaceChildren(...tutSongs().map(c => {
-      const b = document.createElement('button'); b.className = 'track-row' + (tutPick && tutPick.id === c.id ? ' is-on' : '');
-      b.innerHTML = '<b></b><span>' + M.STYLES[c.style].label + ' · ' + c.bpm + ' BPM</span><em>' + (tutPick && tutPick.id === c.id ? (tut.preview ? 'PLAYING' : 'CHOSEN') : c.bpm < 100 ? 'SLOW' : c.bpm < 136 ? 'MEDIUM' : 'FAST') + '</em>';
+    const list = $('#tutsong-list'), top = list.scrollTop, row = c => {
+      const b = document.createElement('button'), on = tutPick && tutPick.id === c.id; b.className = 'track-row' + (on ? ' is-on' : ''); b.dataset.song = c.trackId;
+      b.innerHTML = '<b></b><span>' + M.STYLES[M.resolve(c.style)].label + ' · ' + Math.round(c.bpm) + ' BPM</span><em>' + (tutBusy === c.id ? 'LOADING' : on ? (tut.preview ? 'PLAYING' : 'CHOSEN') : c.bpm < 100 ? 'SLOW' : c.bpm < 136 ? 'MEDIUM' : 'FAST') + '</em>';
       b.firstChild.textContent = c.name;
       b.addEventListener('click', () => tutSongPick(c));
       return b;
-    }));
+    };
+    list.replaceChildren(...tutGroups().flatMap(([name, songs]) => { const h = document.createElement('div'); h.className = 'eyebrow quick-sub'; h.textContent = name + ' · ' + songs.length; return [h, ...songs.map(row)]; }));
+    list.scrollTop = top;
     const go = $('#tutsong-go'); go.disabled = !tutPick; go.querySelector('span').textContent = tutPick ? 'USE THIS SONG' : 'CHOOSE A SONG';
   }
+  // Tap a song to hear it from its drop. The drums the drills need load right behind it.
   async function tutSongPick(c) {
-    tutPick = c; tutStopPreview(); tutSongRender();
+    tutPick = c; tutBusy = c.id; tutStopPreview(); tutSongRender();
+    const still = () => tutPick === c && !$('#ov-tutsong').hidden, T = O.decks.track(c.trackId);
     E.unlock();
-    if (!(await E.ensureRunning())) return; // chosen, just not audible yet; the next tap will play it
+    if (!(await E.ensureRunning())) { if (tutBusy === c.id) { tutBusy = ''; tutSongRender(); } return; } // chosen, just not audible yet; the next tap will play it
     if (G.state === 'running' || G.state === 'paused') G.stop(); G.stopDemo(); if (BP.playing) BP.stop(); O.decks.stopAll();
-    await O.assets.ensure(M.assetsFor(c.style), 8000);
-    if (tutPick !== c || $('#ov-tutsong').hidden) return;
-    const t0 = E.ctx.currentTime + 0.12;
-    M.start({ style: c.style, bpm: c.bpm, origin: t0, mode: 'jam', endAt: t0 + (c.bpm >= 120 ? 8 : 4) * 240 / c.bpm - 0.01 });
+    let r = null; try { r = await O.decks.decode(c.trackId); } catch (e) {}
+    if (tutBusy === c.id) tutBusy = '';
+    if (!still()) return;
+    if (!r) { tutSongRender(); O.toast('Could not load “' + c.name + '”. Check your connection and try again.'); return; }
+    const bar = 240 / c.bpm, drop = (T.sections || []).find(x => /^drop/.test(x.sec) && x.bar + 8 <= T.bars), from = drop ? drop.bar : 0, n = c.bpm >= 120 ? 8 : 4, t0 = E.ctx.currentTime + 0.12;
+    M.start({ style: c.style, bpm: c.bpm, origin: t0, mode: 'jam', endAt: t0 + n * bar - 0.01, fadeIn: 0.05, audio: { id: c.trackId, buffer: r.buf, first: r.first + (T.lead || 0) + from * bar, gain: 0.8 } });
     tut.preview = true; tutSongRender();
+    tutTimer = setTimeout(tutStopPreview, (n * bar + 2) * 1000);
+    if (O.keys.has(c.trackId)) O.keys.load(c.trackId).catch(() => {});
   }
   O.on('music', m => { if (tut.preview && !m.playing) { tut.preview = false; if (!$('#ov-tutsong').hidden) tutSongRender(); } });
   function tutSongOpen() { tutSongRender(); openOverlay('ov-tutsong'); }
   $('#tutsong-go').addEventListener('click', () => {
     if (!tutPick) return;
     tutStopPreview();
-    G.tutSong = { style: tutPick.style, bpm: tutPick.bpm, name: tutPick.name, id: tutPick.id };
+    G.tutSong = { style: tutPick.style, bpm: tutPick.bpm, name: tutPick.name, id: tutPick.id, track: tutPick.trackId };
     closeOverlay('ov-tutsong'); openMap();
   });
   // 3 of 3: each drill opens on a card (what the control is on real gear, why it matters, what to do) and waits.
@@ -1301,7 +1313,7 @@
   $('#intro-skip').addEventListener('click', () => { S.set('orbitV2Intro', true); S.set('orbitV22Tutorial', true); closeOverlay('ov-intro'); });
   $('#tut-play').addEventListener('click', () => {
     closeOverlay('ov-tutdone');
-    const mine = G.tutSong && O.songs.builtin().find(c => c.id === G.tutSong.id);
+    const mine = G.tutSong && tutFind(G.tutSong.id);
     if (mine) G.setCustom(mine); else if (G.stage !== 0) G.select(0); // the song they learned on, as a Quick Play set
     G.setDifficulty('easy');
     G.start();

@@ -2,6 +2,18 @@
 .in-orbit h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* ORBIT's bar already says where you are */
 .reduce-motion #roll{display:none!important}.reduce-motion *{animation:none!important;transition:none!important}
 
+/* On an upright phone a lesson sits above the terminal, so you read the task and see the code at the same time. Tap the code and the card folds into one line. */
+@media(max-width:739px) and (min-height:480px){
+  .in-orbit body[data-tab=learn] #panel{grid-area:task;max-height:min(48vh,330px);margin-bottom:6px;padding:8px 12px 10px;font-size:15px;line-height:1.35}
+  .in-orbit body[data-tab=learn] #task{display:none!important}
+  .in-orbit body[data-tab=learn] #ed{min-height:104px}
+  .in-orbit body[data-tab=learn] .steps{margin-bottom:0}.in-orbit body[data-tab=learn] .steps button{min-height:24px}
+  .in-orbit body[data-tab=learn] #panel h2{font-size:19px}.in-orbit body[data-tab=learn] #panel p{margin-top:4px}
+  .in-orbit body[data-tab=learn] #panel .todo{padding:7px 11px;font-size:15px}
+  .in-orbit body[data-tab=learn] #panel .row{margin-top:8px;gap:6px;flex-wrap:nowrap}.in-orbit body[data-tab=learn] #panel .row button{min-height:40px;padding:0 11px;font-size:14px;white-space:nowrap;flex:1 0 auto}
+  .in-orbit body[data-tab=learn] #ed .cm-content{padding-bottom:14px}
+}
+
 /* On a phone an open lesson card already says what to do, so passing notes do not cover its buttons */
 @media(max-width:739px),(max-height:559px){.in-orbit body.lesson:not(.solo) #msg:not(.bad,.good){display:none}}
 

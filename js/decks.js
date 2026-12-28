@@ -144,7 +144,11 @@
     const T = D.track(id);
     if (T && T.render && !decoded.has(key)) decoded.set(key, T.render().then(analyse).catch(e => { decoded.delete(key); throw e; })); // built in the browser
     if (!decoded.has(key)) decoded.set(key, D.fetchTrack(id).then(ab => new Promise((res, rej) => E.ctx.decodeAudioData(ab.slice(0), res, rej))).then(analyse).catch(e => { decoded.delete(key); throw e; }));
-    return decoded.get(key);
+    const hit = decoded.get(key); decoded.delete(key); decoded.set(key, hit); // newest last
+    // A decoded song is about 45 MB. Keep the last three (a deck holds on to its own), or trying out songs would fill a phone's memory.
+    for (const k of [...decoded.keys()].slice(0, -3)) decoded.delete(k);
+    for (const k of [...bytes.keys()].slice(0, -8)) bytes.delete(k);
+    return hit;
   }
   // Find beat 1 (MP3 decoders add different amounts of leading silence) and build the waveform.
   function analyse(buf) {

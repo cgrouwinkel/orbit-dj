@@ -133,7 +133,9 @@ async function prebake() {
   webaudio.registerZZFXSounds();
   await webaudio.samples(files, 'kit/');
 }
+const ORBIT_OPEN = {}; ORBIT_OPEN.yes = new Promise((go) => { ORBIT_OPEN.go = go; }); if (window.parent === window) ORBIT_OPEN.go();
 const warm = (names) => Promise.all(names.flatMap((n) => Object.values(files[n] || []).map((f) => webaudio.loadBuffer('kit/' + f, ac, n).catch(() => {}))));
+async function warmSlowly(names) { await ORBIT_OPEN.yes; for (const n of names) { await warm([n]); await new Promise((r) => setTimeout(r, 12)); } }
 
 const kinds = new Map(); // how many recordings each of your own sounds holds
 async function addSound(name, buf, keep = true) { // buf: one recording, or a list of chops
@@ -185,7 +187,7 @@ function build(code) {
     typing.of(inputMode(!touch)), straighten,
     cmState.Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => (go(), true) }, { key: 'Mod-.', run: () => (halt(), true) }])),
     EditorView.updateListener.of((u) => { if (u.docChanged) edited(); if (u.docChanged || u.selectionSet) context(); }),
-    EditorView.domEventHandlers({ focus: () => { editing(true); fit(); }, blur: () => setTimeout(fit, 50) }),
+    EditorView.domEventHandlers({ focus: () => { if (state.tab === 'learn') shut(true); editing(true); fit(); }, blur: () => setTimeout(fit, 50) }),
   ]) });
   wide.addEventListener('change', () => { mirror.setLineNumbersDisplayed(wide.matches); mirror.setFontSize(size()); shut(); panel(); });
 }
@@ -421,7 +423,7 @@ function strip() { // on a phone, the current lesson's task sits above the code
 $('task').onclick = (e) => { if (e.target.closest('.x')) return guidance(false); if (!e.target.closest('button')) return; if (state.done.includes(STEPS[state.step].id)) openStep(state.step + 1); else { state.tab = 'learn'; panel(true); } };
 function panel(top) {
   const tab = ['sing', 'guitar', 'voice'].includes(state.tab) ? 'sets' : state.tab; M.drop(state.tab); if (gear && state.tab !== 'guitar') stopGuitar(); if ((mouth || loop || tap) && state.tab !== 'voice') leaveVoice(); for (const b of nav.children) b.setAttribute('aria-expanded', b.dataset.tab === tab);
-  document.body.classList.toggle('solo', !state.tab); // just the code, tracks and faders
+  document.body.classList.toggle('solo', !state.tab); document.body.dataset.tab = state.tab; // just the code, tracks and faders
   if (state.tab !== 'sets' || state.view !== 'songs') hush();
   const p = $('panel'); p.hidden = !state.tab; if (state.tab) p.innerHTML = { learn, sounds, cheats, sets, sing, guitar, voice }[state.tab](); if (top) p.scrollTop = 0;
 }
@@ -495,7 +497,7 @@ function aim() { // put the cursor on the first thing this step changes, and scr
 }
 function openStep(i) {
   state.step = i; state.set = ''; state.tips = true; title(); swept = null; sweptOk = false; dropped = false; muteFrom = null; shown = '';
-  setCode(STEPS[i].start, 'step'); aim(); saveProgress(); saveDraft(); state.tab ||= 'learn'; panel(true); if (touch) editing(true);
+  setCode(STEPS[i].start, 'step'); aim(); saveProgress(); saveDraft(); state.tab ||= 'learn'; panel(true); if (touch && state.tab !== 'learn') editing(true); requestAnimationFrame(() => mirror.editor.requestMeasure());
   if (STEPS[i].cues) { halt(); say('Press Play when you are ready. The cues appear under the bar counter.'); } else if (playing()) go(); else say('Press Play to hear it.');
   if (!playing()) counter(0, false);
 }
@@ -999,13 +1001,17 @@ async function boot(kept = {}) {
   if (!wide.matches) shut(); // phones open on the code
   build(d.code); state.loaded = state.set ? SETS.find((x) => x.name === state.set)?.code ?? '' : STEPS[state.step].start; state.touched = false;
   $('bpm').innerHTML = bpm() + '<small>bpm</small>'; tracks(); panel(); counter(0, false); if (state.tab === 'sing') recall(); if (state.tab === 'guitar') micHere(); if (state.tab === 'voice') recallVoice();
-  await mirror.prebaked; await webaudio.initAudio({ maxPolyphony: touch ? 56 : 128 }); master(); ready = true; button(); if (!local.get('met', false)) { local.set('met', true); say(touch ? 'Press Play. Tap a number, note or sound in the code to change it.' : 'Press Play, or Ctrl Enter. Click a number, note or sound to nudge it.'); } else if (touch) $('msg').className = ''; else say('Ready.');
-  warm([...(state.set === SETS[0].name ? SONG : []), 'bd', 'hh', 'cp', 'gm_synth_bass_2', 'gm_pad_halo', 'breaks165', 'vox']).then(() => warm(Object.keys(files).filter((n) => !songParts.has(n)))); // Orbit songs load when opened
-  restoreSounds().then(() => state.tab === 'sounds' && panel()); connect();
-  self.deck = { mirror, ac, state, query, check, STEPS, SETS, out: () => limit, openStep, playing, code, setCode, go, halt,
+  self.deck = { mirror, ac, state, query, check, STEPS, SETS, out: () => limit, openStep, playing, code, setCode, go, halt, unlock,
+    get sound() { return ready; },
     openTab(id) { state.tab = id; if (id === 'sets') state.view = 'songs'; panel(true); if (id === 'voice') recallVoice(); if (id === 'guitar') micHere(); },
+    enter() { ORBIT_OPEN.go(); this.draw(); },
+    draw() { fit(); mirror.editor.requestMeasure(); try { mirror.editor.measure(); } catch { /* the next frame does it */ } }, // draw now, without waiting for the browser's next frame
     leave() { halt(); hush(); hushAlone(); stopGuitar(); leaveVoice(); M.drop(); $('msg').className = ''; document.activeElement?.blur?.(); return ac.suspend().catch(() => {}); } };
   tellOrbit('ready');
+  await mirror.prebaked; await webaudio.initAudio({ maxPolyphony: touch ? 56 : 128 }); master(); ready = true; button(); if (!local.get('met', false)) { local.set('met', true); say(touch ? 'Press Play. Tap a number, note or sound in the code to change it.' : 'Press Play, or Ctrl Enter. Click a number, note or sound to nudge it.'); } else if (touch) $('msg').className = ''; else say('Ready.');
+  warmSlowly([...(state.set === SETS[0].name ? SONG : []), 'bd', 'hh', 'cp', 'gm_synth_bass_2', 'gm_pad_halo', 'breaks165', 'vox']).then(() => warmSlowly(Object.keys(files).filter((n) => !songParts.has(n)))); // Orbit songs load when opened
+  restoreSounds().then(() => state.tab === 'sounds' && panel()); connect();
+  tellOrbit('sound');
 }
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ code: mirror?.code, step: state.step, set: state.set, tab: state.tab, view: state.view, tips: state.tips }));

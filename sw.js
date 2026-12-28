@@ -2,7 +2,7 @@
    Online you always get the newest deploy; offline you get the last version you played.
    Bump VERSION on every release so old caches are deleted. */
 const VERSION = 'orbit-v5.0.0-preview';
-const CORE = ['./', 'index.html', 'css/orbit.css', 'js/util.js', 'js/sounds-manifest.js', 'js/engine.js', 'js/assets.js', 'js/music.js', 'js/game.js', 'js/scene.js', 'js/midi.js', 'js/tracks-manifest.js', 'js/songs-ai.js', 'art/venue-0.jpg', 'art/venue-1.jpg', 'art/venue-2.jpg', 'art/venue-3.jpg', 'art/aero-venue-0.jpg', 'art/aero-venue-1.jpg', 'art/aero-venue-2.jpg', 'art/aero-venue-3.jpg', 'js/beatpad.js', 'js/decks.js', 'js/school.js', 'js/ui.js', 'js/mixui.js', 'js/songs.js', 'js/night.js', 'js/imports.js', 'js/code.js', 'js/learn.js', 'code/lessons.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+const CORE = ['./', 'index.html', 'css/orbit.css', 'js/util.js', 'js/sounds-manifest.js', 'js/hits.js', 'js/engine.js', 'js/keys.js', 'js/assets.js', 'js/music.js', 'js/game.js', 'js/scene.js', 'js/midi.js', 'js/tracks-manifest.js', 'js/songs-ai.js', 'art/venue-0.jpg', 'art/venue-1.jpg', 'art/venue-2.jpg', 'art/venue-3.jpg', 'art/aero-venue-0.jpg', 'art/aero-venue-1.jpg', 'art/aero-venue-2.jpg', 'art/aero-venue-3.jpg', 'js/beatpad.js', 'js/decks.js', 'js/school.js', 'js/ui.js', 'js/mixui.js', 'js/songs.js', 'js/night.js', 'js/imports.js', 'js/code.js', 'js/learn.js', 'code/lessons.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(CORE)).catch(() => {}));

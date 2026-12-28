@@ -431,7 +431,10 @@
     return p.filter(Boolean);
   };
   // Sound for a rhythm-game lane in the current style (so player hits match the song's kit).
-  M.laneSound = function (id, lane, song) { const S = STYLES[resolve(id)], el = ['kick', 'snare', 'hat', 'fx'][lane], kit = (song && song.kit) || S.kit, j = padIn(S.kit, kit, S.pads[el]); return { kit, pad: j < 0 ? S.pads[el] : j }; };
+  M.laneSound = function (id, lane, song) { const S = STYLES[resolve(id)], el = ['kick', 'snare', 'hat', 'fx'][lane], kit = (song && song.kit) || S.kit, j = padIn(S.kit, kit, S.pads[el]);
+    // v5 The hat a player taps (owner: "a horrible sound"): it was the kit's OPEN hat at full level, a quarter-second hiss above 9 kHz. Now the closed one, short, soft and rounded off, like the hats in the finished songs.
+    if (lane === 2) return { kit, pad: 2, vel: 0.62, decay: 0.45, tone: 7000 };
+    return { kit, pad: j < 0 ? S.pads[el] : j, vel: 1 }; };
 
   // Notes for a rhythm set, charted from the style's own drum parts.
   M.chart = function (id, bpm, leadIn, duration, diff, stage) {
@@ -543,6 +546,7 @@
     if (!s || !E.ctx) return;
     const t = E.ctx.currentTime;
     if (s.bed) { try { s.bed.src.stop(t + 0.05); } catch (e) {} }
+    if (s.keys) s.keys.stop(t + 0.05);
     for (const k of ['melody', 'bass', 'drums', 'fx', 'clean', 'cleanLow']) { try { s[k].gain.cancelScheduledValues(t); s[k].gain.setTargetAtTime(0, t, 0.008); } catch (e) {} }
     setTimeout(() => { for (const k of ['melody', 'bass', 'drums', 'dipM', 'dipB', 'echoOut', 'fx', 'hpM', 'lpM', 'gate', 'hpD', 'lpD', 'airM', 'airD', 'satM', 'satB', 'satD', 'bodyM', 'presM', 'presB', 'presD', 'bodyD', 'clean', 'cleanLow']) { try { s[k].disconnect(); } catch (e) {} } }, 150);
   }
@@ -669,6 +673,7 @@
     const c = E.ctx;
     if (M.session.gen !== E.generation) { M.stop(); return; }
     if (c.state !== 'running') return;
+    if (M.session.keys) M.session.keys.pump();
     const now = c.currentTime, ahead = now + 0.16, unit = M.unit(), swing = STYLES[M.style].swing;
     while (true) {
       const base = M.origin + M.k * unit;
@@ -708,9 +713,15 @@
       const src = c.createBufferSource(), g = c.createGain(), at = M.origin - M.audio.first, t = Math.max(c.currentTime + 0.02, at);
       const ag = M.audio.gain || 1.6; // imports are quiet and unlevelled; produced songs are already at deck level
       src.buffer = M.audio.buffer; g.gain.value = ag; src.connect(g);
+      if (opts.fadeIn) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(ag, t + opts.fadeIn); } // a drill starts in the middle of a song
+      let head = g;
+      if (opts.keys) { // v5: the player plays the song's own drums (js/keys.js)
+        head = c.createBiquadFilter(); head.type = 'lowpass'; head.frequency.value = 20000; head.Q.value = -3.01; g.connect(head);
+        M.session.keys = O.keys.open(c, Object.assign({ first: M.audio.first, origin: M.origin, start: t, offset: Math.max(0, t - at), input: g, lp: head, bpm: M.bpm }, opts.keys));
+      }
       // v4.16 A finished song has no separate layers, so split it at 600 Hz: highs on the MELODY side of the crossfader, lows on the BASS side.
       // Two Butterworth stages each way (Linkwitz-Riley) add back up to a flat response, so in the center it sounds as before.
-      for (const [type, out] of [['highpass', M.session.clean], ['lowpass', M.session.cleanLow]]) { let n = g; for (let i = 0; i < 2; i++) { const f = c.createBiquadFilter(); f.type = type; f.frequency.value = 600; f.Q.value = -3.01; n.connect(f); n = f; } n.connect(out); }
+      for (const [type, out] of [['highpass', M.session.clean], ['lowpass', M.session.cleanLow]]) { let n = head; for (let i = 0; i < 2; i++) { const f = c.createBiquadFilter(); f.type = type; f.frequency.value = 600; f.Q.value = -3.01; n.connect(f); n = f; } n.connect(out); }
       src.start(t, Math.max(0, t - at)); if (M.endAt < Infinity) { g.gain.setValueAtTime(ag, M.endAt + 0.6); g.gain.linearRampToValueAtTime(0, M.endAt + 2); src.stop(M.endAt + 2.1); }
       M.session.bed = { src };
     } else startBed(c, M.session, Math.max(c.currentTime + 0.01, M.origin));

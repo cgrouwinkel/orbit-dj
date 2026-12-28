@@ -1,6 +1,8 @@
 /* ORBIT — Create → Live code. Runs the Live code deck (code/, a Strudel instrument) in a frame of the same site.
  * It keeps its own sound engine, so only one of the two ever plays: ORBIT's rests while this screen is open,
- * and the deck stops and rests when you leave. The frame loads the first time it is needed (about 2 MB of engine).
+ * and the deck stops and rests when you leave. The frame (about 2 MB of engine) starts loading when Create or Learn opens,
+ * so it is there by the time Live code is tapped, and it stays laid out while hidden: an iPhone puts frames that are not on
+ * screen to sleep, and one that wakes late shows an empty terminal until something is tapped.
  * code/ comes from tools/sync_deck.py; do not edit it by hand.
  */
 (function () {
@@ -20,11 +22,19 @@
     clearTimeout(slow); slow = setTimeout(() => { if (!deck) failed(); }, 25000);
   }
   function failed() {
-    if (drawn()) return; // the deck is on screen and explains itself
+    if (drawn()) { wait.hidden = true; return; } // the deck is on screen and explains itself
     loading = false; wait.hidden = false; retry.hidden = false;
     waitText.textContent = window.ORBIT_STANDALONE ? 'Live code needs the full website version of ORBIT.' : 'The code deck did not load. Check your connection.';
   }
-  frame.addEventListener('load', () => { if (!frame.getAttribute('src')) return; if (drawn()) { wait.hidden = true; look(); } else { clearTimeout(slow); failed(); } });
+  frame.addEventListener('load', () => { if (!frame.getAttribute('src')) return; if (drawn()) look(); else { clearTimeout(slow); failed(); } });
+  // Make the browser lay the frame out and paint it now: a one-pixel change of size, and the terminal measured by hand.
+  let nudges = [];
+  function nudge() {
+    if (O.ui.view !== 'code') return;
+    frame.style.height = 'calc(100% - 1px)'; void frame.offsetHeight; if (deck) deck.draw();
+    setTimeout(() => { frame.style.height = ''; void frame.offsetHeight; if (deck) deck.draw(); }, 40);
+  }
+  function wakeFrame() { nudges.forEach(clearTimeout); nudges = [0, 150, 500, 1200, 2500].map(ms => setTimeout(nudge, ms)); }
   retry.addEventListener('click', load);
 
   // the deck speaks up when it is ready and when lesson progress is saved
@@ -32,7 +42,7 @@
     if (e.source !== win() || !e.data || !e.data.orbitDeck) return;
     if (e.data.orbitDeck === 'ready') {
       deck = win().deck; loading = false; clearTimeout(slow); wait.hidden = true;
-      if (O.ui.view !== 'code') deck.leave();
+      if (O.ui.view === 'code') { deck.enter(); wakeFrame(); } else deck.leave();
       queue.splice(0).forEach(fn => fn(deck));
     }
     if (e.data.orbitDeck === 'progress') O.emit('code-progress');
@@ -66,8 +76,9 @@
   O.code = {
     get deck() { return deck; },
     get ready() { return !!deck; },
-    enter() { E.rest(); look(); load(); fit(); },
-    leave() { html.classList.remove('code-typing'); queue = []; if (deck) deck.leave(); },
+    warm: load, // called when Create or Learn opens
+    enter() { E.rest(); look(); load(); fit(); if (deck) { deck.unlock(); deck.enter(); } wakeFrame(); },
+    leave() { html.classList.remove('code-typing'); queue = []; nudges.forEach(clearTimeout); if (deck) deck.leave(); },
     // run something on the deck as soon as it is there
     use(fn) { if (deck) fn(deck); else { queue = [fn]; load(); } },
     openStep(i) { O.ui.showView('code'); O.code.use(d => d.openStep(i)); },

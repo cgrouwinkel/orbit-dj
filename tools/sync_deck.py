@@ -42,11 +42,26 @@ def page(html):
 def app(js):
     # The parent page shrinks the frame when the on-screen keyboard opens, so the deck must not guess its height as well.
     js = swap(js, 'framed = window.parent !== window;', "framed = window.parent !== window && !document.documentElement.classList.contains('in-orbit');", 'framed')
-    # What js/code.js needs: stop everything on the way out, open a lesson or a tab, and hear about progress and playing.
-    js = swap(js, 'self.deck = { mirror, ac, state, query, check, STEPS, SETS, out: () => limit };', """self.deck = { mirror, ac, state, query, check, STEPS, SETS, out: () => limit, openStep, playing, code, setCode, go, halt,
+    # The screen must never wait for the sound engine: hand the deck to ORBIT as soon as the terminal is drawn, then start the sound.
+    # On an iPhone the old order left a lesson queued, and the terminal undrawn, until something inside the deck was tapped.
+    js = swap(js, "  await mirror.prebaked; await webaudio.initAudio(", """  self.deck = { mirror, ac, state, query, check, STEPS, SETS, out: () => limit, openStep, playing, code, setCode, go, halt, unlock,
+    get sound() { return ready; },
     openTab(id) { state.tab = id; if (id === 'sets') state.view = 'songs'; panel(true); if (id === 'voice') recallVoice(); if (id === 'guitar') micHere(); },
+    enter() { ORBIT_OPEN.go(); this.draw(); },
+    draw() { fit(); mirror.editor.requestMeasure(); try { mirror.editor.measure(); } catch { /* the next frame does it */ } }, // draw now, without waiting for the browser's next frame
     leave() { halt(); hush(); hushAlone(); stopGuitar(); leaveVoice(); M.drop(); $('msg').className = ''; document.activeElement?.blur?.(); return ac.suspend().catch(() => {}); } };
-  tellOrbit('ready');""", 'self.deck')
+  tellOrbit('ready');
+  await mirror.prebaked; await webaudio.initAudio(""", 'sound start')
+    js = swap(js, "  self.deck = { mirror, ac, state, query, check, STEPS, SETS, out: () => limit };\n", "  tellOrbit('sound');\n", 'self.deck')
+    # Reading the built-in sounds is heavy on a phone. Wait until Live code is on screen, then take them one at a time so taps still get through.
+    js = swap(js, "const warm = (names) => Promise.all(names.flatMap((n) => Object.values(files[n] || []).map((f) => webaudio.loadBuffer('kit/' + f, ac, n).catch(() => {}))));", """const ORBIT_OPEN = {}; ORBIT_OPEN.yes = new Promise((go) => { ORBIT_OPEN.go = go; }); if (window.parent === window) ORBIT_OPEN.go();
+const warm = (names) => Promise.all(names.flatMap((n) => Object.values(files[n] || []).map((f) => webaudio.loadBuffer('kit/' + f, ac, n).catch(() => {}))));
+async function warmSlowly(names) { await ORBIT_OPEN.yes; for (const n of names) { await warm([n]); await new Promise((r) => setTimeout(r, 12)); } }""", 'warm')
+    js = swap(js, "  warm([...(state.set === SETS[0].name ? SONG : []), 'bd', 'hh', 'cp', 'gm_synth_bass_2', 'gm_pad_halo', 'breaks165', 'vox']).then(() => warm(Object.keys(files).filter((n) => !songParts.has(n))));", "  warmSlowly([...(state.set === SETS[0].name ? SONG : []), 'bd', 'hh', 'cp', 'gm_synth_bass_2', 'gm_pad_halo', 'breaks165', 'vox']).then(() => warmSlowly(Object.keys(files).filter((n) => !songParts.has(n))));", 'first sounds')
+    # Which tab is open, for orbit-skin.css: on a phone the lesson card shares the screen with the terminal instead of covering it.
+    js = swap(js, "  document.body.classList.toggle('solo', !state.tab); // just the code, tracks and faders", "  document.body.classList.toggle('solo', !state.tab); document.body.dataset.tab = state.tab; // just the code, tracks and faders", 'panel')
+    js = swap(js, "    EditorView.domEventHandlers({ focus: () => { editing(true); fit(); }", "    EditorView.domEventHandlers({ focus: () => { if (state.tab === 'learn') shut(true); editing(true); fit(); }", 'focus')
+    js = swap(js, "state.tab ||= 'learn'; panel(true); if (touch) editing(true);", "state.tab ||= 'learn'; panel(true); if (touch && state.tab !== 'learn') editing(true); requestAnimationFrame(() => mirror.editor.requestMeasure());", 'openStep')
     js = swap(js, '/* ---------- state ---------- */\n', """/* ---------- ORBIT ---------- */
 const tellOrbit = (what) => { if (window.parent !== window) window.parent.postMessage({ orbitDeck: what }, location.origin === 'null' ? '*' : location.origin); };
 

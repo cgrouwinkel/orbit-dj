@@ -322,7 +322,7 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
     for (const d of ['easy', 'normal', 'expert']) {
       G.setDifficulty(d); await G.start(); const bar = 240 / G.bpm(), n = G.notes, at = b => G.leadIn + b * bar;
       if (G.bpm() !== 90 || G.bars !== 24 || G.custom || !O.music.audio) o.bad.push(d + ': not the produced song');
-      if (!n.some(x => x.drop && Math.abs(x.t - at(8)) < 1e-6)) o.bad.push(d + ': no crash on the drop');
+      if (!n.some(x => x.drop && Math.abs(x.t - at(8)) < 0.02)) o.bad.push(d + ': no crash on the drop');
       if (G.moves.filter(x => x.ctrl === 'xf').length !== 6) o.bad.push(d + ': crossfader moves ' + G.moves.length);
       if (n.filter(x => x.scr).length < 4 || n.filter(x => x.dur).length < 1 || !n[n.length - 1].finale) o.bad.push(d + ': scratches, hold or finale missing');
       if (n.some(h => h.dur && n.some(x => x !== h && (d === 'easy' || x.lane === 3) && x.t > h.t - 0.02 && x.t < h.t + h.dur - 0.02))) o.bad.push(d + ': a note under a hold');

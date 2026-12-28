@@ -1051,6 +1051,8 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 @media (max-width: 350px) { .logo { font-size: 20px; } .tab { min-width: 48px; } :root[data-view="code"] .subtabs .seg button { padding: 4px 7px; font-size: 11px; } :root[data-view="code"] .tab { padding: 3px 6px; } }
 
 /* Live code: the deck fills the screen under the bar */
+/* never display: none: a frame that is not laid out goes to sleep on an iPhone and wakes up blank */
+.view-code { display: block; visibility: hidden; pointer-events: none; } .view-code.is-active { display: block; visibility: visible; pointer-events: auto; }
 .view-code { padding: 0; } .view-code iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
 .code-wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 20px; background: var(--bg); color: var(--ink); }
 .code-wait b { font: var(--display-style) var(--display-weight) 30px/1 var(--font-display); } .code-wait span { color: var(--muted); font-size: 15px; }

@@ -173,22 +173,29 @@
   };
   // v4.7 produced songs (finished audio shipped with the app): same Quick Play path as an import, audio from the deck library
   const prodCache = new Map();
-  IM.produced = T => ({ id: 'song:' + T.id, name: T.title, style: T.style, sub: T.sub, bpm: T.bpm, rows: null, song: null, produced: true, audio: { id: T.id, first: T.first, gain: 0.8 },
+  // v5: every finished song also ships its drums on their own (tracks/drums) and a list of its real hits, so the pads play the song's own
+  // kick, snare and hat (js/keys.js). If the drums cannot load, the set falls back to IM.groove and the kit's sounds.
+  IM.produced = T => ({ id: 'song:' + T.id, trackId: T.id, stem: null, name: T.title, style: T.style, sub: T.sub, bpm: T.bpm, rows: null, song: null, produced: true, audio: { id: T.id, first: T.first, gain: 0.8 },
     bars: Math.min(T.bars, Math.max(8, Math.round(90 / (240 / T.bpm) / 4) * 4)),
-    prepare: async function () { const r = await D.decode(T.id); let on = prodCache.get(T.id); if (!on) { on = IM.analyse(r.buf).onsets; prodCache.set(T.id, on); }
-      this.audio.buffer = r.buf; this.audio.first = r.first + (T.lead || 0); this.onsets = on; },
-    chart: function (diff, leadIn) { return IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style, backbeat: T.backbeat, sections: T.sections }, this.onsets, leadIn, this.bars, diff); } });
+    prepare: async function () {
+      const [r, stem] = await Promise.all([D.decode(T.id), O.keys && O.keys.has(T.id) ? Promise.race([O.keys.load(T.id), new Promise(res => setTimeout(() => res(null), 25000))]).catch(() => null) : null]);
+      const exact = O.keys && O.keys.has(T.id) ? window.ORBIT_HITS[T.id].first : null, found = r.first + (T.lead || 0);
+      this.audio.buffer = r.buf; this.audio.first = exact !== null && Math.abs(found - exact) < 0.008 ? exact : found; this.stem = stem; // a browser that leaves the MP3's silent lead-in on starts everything later by the same amount
+      if (!stem) { let on = prodCache.get(T.id); if (!on) { on = IM.analyse(r.buf).onsets; prodCache.set(T.id, on); } this.onsets = on; } },
+    chart: function (diff, leadIn) { return this.stem ? O.keys.chart({ id: T.id, bpm: T.bpm, sections: T.sections }, leadIn, this.bars, diff) : IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style, backbeat: T.backbeat, sections: T.sections }, this.onsets, leadIn, this.bars, diff); } });
   // v4.16 A produced song as a career venue's song: about a minute from the top, with the venue's own mixer moves and scratches on it.
   // cfg: { id, form: [[section, bars], ...] } from G.VENUES.
   IM.venue = function (cfg) {
     const T = D.track(cfg.id); if (!T) return null;
     let bar = 0; const rows = cfg.form.map(([sec, bars]) => ({ sec, bars })), sections = rows.map(r => { const x = { sec: r.sec, bar, bars: r.bars }; bar += r.bars; return x; });
     return Object.assign(IM.produced(T), { rows, bars: bar, warm: () => { D.fetchTrack(T.id).catch(() => {}); }, chart: function (diff, leadIn) {
-      const notes = IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style, backbeat: T.backbeat, sections }, this.onsets, leadIn, this.bars, diff);
+      const notes = this.stem ? O.keys.chart({ id: T.id, bpm: T.bpm, sections }, leadIn, this.bars, diff) : IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style, backbeat: T.backbeat, sections }, this.onsets, leadIn, this.bars, diff);
       return diff === 'easy' ? notes.filter(n => !notes.some(h => h.dur && h !== n && n.t > h.t - 0.02 && n.t < h.t + h.dur - 0.02)) : notes; // career Rookie: one thing at a time
     } });
   };
   SG.produced = () => D.TRACKS.filter(T => T.made === 'ai').map(IM.produced);
+  // The practice beats as finished audio (they ship as deck tracks).
+  SG.beats = () => D.TRACKS.filter(T => !T.made || T.made === 'beat').map(IM.produced);
   // v4.17 The songs from the owner's Live code deck: rendered from code, but finished audio like the produced ones, so they play the same way.
   SG.liveCoded = () => D.TRACKS.filter(T => T.made === 'code').map(IM.produced);
 
