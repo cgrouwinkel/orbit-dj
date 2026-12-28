@@ -2,6 +2,9 @@
 .in-orbit h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* ORBIT's bar already says where you are */
 .reduce-motion #roll{display:none!important}.reduce-motion *{animation:none!important;transition:none!important}
 
+/* On a phone an open lesson card already says what to do, so passing notes do not cover its buttons */
+@media(max-width:739px),(max-height:559px){.in-orbit body.lesson:not(.solo) #msg:not(.bad,.good){display:none}}
+
 /* A phone on its side has ORBIT's bar above the deck, so the tracks go in one row that slides */
 @media(max-height:270px) and (min-width:560px){.in-orbit #tracks{display:flex;max-height:none;overflow-x:auto}.in-orbit #tracks button{flex:1 0 auto;padding:0 9px;font-size:13px}.in-orbit #app{--pad:5px}.in-orbit .bar{padding:3px 6px 4px}.in-orbit #play,.in-orbit #stop,.in-orbit .tempo button{min-height:38px}}
 
