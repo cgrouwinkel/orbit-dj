@@ -60,6 +60,25 @@ async function newPage(browser, viewport) {
     return o;
   }, ['sundaycrates', 'lastbus', 'handsuphigh', 'oldphotos']);
   check('Corrected section labels: the drop sits where the song (or its bass) comes back, breaks are quieter, and Quick Play puts its crash there', labels.bad.length === 0, labels.bad.length ? labels.bad : labels.jump);
+  // v4.19.1: a song marked `backbeat` really claps on 2 and 4 (measured, 1.5 to 5 kHz, median over its bars), and Quick Play charts its snare there.
+  const back = await page.evaluate(async () => {
+    const D = ORBIT.decks, o = { bad: [], claps: {}, nps: {} }, half = ['trap', 'dubstep', 'riddim'];
+    for (const T of D.TRACKS.filter(x => x.made && (x.backbeat || half.includes(x.style)))) {
+      const P = ORBIT.imports.produced(T); await P.prepare(); const a = P.audio.buffer.getChannelData(0), sr = P.audio.buffer.sampleRate, u = 15 / T.bpm, hop = Math.round(sr / 200), n = Math.floor(a.length / hop), e = new Float32Array(n), kh = 1 - Math.exp(-2 * Math.PI * 1500 / sr), kl = 1 - Math.exp(-2 * Math.PI * 5000 / sr);
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let j = 0; j < n; j++) { let q = 0; for (let i = j * hop; i < (j + 1) * hop; i++) { x1 += kh * (a[i] - x1); const h = a[i] - x1; x2 += kh * (h - x2); y1 += kl * (h - x2 - y1); y2 += kl * (y1 - y2); q += y2 * y2; } e[j] = Math.sqrt(q / hop); }
+      const hit = (b, st) => { const j = Math.round((P.audio.first + (b * 16 + st) * u) * 200); let v = 0; for (let k = j - 4; k <= j + 6; k++) v = Math.max(v, (e[k] || 0) - Math.min(e[k - 1] || 0, e[k - 2] || 0)); return v; };
+      const groove = []; for (const x of T.sections) if (!/break|build/.test(x.sec)) for (let b = x.bar; b < Math.min(x.bar + x.bars, P.bars); b++) if (b % 8 !== 7) groove.push(b); // the last bar of each 8 is a fill
+      const c = [0, 4, 8, 12].map(st => { const v = groove.map(b => hit(b, st)).sort((x, y) => x - y); return v[v.length >> 1]; }), on24 = Math.min(c[1], c[3]) > 1.4 * Math.max(c[0], c[2]); o.claps[T.id] = c.map(v => Math.round(100 * v / Math.max(...c)));
+      if (on24 !== !!T.backbeat) o.bad.push(T.id + ': the claps do not match the backbeat mark');
+      for (const d of ['easy', 'normal', 'expert']) {
+        const N = P.chart(d, 0); (o.nps[T.id] = o.nps[T.id] || []).push(+(N.length / (P.bars * 16 * u)).toFixed(1));
+        for (const b of groove) { const r = N.filter(x => x.bar === b && x.lane === 1).map(x => Math.round((x.t - b * 16 * u) / u)).join(); if (r !== (T.backbeat ? '4,12' : '8')) o.bad.push(T.id + ' ' + d + ' bar ' + (b + 1) + ': snare on step ' + r); }
+      }
+      if (o.nps[T.id][0] > 2.6) o.bad.push(T.id + ': too busy for Rookie');
+    }
+    return o;
+  });
+  check('Back On Top claps on beats 2 and 4, and Quick Play asks for the snare there at all three levels', back.bad.length === 0 && !!back.claps.backontop, back.bad.length ? back.bad : back);
   // v4.17: the Live code deck's songs. Their sections are exact (the arrangement was written, not measured), so check the sound against them.
   const coded = await page.evaluate(async () => {
     const D = ORBIT.decks, o = { bad: [], jump: {}, nps: {} };

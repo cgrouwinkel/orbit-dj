@@ -1,5 +1,13 @@
 # ORBIT DJ — Changelog
 
+## v4.19.1 — 2026-12-28 (Back On Top's snare is on the clap)
+
+From the daily queue: Quick Play asked for one snare a bar on beat 3, but the song claps on beats 2 and 4.
+
+- **Back On Top's snare notes are on beats 2 and 4** at all three levels, where you hear the claps. On ROOKIE the second half of each drop is now kick, snare, hat, snare, with a snare fill at the end.
+- **Only the notes changed.** The song keeps its 808 tap sounds, the Main Stage room, and its BASS tag in Club Night, which a change of style would have taken away. Audio is unchanged.
+- How: a song can carry `"backbeat": true` in `tools/ai-songs/<id>.json`, which overrules the half-time charting of its style (js/imports.js).
+
 ## v4.19.0 — 2026-12-27 (every song on the Live code deck is now in ORBIT)
 
 Owner: include all songs on her Live code deck site that are not in ORBIT. The site lists 33; ORBIT had 29 of them.
