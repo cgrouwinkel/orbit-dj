@@ -37,6 +37,7 @@ The Play tab's crossfader blends layers of one song; the Mix tab is the real two
 | Path | What |
 |---|---|
 | `index.html`, `css/`, `js/`, `icons/`, `sounds/`, `samples/`, `sw.js`, `manifest.webmanifest` | The app. Plain files with no build step; this folder is the website. |
+| `code/` | Create → Live code: the Live code deck, on Strudel (AGPL-3.0-or-later, `code/LICENSE.txt`). Copied in by `tools/sync_deck.py`; only `orbit-skin.css` is edited here |
 | `docs/` | Changelog, QA report, iPhone deploy guide, developer handoff |
 | `tools/make_sounds.py` | Regenerates the sound library (`sounds/`, `js/sounds-manifest.js`) |
 | `tools/build.py` | Builds a Netlify ZIP, a standalone single-file HTML and a source ZIP into `dist/` |

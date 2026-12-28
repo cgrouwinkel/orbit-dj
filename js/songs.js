@@ -166,8 +166,7 @@
   }));
   $('#sg-del').addEventListener('click', () => { const s = current(); if (!s) return; if (!confirm('Delete “' + s.name + '”? This cannot be undone.')) return; stopPreview(); SG.remove(s.id); SG.cur = null; selRow = 0; render(); });
 
-  // ---------- studio switch (beat pad / song builder) ----------
-  $$('#studio-switch button').forEach(b => b.addEventListener('click', () => O.ui.showView(b.dataset.studio)));
+  // ---------- view lifecycle ----------
   SG.enter = function () { render(); };
   SG.leave = function () { stopPreview(); };
 
@@ -184,7 +183,7 @@
     if (SG.imports) SG.imports().forEach(c => m.append(row(c)));
     a.append(el('div', 'eyebrow quick-sub', 'ECHO BATTLES · REPEAT THE RIVAL’S PHRASE'));
     G.RIVALS.forEach((r, i) => a.append(row(G.battle(i))));
-    if (!m.children.length) m.append(el('p', 'note', 'Songs you build in the Studio and audio you import show up here.'));
+    if (!m.children.length) m.append(el('p', 'note', 'Songs you build in Create and audio you import show up here.'));
     $$('#quick-diff button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.diff === G.difficulty)));
   }
   SG.openQuick = function () { renderQuick(); O.ui.openOverlay('ov-quick'); };

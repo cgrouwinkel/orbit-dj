@@ -1,6 +1,8 @@
 /* ORBIT DJ v4 automated QA: song builder, Quick Play, DJ moves, echo battle, intro rules.
    Run: node tests/qa-v4.js http://127.0.0.1:8710   Headless Chrome only; not a substitute for iPhone testing. */
 const { chromium } = require(process.env.PW || 'playwright');
+// v5: screens sit under a mode (DJ, Create, Learn, Setup). Tap the mode, then the screen.
+const nav = async (page, view, how = 'tap') => { const mode = { play: 'dj', mix: 'dj', career: 'dj', pads: 'create', songs: 'create', code: 'create', learn: 'learn', settings: 'setup' }[view]; await page[how]('.tab[data-mode="' + mode + '"]'); const sub = '#subtabs [data-view="' + view + '"]'; if (await page.isVisible(sub)) await page[how](sub); };
 const BASE = (process.argv[2] || 'http://127.0.0.1:8710').replace(/\/$/, '');
 const results = []; let current = '';
 function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok }); console.log((ok ? 'PASS ' : 'FAIL ') + current + ' :: ' + name + (detail !== undefined ? '  [' + (typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 400) + ']' : '')); }
@@ -17,8 +19,8 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
       for (const [k, id, max] of [['xf', 'xf', 100], ['eq', 'low-eq', 150], ['filter', 'filter', 1000]]) { const m = G.activeMove(k, now); if (m && now >= m.t - 0.1) { const el = document.getElementById(id); el.value = Math.round(G.moveTarget(m, now) * max); el.dispatchEvent(new Event('input', { bubbles: true })); } } }, 8); });
 
   current = 'Song builder';
-  await page.tap('[data-view="pads"]'); await page.waitForTimeout(150); await page.tap('[data-studio="songs"]'); await page.waitForTimeout(150);
-  check('Studio tab has a BEAT PAD / SONG BUILDER switch and starts with genre starters', await page.evaluate(() => document.getElementById('view-songs').classList.contains('is-active') && document.querySelectorAll('#sg-starters button').length === 7));
+  await nav(page, 'pads'); await page.waitForTimeout(150); await nav(page, 'songs'); await page.waitForTimeout(150);
+  check('Create has the song builder beside the beat pad, and it starts with genre starters', await page.evaluate(() => document.getElementById('view-songs').classList.contains('is-active') && document.querySelectorAll('#sg-starters button').length === 7));
   await page.tap('#sg-starters [data-style="garage"]'); await page.waitForTimeout(200);
   await page.selectOption('#sg-key', '2'); await page.selectOption('#sg-kit', 'midnight'); await page.selectOption('#sg-bass', 'donk'); await page.tap('#sg-mutes [data-part="vocal"]');
   await page.tap('#sg-add'); await page.tap('#sg-usebeat'); await page.waitForTimeout(150);
@@ -55,7 +57,7 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
   check('The rendered song is mastered to about −13 dBFS RMS like the built-in tracks', Math.abs(deck.rms + 13) < 1.5, deck.rms);
 
   current = 'Quick Play';
-  await page.tap('[data-view="play"]'); await page.waitForTimeout(150); await page.tap('#quick-open'); await page.waitForTimeout(150);
+  await nav(page, 'play'); await page.waitForTimeout(150); await page.tap('#quick-open'); await page.waitForTimeout(150);
   const q = await page.evaluate(() => ({ built: document.querySelectorAll('#quick-built .track-row').length, mine: document.querySelectorAll('#quick-mine .track-row').length }));
   check('Quick Play lists the 17 produced songs, the 5 live-coded songs, the 7 practice beats, 4 echo battles and the player’s own songs', q.built === 33 && q.mine === 1, q);
   // a produced song: finished audio, chart from its own onsets, its own best-score slot
@@ -153,7 +155,7 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
   check('Intro drums are just kick and one hat (no shakers, tambourine or busy tops)', Object.values(intro).every(x => x.pads.every(n => /KICK|HAT|CRASH|IMPACT|RIDE/.test(n)) && x.pads.length <= 3), Object.fromEntries(Object.entries(intro).map(([k, v]) => [k, v.pads.join(',')])));
 
   current = 'Beat challenges';
-  await page.tap('[data-view="pads"]'); await page.waitForTimeout(150); await page.tap('[data-studio="pads"]'); await page.waitForTimeout(200);
+  await nav(page, 'pads'); await page.waitForTimeout(150); await nav(page, 'pads'); await page.waitForTimeout(200);
   const bc = await page.evaluate(async () => {
     const O = ORBIT, SC = O.school, BP = O.beatpad, out = {};
     const before = JSON.stringify(BP.pattern().events), kit0 = BP.kit, bpm0 = BP.bpm;
@@ -173,7 +175,7 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
   check('Quitting a challenge puts the player’s own pattern, kit and tempo back, and the best score is kept', bc.restored && bc.saved && bc.saved.stars === 3 && bc.coach, bc.saved);
 
   current = 'Club night';
-  await page.tap('[data-view="mix"]'); await page.waitForTimeout(200);
+  await nav(page, 'mix'); await page.waitForTimeout(200);
   const nt = await page.evaluate(async () => {
     const O = ORBIT, D = O.decks, SC = O.school, N = O.night, out = {};
     const result = () => new Promise(r => { const off = O.on('gig-result', x => { off(); r(x); }); });

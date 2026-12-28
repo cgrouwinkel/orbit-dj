@@ -1,5 +1,20 @@
 # ORBIT DJ — Changelog
 
+## v5.0.0-preview — 2026-12-27 (one ORBIT; branch `orbit-5`, not live)
+
+Owner: make ORBIT the one platform for DJing, production and live-coding music, with every lesson in the same place. Merge the Live code deck in. Built on its own branch; `main` and the live site are unchanged until she approves it.
+
+- **Three modes in the bar: DJ, Create, Learn** (plus Setup). DJ holds Play, Mix and Career. Create holds the beat pad, the song builder and **Live code**. A second row shows the screens of the mode you are in, and each mode reopens on the screen you last used. During a set the score takes that row's place, so the stage does not move.
+- **Live code is the whole Live code deck** (build 20261227-032311): every song and set, previews, Voice to code, Guitar to code, Sing it yourself. It lives in `code/` and loads the first time it is opened. It keeps its own sound engine; ORBIT's rests while it is open, and the deck stops when you leave.
+- **The deck follows ORBIT's theme.** Cyber Aero is its own look; Grunge Arcade is new (`code/orbit-skin.css`).
+- **Learn** lists every lesson: 15 mixing, 7 beat pad, 13 live code, then gigs, challenges and the guides. It counts what is done and offers the next one. Career's two lesson cards became one link to it. The logo opens Learn.
+- The app tour now describes the new layout (Play, Mix, Make beats, Live code, Learn).
+- On an upright phone the pads shrink a little during a beat pad lesson, so the steps it asks for are on screen.
+- **Updating the deck part:** copy the live deck's files to a folder and run `python3 tools/sync_deck.py FOLDER`. It applies the few changes the deck needs here and stops if the deck changed in one of those places.
+- **License:** the deck runs on Strudel, AGPL-3.0-or-later (`code/LICENSE.txt`). ORBIT itself still has no license file. Settle this before selling it.
+- Tests changed: the old suites open screens through the modes, and the tour check names the new cards. New suite: `tests/qa-one.js`.
+- Not in yet: "Show me how" walkthroughs.
+
 ## v4.18.1 — 2026-12-27 (ROOKIE drops change halfway)
 
 From the daily queue: on ROOKIE a drop was the same bar eight times.

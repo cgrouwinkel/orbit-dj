@@ -2,6 +2,8 @@
    Run: node tests/qa.js http://127.0.0.1:8710   (serve the site folder first)
    Results are desktop-browser automation only; they are not a substitute for iPhone testing. */
 const { chromium } = require(process.env.PW || 'playwright');
+// v5: screens sit under a mode (DJ, Create, Learn, Setup). Tap the mode, then the screen.
+const nav = async (page, view, how = 'tap') => { const mode = { play: 'dj', mix: 'dj', career: 'dj', pads: 'create', songs: 'create', code: 'create', learn: 'learn', settings: 'setup' }[view]; await page[how]('.tab[data-mode="' + mode + '"]'); const sub = '#subtabs [data-view="' + view + '"]'; if (await page.isVisible(sub)) await page[how](sub); };
 const BASE = (process.argv[2] || 'http://127.0.0.1:8710').replace(/\/$/, '');
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 const results = []; let current = '';
@@ -276,7 +278,7 @@ const autoPlay = page => page.evaluate(() => new Promise(res => {
 
   // ---------------------------------------------------------------- beat pad
   current = 'Beat pad';
-  await page.click('[data-view="pads"]');
+  await nav(page, 'pads', 'click');
   const bp = await page.evaluate(async () => {
     const BP = ORBIT.beatpad, M = ORBIT.music, E = ORBIT.engine, wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
     const hits = []; const off = ORBIT.on('bp-hit', h => hits.push(h));
@@ -365,7 +367,7 @@ const autoPlay = page => page.evaluate(() => new Promise(res => {
 
   // ---------------------------------------------------------------- calibration
   current = 'Timing calibration';
-  await page.click('[data-view="settings"]');
+  await nav(page, 'settings', 'click');
   await page.click('#set-calib');
   await page.click('#calib-go');
   const cal = await page.evaluate(async () => { const O_eventTime = ORBIT.eventTime;
@@ -389,7 +391,7 @@ const autoPlay = page => page.evaluate(() => new Promise(res => {
 
   // ---------------------------------------------------------------- briefing + demo
   current = 'Equipment briefing';
-  await page.click('[data-view="career"]');
+  await nav(page, 'career', 'click');
   await page.evaluate(() => localStorage.removeItem('orbitV2Briefed'));
   await page.click('.venue-card[data-v="2"] .btn-start');
   await page.waitForTimeout(200);
@@ -407,7 +409,7 @@ const autoPlay = page => page.evaluate(() => new Promise(res => {
   // ---------------------------------------------------------------- v1 progress carries over
   current = 'Saved progress';
   ({ ctx, page } = await newPage(browser, { seed: { orbitArcadeProgress: JSON.stringify({ 0: { score: 4200, stars: 2 }, 1: { score: 900, stars: 1 } }), orbitArcadeTheme: 'aero' } }));
-  await page.click('[data-view="career"]');
+  await nav(page, 'career', 'click');
   const carry = await page.evaluate(() => ({ stars: document.getElementById('tot-stars').textContent, best: document.getElementById('tot-best').textContent, cls: document.documentElement.className }));
   check('v1 stars and best score appear in Career', carry.stars === '3/12' && /4,?200/.test(carry.best), carry);
   check('v1 theme choice restored before first paint', /theme-aero/.test(carry.cls), carry.cls);
@@ -528,7 +530,7 @@ const autoPlay = page => page.evaluate(() => new Promise(res => {
   ({ ctx, page } = await newPage(browser, { seed: { __tutorial: '1' }, touch: true, viewport: { width: 844, height: 390 } }));
   const tour = await page.evaluate(async () => { const $ = id => document.getElementById(id), o = { open: !$('ov-tour').hidden, introHidden: $('ov-intro').hidden, music: ORBIT.music.playing, names: [] };
     for (let i = 0; i < 5; i++) { o.names.push($('tour-name').textContent); o.last = $('tour-go').textContent.trim(); if (i < 4) $('tour-go').click(); } o.fits = $('ov-tour').querySelector('.sheet').getBoundingClientRect().bottom <= innerHeight + 1; $('tour-go').click(); await new Promise(r => setTimeout(r, 80)); o.closed = $('ov-tour').hidden; o.saved = localStorage.getItem('orbitV47Tour'); return o; });
-  check('First open: the app tour comes first, five cards (Play, Mix, Studio, Career, gear), nothing playing', tour.open && tour.introHidden && !tour.music && tour.names.length === 5 && /PLAY/.test(tour.names[0]) && /MIX/.test(tour.names[1]) && /STUDIO/.test(tour.names[2]) && /CAREER/.test(tour.names[3]) && /CONTROLLER/.test(tour.names[4]) && tour.fits, tour.names);
+  check('First open: the app tour comes first, five cards (Play, Mix, beats, live code, Learn), nothing playing', tour.open && tour.introHidden && !tour.music && tour.names.length === 5 && /PLAY/.test(tour.names[0]) && /MIX/.test(tour.names[1]) && /BEATS/.test(tour.names[2]) && /LIVE CODE/.test(tour.names[3]) && /LEARN/.test(tour.names[4]) && tour.fits, tour.names);
   check('The last card leads a new player to the tutorial welcome, and the tour is remembered', /TUTORIAL/.test(tour.last) && tour.closed && tour.saved === 'true', tour.last);
   check('First open: tutorial welcome follows the tour', await page.evaluate(() => !document.getElementById('ov-intro').hidden && /START TUTORIAL/.test(document.getElementById('intro-play').textContent)));
   await page.tap('#intro-play'); await page.waitForTimeout(2500);

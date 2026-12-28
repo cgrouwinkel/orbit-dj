@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live code · ORBIT</title>
+<meta name="description" content="A practice instrument for DJing with code, in the style of algorave live coding. You edit short lines of Strudel code to build drums, bass and chords, then mute tracks, sweep a filter and time drops against a bar counter. Has 13 guided steps, tap-to-hear sounds, a cheat sheet and saved sets. Code sits in a solid Linux-style terminal with coloured syntax, set in a glossy aqua sky with green hills, bubbles and glass panels. Opens with one song loaded, a bar-by-bar guide to playing it, a panel where you record or load your own singing and have it auto-tuned into the song, and a guitar panel that listens to you play and writes the notes or chords as code. A voice panel cuts your singing or talking into chops to tap like a beat pad. Also known as a Strudel or TidalCycles live coding trainer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f7fca">
+<style>
+/* A solid Linux terminal for the code, set in Orbit's Cyber Aero world: aqua sky, green hills, bubbles, glass, gel buttons. One look in both themes. */
+@font-face{font-family:"Ubuntu Mono";font-weight:400;font-display:swap;src:url(font/ubuntu-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu Mono";font-weight:700;font-display:swap;src:url(font/ubuntu-mono-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--ink:#fff;--soft:#dcf4ff;--navy:#032a4d;--glass:rgba(0,78,118,.78);--glass2:rgba(0,84,100,.82);--line:rgba(255,255,255,.55);--lime:#9dff5a;--aqua:#6ff3ff;--pink:#ff7ad9;--amber:#ffc23d;
+--gel:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.16) 48%,rgba(120,215,255,.08) 52%,rgba(120,215,255,.26));
+--go:linear-gradient(180deg,#f4ffe6 0%,#b9ff7a 28%,#58d83a 52%,#36ab30 100%);--ice:linear-gradient(180deg,#fff,#d3f8ff 46%,#9be9fb 54%,#c9f7ff);
+--code:"Ubuntu Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;--tty:#0c0e0d;--tty2:#2d3130;--tgreen:#8ae234;--ui:ui-rounded,"SF Pro Rounded",Nunito,"Avenir Next",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0f7fca;color:var(--ink);font:16px/1.45 var(--ui);overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button,.file{min-height:44px;padding:0 15px;border:1px solid rgba(255,255,255,.6);border-radius:999px;background:var(--gel),rgba(0,92,140,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 3px 9px rgba(0,40,90,.28);font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+a{color:#fff;font-weight:700}
+code{font-family:var(--code);font-size:1.04em;font-weight:700;color:#fff;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:44px;margin:0;width:100%;cursor:pointer;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(180deg,rgba(0,24,70,.75),rgba(0,60,110,.5));box-shadow:inset 0 1px 3px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.35)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:rgba(0,24,70,.65)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;border:1px solid #fff;background:radial-gradient(circle at 35% 28%,#fff 0 18%,#b9fbff 42%,#29bfe6 100%);box-shadow:0 2px 8px rgba(0,50,110,.5)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:1px solid #fff;background:radial-gradient(circle at 35% 28%,#fff 0 18%,#b9fbff 42%,#29bfe6 100%)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){#roll{display:none!important}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+  // Same look as the rest of ORBIT, set before the first paint. js/code.js in the parent page keeps it in step.
+  (function (h) { var t = null, m = null; try { t = localStorage.getItem('orbitArcadeTheme'); m = localStorage.getItem('orbitV2Motion'); } catch (e) {} h.classList.add('in-orbit', t === 'aero' ? 'theme-aero' : 'theme-grunge'); if (m === '"reduce"') h.classList.add('reduce-motion'); })(document.documentElement);
+</script>
+</head>
+<body>
+<svg id="sky" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="air" x2="0" y2="1"><stop stop-color="#1fa4ea"/><stop offset=".45" stop-color="#4cc3f5"/><stop offset=".78" stop-color="#a9ecfb"/></linearGradient>
+<radialGradient id="sun"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#eaffff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="rib" x2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#d8ffb0" stop-opacity=".1"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#8ff1ff"/><stop offset="1" stop-color="#0f8fd0"/></linearGradient>
+<linearGradient id="h1" x2="0" y2="1"><stop stop-color="#a5ec62"/><stop offset="1" stop-color="#2f9c3c"/></linearGradient>
+<linearGradient id="h2" x2=".25" y2="1"><stop stop-color="#e0ff86"/><stop offset=".35" stop-color="#8ade3f"/><stop offset="1" stop-color="#1f8f2c"/></linearGradient>
+<radialGradient id="bub"><stop offset=".55" stop-color="#fff" stop-opacity=".04"/><stop offset=".88" stop-color="#bff6ff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></radialGradient>
+</defs>
+<rect width="1200" height="800" fill="url(#air)"/><circle cx="905" cy="150" r="330" fill="url(#sun)"/>
+<g fill="#fff"><g transform="translate(180 214) scale(1)" opacity="0.85"><rect x="-78" y="-26" width="156" height="44" rx="22"/><circle cx="-40" cy="-24" r="26"/><circle cx="-4" cy="-38" r="36"/><circle cx="38" cy="-27" r="28"/></g><g transform="translate(700 150) scale(0.75)" opacity="0.6"><rect x="-78" y="-26" width="156" height="44" rx="22"/><circle cx="-40" cy="-24" r="26"/><circle cx="-4" cy="-38" r="36"/><circle cx="38" cy="-27" r="28"/></g><g transform="translate(1085 352) scale(0.85)" opacity="0.5"><rect x="-78" y="-26" width="156" height="44" rx="22"/><circle cx="-40" cy="-24" r="26"/><circle cx="-4" cy="-38" r="36"/><circle cx="38" cy="-27" r="28"/></g></g>
+<path fill="url(#rib)" d="M-40 470C210 300 470 610 760 420S1130 210 1240 250V310C1100 270 960 430 740 520S230 470-40 590z"/><path fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" d="M-40 440C230 280 500 570 780 390S1120 190 1240 215"/>
+<path fill="url(#sea)" d="M0 610C260 590 560 632 1200 596V800H0z"/><path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" d="M0 611C260 591 560 633 1200 597"/>
+<path fill="url(#h1)" d="M560 800C640 640 850 560 1010 588S1180 640 1240 660V800z"/><path fill="url(#h2)" d="M-20 700C140 606 330 610 500 668S860 770 1220 700V800H-20z"/><path fill="none" stroke="#fbffd8" stroke-width="4" stroke-opacity=".85" d="M-20 700C140 606 330 610 500 668S860 770 1220 700"/>
+<g transform="translate(66 372) scale(0.88)"><circle r="50" fill="url(#bub)" stroke="#fff" stroke-opacity=".75" stroke-width="1.4"/><ellipse cx="-19" cy="-24" rx="14" ry="8" transform="rotate(-38 -19 -24)" fill="#fff" fill-opacity=".9"/><path d="M8 40A41 41 0 0 0 40 8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(330 150) scale(0.48)"><circle r="50" fill="url(#bub)" stroke="#fff" stroke-opacity=".75" stroke-width="2.5"/><ellipse cx="-19" cy="-24" rx="14" ry="8" transform="rotate(-38 -19 -24)" fill="#fff" fill-opacity=".9"/><path d="M8 40A41 41 0 0 0 40 8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(512 300) scale(0.3)"><circle r="50" fill="url(#bub)" stroke="#fff" stroke-opacity=".75" stroke-width="4.0"/><ellipse cx="-19" cy="-24" rx="14" ry="8" transform="rotate(-38 -19 -24)" fill="#fff" fill-opacity=".9"/><path d="M8 40A41 41 0 0 0 40 8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(1110 96) scale(0.8)"><circle r="50" fill="url(#bub)" stroke="#fff" stroke-opacity=".75" stroke-width="1.5"/><ellipse cx="-19" cy="-24" rx="14" ry="8" transform="rotate(-38 -19 -24)" fill="#fff" fill-opacity=".9"/><path d="M8 40A41 41 0 0 0 40 8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(1150 470) scale(1.2)"><circle r="50" fill="url(#bub)" stroke="#fff" stroke-opacity=".75" stroke-width="1.2"/><ellipse cx="-19" cy="-24" rx="14" ry="8" transform="rotate(-38 -19 -24)" fill="#fff" fill-opacity=".9"/><path d="M8 40A41 41 0 0 0 40 8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(742 250) scale(0.4)"><circle r="50" fill="url(#bub)" stroke="#fff" stroke-opacity=".75" stroke-width="3.0"/><ellipse cx="-19" cy="-24" rx="14" ry="8" transform="rotate(-38 -19 -24)" fill="#fff" fill-opacity=".9"/><path d="M8 40A41 41 0 0 0 40 8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(980 520) scale(0.52)"><circle r="50" fill="url(#bub)" stroke="#fff" stroke-opacity=".75" stroke-width="2.3"/><ellipse cx="-19" cy="-24" rx="14" ry="8" transform="rotate(-38 -19 -24)" fill="#fff" fill-opacity=".9"/><path d="M8 40A41 41 0 0 0 40 8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(430 560) scale(0.68)"><circle r="50" fill="url(#bub)" stroke="#fff" stroke-opacity=".75" stroke-width="1.8"/><ellipse cx="-19" cy="-24" rx="14" ry="8" transform="rotate(-38 -19 -24)" fill="#fff" fill-opacity=".9"/><path d="M8 40A41 41 0 0 0 40 8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(180 640) scale(0.4)"><circle r="50" fill="url(#bub)" stroke="#fff" stroke-opacity=".75" stroke-width="3.0"/><ellipse cx="-19" cy="-24" rx="14" ry="8" transform="rotate(-38 -19 -24)" fill="#fff" fill-opacity=".9"/><path d="M8 40A41 41 0 0 0 40 8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(620 690) scale(0.56)"><circle r="50" fill="url(#bub)" stroke="#fff" stroke-opacity=".75" stroke-width="2.1"/><ellipse cx="-19" cy="-24" rx="14" ry="8" transform="rotate(-38 -19 -24)" fill="#fff" fill-opacity=".9"/><path d="M8 40A41 41 0 0 0 40 8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/></g>
+</svg>
+<style>
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+header,nav,#panel,#deck{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 30px),linear-gradient(180deg,var(--glass),var(--glass2));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 22px rgba(0,44,96,.28)}
+header{grid-area:top;padding-bottom:4px}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px}
+h1{font-size:20px;font-weight:900;line-height:1.05;margin-right:auto;text-shadow:0 2px 4px rgba(0,40,90,.55)}
+#play{background:var(--go);color:#06300a;border-color:#fff;font-weight:900;min-width:104px;box-shadow:inset 0 1px 0 #fff,inset 0 -6px 10px rgba(0,90,20,.25),0 4px 14px rgba(70,230,90,.45);text-shadow:0 1px 0 rgba(255,255,255,.5)}
+#play.same{background:var(--gel),rgba(0,92,140,.6);color:#fff;border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime),inset 0 1px 0 rgba(255,255,255,.75);text-shadow:none}
+.tempo{display:flex;align-items:center;border:1px solid var(--line);background:rgba(0,52,92,.55);border-radius:999px}
+.tempo button{background:none;border:0;box-shadow:none;padding:0;width:42px;font-size:20px}
+.tempo output{width:58px;text-align:center;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.tempo small{display:block;font-weight:600;font-size:13px;color:var(--soft)}
+#phrase{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:0 12px}
+#phrase i{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;height:14px}
+#phrase b{background:rgba(255,255,255,.22)}
+#phrase i.on b{background:#fff}
+#phrase b.now{background:var(--lime)!important}
+#count{display:flex;justify-content:space-between;gap:12px;padding:4px 12px 4px;font-size:14px;font-weight:600;color:var(--soft)}
+#count strong{color:var(--ink);font-weight:900}
+#where{flex:none;white-space:nowrap}#cue{text-align:right}
+</style>
+<div id="app">
+<header>
+  <div class="bar">
+    <h1>Live code deck</h1>
+    <button id="play" type="button" disabled>Loading</button>
+    <button id="stop" type="button" disabled>Stop</button>
+    <div class="tempo" role="group" aria-label="Tempo"><button id="slower" type="button" aria-label="Slower">−</button><output id="bpm">140<small>bpm</small></output><button id="faster" type="button" aria-label="Faster">+</button></div>
+  </div>
+  <div id="phrase" aria-hidden="true"></div>
+  <div id="count"><span id="where"><strong>Bar 1</strong> of 8</span><span id="cue">Change things when it rolls back to bar 1</span></div>
+</header>
+<style>
+#side{display:contents}
+nav{grid-area:nav}
+#panel{grid-area:side}
+nav{display:flex;gap:4px;padding:6px}
+nav button{flex:1;padding:0 4px;background:none;border-color:transparent;box-shadow:none;color:#fff}
+nav button[aria-expanded=true]{background:var(--ice);color:var(--navy);border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(0,40,90,.3)}
+#panel{padding:8px 14px 14px;overflow-y:auto;overscroll-behavior:contain}
+#panel h2{font-size:22px;font-weight:900;line-height:1.1;text-shadow:0 2px 4px rgba(0,40,90,.45)}
+#panel h3{font-size:16px;font-weight:800;margin:16px 0 6px}
+#panel p{margin-top:8px;max-width:62ch}
+#panel .todo{background:var(--ice);color:var(--navy);padding:11px 14px;border-radius:14px;border:1px solid #fff;margin-top:10px;font-weight:700;box-shadow:0 4px 12px rgba(0,40,90,.25)}
+#panel .todo code{color:inherit}
+#panel .done{background:var(--go);color:#06300a}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.row .main{background:var(--go);color:#06300a;border-color:#fff}
+.steps{display:flex;gap:3px;margin-bottom:8px}
+.steps button{flex:1;min-height:30px;padding:0;background:none;border:0;box-shadow:none;display:grid;place-items:center}
+.steps button::before{content:"";width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.9) 0 16%,rgba(255,255,255,.12) 30%)}
+.steps .got::before{background:radial-gradient(circle at 35% 28%,#fff 0 16%,#b9ff7a 40%,#3fb52f)}
+.steps [aria-current]::before{width:19px;height:19px;background:radial-gradient(circle at 35% 28%,#fff 0 20%,#9df4ff 50%,#22aee0)}
+.pick{display:flex;flex-wrap:wrap;gap:7px}
+.pick button{padding:5px 14px;border-radius:14px;text-align:left;font-weight:600;font-size:14px;color:var(--soft);line-height:1.2}
+.pick code{display:block;font-size:15px}
+.sheet{display:grid}
+.sheet button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;text-align:left;font-weight:600;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.3);box-shadow:none;padding:6px 4px;border-radius:0}
+.set{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.3)}
+.set div{flex:1}.set small{display:block;color:var(--soft);font-size:14px}
+#panel input[type=text]{flex:1 1 150px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:rgba(0,50,86,.6)}
+#panel input::placeholder{color:#cdeaf8;opacity:1}
+.song{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:11px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.3)}
+.song strong{display:block;font-weight:800;line-height:1.2}.song small{display:block;color:var(--soft);font-size:14px;line-height:1.3}.song small b{color:var(--lime);font-weight:800;margin-right:4px}
+.song.live{background:rgba(0,40,72,.45);box-shadow:-8px 0 0 rgba(0,40,72,.45),8px 0 0 rgba(0,40,72,.45);border-bottom-color:transparent}
+.demo{--p:0;position:relative;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.demo i{width:0;height:0;margin-left:4px;border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.live .demo{background:conic-gradient(var(--lime) calc(var(--p)*1turn),rgba(255,255,255,.35) 0);border-color:transparent}
+.live .demo::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#053a5c}
+.live .demo i{position:relative;margin:0;width:14px;height:14px;border:0;border-radius:2px;background:var(--lime)}
+.views{margin:0 0 4px}.views button{flex:1}
+.file{display:inline-flex;align-items:center}
+.file:focus-within{outline:3px solid var(--lime)}
+.seg{margin-top:0}.seg button{padding:0 13px}.seg [aria-pressed=true]{background:var(--ice);color:var(--navy);border-color:#fff}
+#earmsg[hidden],#gtrmsg[hidden],#voxmsg[hidden]{display:none}
+#voxmsg.big,#gtrmsg.big{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.speed{display:grid;grid-template-columns:auto auto;justify-content:space-between;margin-top:12px;font-weight:700}.speed output{font-weight:900;font-variant-numeric:tabular-nums}.speed input{grid-column:1/-1}
+.heard{margin:12px 0 0;padding:10px 12px;border:1px solid #000;border-radius:10px;background:var(--tty);color:var(--tgreen);font:700 16px/1.4 var(--code);white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.row+.seg{margin-top:9px}
+#voxmsg{display:grid;gap:8px}#voxmsg.flash{background:linear-gradient(180deg,#f4ffe6,#b9ff7a 60%,#58d83a)}
+#voxlevel{height:10px;border-radius:5px;background:linear-gradient(90deg,#2aa83a,#9be000 70%,#ffb300) left/calc(var(--v,0)*100%) 100% no-repeat,rgba(3,42,77,.18)}
+.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.pads button{position:relative;min-height:0;height:66px;padding:0;border-radius:14px;border-color:rgba(255,255,255,.85);background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.12) 46%,transparent 52%),var(--c);color:#06284f;touch-action:none;overflow:hidden}
+.pads button:hover{filter:none}.pads button:active{transform:scale(.95)}
+.pads b{position:absolute;left:9px;top:5px;font:700 18px/1 var(--code)}.pads svg{position:absolute;left:8px;right:8px;bottom:7px;width:calc(100% - 16px);height:32px}.pads path{stroke:#06284f;stroke-width:1.7;stroke-linecap:round;fill:none}
+.lit{animation:lit .28s ease-out}@keyframes lit{0%{box-shadow:0 0 0 4px #fff,0 0 22px 6px var(--c)}100%{box-shadow:0 0 0 0 transparent}}
+.fine{font-size:14px;color:var(--soft)}
+#panel p.fine{margin-top:14px}
+</style>
+<div id="task"></div>
+<aside id="side">
+  <nav aria-label="Panels"></nav>
+  <div id="panel"><h2>Drop a kick</h2><p>Loading the sound engine. This takes a few seconds the first time.</p></div>
+</aside>
+<style>
+/* the keyboard: solid keycaps in a solid tray */
+#keys{grid-area:keys;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:5px 6px 6px;background:#1a1d1c;border:1px solid #000;border-radius:10px}
+#keys::-webkit-scrollbar{display:none}
+#keys button{flex:none;min-width:44px;padding:0 13px;font:700 18px var(--code);color:#f1f3ee;text-shadow:none;border:1px solid #0a0b0b;border-bottom-width:4px;border-radius:6px;background:linear-gradient(180deg,#535a57,#3d4340);box-shadow:inset 0 1px 0 #7d8581}
+#keys button:active{transform:translateY(2px)}
+#keys [aria-pressed=true]{background:var(--tgreen);color:#0b1a02;box-shadow:none}
+#nudge{display:flex;flex:none;background:#0c0e0d;color:var(--tgreen);border:1px solid var(--tgreen);border-radius:6px;align-items:center}
+#nudge[hidden]{display:none}
+#nudge button{background:none!important;border:0!important;box-shadow:none!important;color:var(--tgreen)!important;font-size:22px!important}
+#nudge span{font:700 18px var(--code);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the terminal window */
+#ed{grid-area:ed;display:flex!important;flex-direction:column;overflow:hidden;background:var(--tty);border:1px solid #000;border-radius:10px;box-shadow:0 8px 22px rgba(0,30,66,.45)}
+#tty{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;height:26px;padding:0 10px;background:linear-gradient(180deg,#474d4b,var(--tty2));border-bottom:1px solid #000;color:#eef0ec;font:700 15px/1 var(--code);white-space:nowrap}
+#tty span{overflow:hidden;text-overflow:ellipsis}
+#tty i{justify-self:end;display:flex;gap:7px}
+#tty i::before,#tty i::after{content:"";width:12px;height:12px;border-radius:50%;background:#7c8480;box-shadow:0 0 0 1px #1a1d1c}
+#tty i::after{background:#e8582a}
+#ed .cm-editor{flex:1;min-height:0;outline:none;background:var(--tty)}
+#roll{flex:none;order:3;display:none;width:100%;height:66px;border-top:1px solid #3a403d;background:#060707;pointer-events:none}
+#ed .cm-scroller{overflow:auto;line-height:1.4;overscroll-behavior:contain}
+#ed .cm-content{padding:8px 0 40px}
+#ed .cm-line{padding:0 12px}
+#ed .cm-gutters{background:var(--tty);border:0;color:#7f8782}
+#ed .cm-slider input{width:92px!important;height:24px;margin:0 8px 0 2px!important;transform:none!important;vertical-align:middle}
+#ed .cm-slider input::-webkit-slider-runnable-track{background:#4c5350;border-radius:0;box-shadow:none}
+#ed .cm-slider input::-moz-range-track{background:#4c5350;border-radius:0}
+#ed .cm-slider input::-webkit-slider-thumb{width:16px;height:24px;margin-top:-8px;border:0;border-radius:2px;background:var(--tgreen);box-shadow:none}
+#ed .cm-slider input::-moz-range-thumb{width:16px;height:24px;border:0;border-radius:2px;background:var(--tgreen)}
+#ed .cm-content canvas{display:block;max-width:calc(100% - 28px);height:auto!important;margin:0 14px;padding:4px 0}
+#ed>pre{margin:0;padding:8px 12px;font:18px/1.45 var(--code);white-space:pre-wrap}
+#msg{grid-area:ed;align-self:end;z-index:2;margin:8px;padding:9px 16px;border-radius:14px;font-size:15px;font-weight:600;color:#fff;background:#0a4a6e;border:1px solid var(--line);pointer-events:none}
+#msg:not(.hold){display:none}
+#msg code{color:inherit}
+#msg :is(#next,#reload){pointer-events:auto;min-height:40px;margin:-4px 0 -4px 14px;background:var(--ice);color:var(--navy)}
+#msg.bad{background:#fff;color:#7a0f55;border-color:var(--pink)}#msg.good{background:var(--go);color:#06300a;border-color:#fff;font-weight:800}
+</style>
+<div id="keys" role="toolbar" aria-label="Code keys"></div>
+<main id="ed" aria-label="Code"><div id="tty"><b></b><span>dj@deck: ~</span><i></i></div><pre>Loading</pre></main>
+<div id="msg" role="status">Getting the sounds ready.</div>
+<style>
+#deck{grid-area:deck;padding:8px 10px 6px}
+#tracks{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+#tracks::-webkit-scrollbar{display:none}
+#tracks button{--c:var(--lime);flex:none;border-radius:13px;border-color:rgba(255,255,255,.85);background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.14) 47%,transparent 51%),var(--c);color:#06284f;font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+#tracks button:nth-child(6n+2){--c:var(--aqua)}#tracks button:nth-child(6n+3){--c:var(--pink)}#tracks button:nth-child(6n+4){--c:var(--amber)}#tracks button:nth-child(6n+5){--c:#c9b0ff}#tracks button:nth-child(6n+6){--c:#7fe6c8}
+#tracks button[aria-pressed=false]{background:rgba(0,50,86,.6);color:#fff;border-color:rgba(255,255,255,.45);box-shadow:none;text-shadow:none;text-decoration:line-through}
+.faders{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+.faders label{display:grid;grid-template-columns:auto 1fr;font:700 14px var(--code);padding-top:7px}
+.faders output{padding-left:.6ch}
+.faders input{grid-column:1/-1}
+@media(max-width:739px),(max-height:559px){.faders{gap:14px;padding-top:2px}.faders label{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 8px;padding:0;font-size:13px}.faders output{display:none}.faders input{grid-column:auto}}
+#filter{background:linear-gradient(var(--lime),var(--lime)) center/2px 26px no-repeat}
+/* the bar-by-bar guide for a loaded song */
+.cues{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:2px}
+.cues li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;padding:5px 10px;border-radius:10px;border:1px solid transparent}
+.cues b{white-space:nowrap;font-weight:900;font-variant-numeric:tabular-nums}
+.cues .now{background:var(--ice);color:var(--navy);border-color:#fff;font-weight:700}
+.cues .now code{color:inherit}
+@media(min-width:1000px){#ed .cm-slider input{width:130px!important}}
+</style>
+<style>
+/* ---------- layout ----------
+   compact: phones, both ways up. Code first; guides open over it from the tab bar.
+   wide: tablets and computers. Opens on the code alone (.solo); a tab docks its panel beside it.
+    JS uses the same two sizes (see `wide` in app.js). */
+body{position:fixed;inset:0;touch-action:manipulation;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cm-content,input[type=text]{-webkit-user-select:text;user-select:text}
+#app{position:absolute;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);display:grid;padding:max(var(--pad),env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) max(var(--pad),env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left));--pad:8px}
+#task{display:none}
+.touch h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.touch:not(.editing) #keys{display:none}
+#keys .end{background:var(--tgreen);color:#0b1a02;box-shadow:none;position:sticky;right:0;margin-left:auto;outline:6px solid #1a1d1c}
+
+@media(max-width:739px),(max-height:559px){
+  #app{grid-template:auto auto minmax(0,1fr) auto auto auto/minmax(0,1fr);grid-template-areas:"top" "task" "ed" "keys" "deck" "nav"}
+  header,#task,#ed,#keys,#deck{margin-bottom:6px}
+  h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  body:not(.editing) #keys{display:none}
+  .bar{padding:6px 8px 7px}.tempo{margin-left:auto}#phrase{padding:0 10px;gap:5px}#phrase i{height:9px}
+  #count{padding:4px 10px 1px;font-size:13.5px;line-height:17px}.guided:not(.lesson) #count{min-height:39px}#where{flex:none}#cue{text-align:right;text-wrap:pretty}
+  nav{padding:3px;gap:2px;border-radius:16px;box-shadow:none}
+  nav button{min-height:42px;font-size:15px;border-radius:13px}
+  #panel{grid-row:task-start/keys-end;grid-column:1;z-index:3;margin-bottom:6px;padding:14px 14px 20px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,#0b6f9f,#06697b);box-shadow:0 8px 22px rgba(0,44,96,.35)}
+  .lesson #task{grid-area:task;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;border:1px solid #fff;background:var(--ice);color:var(--navy);font-size:15px;line-height:1.28;font-weight:700}
+  #task code{color:inherit}#task span{flex:1}#task button{flex:none;min-height:40px;padding:0 13px;background:#0a5f8c;border-color:#0a5f8c;color:#fff;box-shadow:none;font-size:15px}
+  #task.done{background:var(--go);color:#06300a}#task.done button{background:#06300a;border-color:#06300a}#task .x,#task.done .x{background:none;border:0;color:inherit;padding:0 8px;margin-left:-6px;font-size:22px}
+  #ed .cm-content{padding:6px 0 56px}#ed .cm-line{padding:0 10px}
+  #deck{padding:7px 8px 4px}#tracks{gap:5px;padding:0}
+  #tracks button{flex:1 0 auto;min-width:0;padding:0 7px;font-size:15px}
+  #msg{z-index:4}
+  .badge #app{padding-bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + 48px)}
+}
+@media(max-width:398px){#tracks{gap:4px}#tracks button{padding:0 5px;font-size:14px}nav button{font-size:14px}}
+@media(max-width:739px) and (max-height:620px){.editing nav{display:none}}
+/* phone on its side: controls in a rail, code gets the full height */
+@media(max-height:559px) and (min-width:560px){
+  #app{grid-template:auto minmax(0,1fr) auto auto/minmax(270px,300px) minmax(0,1fr);grid-template-areas:"top ed" ". ed" "deck ed" "nav ed";column-gap:8px}
+  .editing #app{grid-template-areas:"top ed" ". ed" "deck ed" "nav keys"}
+  .bar{padding:5px 6px 6px;gap:5px}#play{min-width:82px;padding:0 10px}#stop{padding:0 11px}.tempo button{width:36px}.tempo output{width:46px}
+  #count,.guided:not(.lesson) #count{display:block;font-size:13px;line-height:15.5px;min-height:0;padding-bottom:0}#cue{display:block;text-align:left}.guided #cue{min-height:31px}
+  #panel{grid-area:ed;margin:0}#ed,#keys{margin-bottom:0}.editing #ed{margin-bottom:6px}
+  .lesson #task{grid-area:ed;align-self:start;height:50px;z-index:2;font-size:14px;padding:4px 6px 4px 12px;overflow:hidden}.lesson #ed{margin-top:56px}
+  #tracks{display:grid;grid-template-columns:repeat(3,1fr);overflow:auto;max-height:81px}#tracks button{min-height:38px;min-width:0}
+  .faders label{grid-template-columns:1fr;gap:0}.faders label input{height:30px}
+  .faders{gap:12px}nav button{min-height:36px;font-size:13px}
+  .badge #app{padding-bottom:max(var(--pad),env(safe-area-inset-bottom))}.badge #keys{margin-right:190px}
+}
+@media(min-width:740px) and (min-height:560px){
+  #app{--pad:12px;gap:10px;grid-template:auto auto minmax(160px,1fr) auto auto auto/minmax(300px,36%) minmax(0,1fr);grid-template-areas:"top top" "side keys" "side ed" "side msg" "side deck" "nav nav"}
+  .solo #app{grid-template:auto auto minmax(160px,1fr) auto auto auto/minmax(0,1fr);grid-template-areas:"top" "keys" "ed" "msg" "deck" "nav"}
+  /* one-line header */
+  header{display:grid;grid-template:1fr auto/auto minmax(0,1fr);padding:0}h1{font-size:24px;margin-right:12px;white-space:nowrap}.bar{grid-row:1/3;padding:10px 14px;gap:10px}#play{min-width:130px}
+  #phrase{align-self:end;padding:0 16px 0 4px;margin-top:10px}#phrase i{height:18px}#count{font-size:15px;padding:5px 16px 9px 4px}
+  nav{padding:4px;border-radius:17px}nav button{min-height:44px;font-size:16px}
+  #panel{padding:16px 18px 24px;font-size:17px}#panel h2{font-size:28px}
+  body:not(.touch) #msg{display:block;grid-area:msg;margin:0}
+  #deck{padding:10px 14px 8px}
+  #roll{display:block}#tty{height:30px;font-size:16px}
+  .badge nav{margin-right:198px}
+  /* tablets: the message floats over the code */
+  .touch #app{grid-template:auto minmax(0,1fr) auto auto auto/minmax(300px,34%) minmax(0,1fr);grid-template-areas:"top top" "side ed" "side keys" "side deck" "nav nav"}
+  .touch.solo #app{grid-template:auto minmax(0,1fr) auto auto auto/minmax(0,1fr);grid-template-areas:"top" "ed" "keys" "deck" "nav"}
+}
+@media(min-width:740px) and (max-width:1199px) and (min-height:560px){h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* code alone on a wide screen: tracks and faders share one row, so the code gets the height */
+@media(min-width:1000px) and (min-height:560px){
+  .solo #deck{display:grid;grid-template-columns:minmax(0,auto) minmax(380px,1fr);gap:28px;align-items:center;padding:6px 16px 6px 12px}
+  .solo .faders label{padding-top:2px;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:0 10px}.solo .faders output{padding:0;min-width:8ch}.solo #vout{min-width:4ch}.solo .faders input{grid-column:auto}
+}
+@media(min-width:740px) and (min-height:560px) and (max-height:779px){#roll{height:44px}body:not(.touch) #keys{padding:3px 5px 4px}}
+@media(min-width:740px) and (min-height:560px) and (max-height:699px){body:not(.touch) #roll{display:none}}
+/* tablet or window held upright: code across the full width, the open panel underneath */
+@media(min-width:740px) and (max-width:1100px) and (min-height:560px) and (orientation:portrait){
+  #app,.touch #app{grid-template:auto minmax(0,1fr) auto auto minmax(0,auto) auto/minmax(0,1fr);grid-template-areas:"top" "ed" "keys" "deck" "side" "nav"}
+  .solo #app,.touch.solo #app{grid-template:auto minmax(0,1fr) auto auto auto/minmax(0,1fr);grid-template-areas:"top" "ed" "keys" "deck" "nav"}
+  body:not(.touch) #msg{grid-area:ed;align-self:end;margin:8px}body:not(.touch) #msg:not(.hold){display:none}
+  #panel{max-height:34vh}
+  .touch.guided:not(.lesson) #count{min-height:58px}
+}
+/* on-screen keyboard open: just the code, its keys and Update */
+.typing #app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)!important;grid-template-areas:"top" "ed" "keys"!important;padding-bottom:6px!important}
+.typing :is(#side,nav,#panel,#deck,#count,#phrase,#task,#roll){display:none!important}
+.typing #ed{margin-top:0!important}.typing #keys{margin:0!important}
+@media(max-height:559px) and (min-width:560px){.typing header{display:none}}
+</style>
+<section id="deck" aria-label="DJ controls">
+  <div id="tracks" role="group" aria-label="Tracks, tap to mute"></div>
+  <div class="faders">
+    <label for="filter">Filter:<output id="fout">0.50 off</output><input id="filter" type="range" min="-1" max="1" step="0.01" value="0"></label>
+    <label for="vol">Volume:<output id="vout">0.80</output><input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+  </div>
+</section>
+</div>
+<link rel="stylesheet" href="orbit-skin.css">
+<script type="module" src="app.js"></script>
+</body>
+</html>

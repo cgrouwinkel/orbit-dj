@@ -2,6 +2,8 @@
    Run: node tests/qa-mix.js http://127.0.0.1:8710   (serve the repo root first)
    Headless Chrome only; not a substitute for iPhone testing. */
 const { chromium } = require(process.env.PW || 'playwright');
+// v5: screens sit under a mode (DJ, Create, Learn, Setup). Tap the mode, then the screen.
+const nav = async (page, view, how = 'tap') => { const mode = { play: 'dj', mix: 'dj', career: 'dj', pads: 'create', songs: 'create', code: 'create', learn: 'learn', settings: 'setup' }[view]; await page[how]('.tab[data-mode="' + mode + '"]'); const sub = '#subtabs [data-view="' + view + '"]'; if (await page.isVisible(sub)) await page[how](sub); };
 const BASE = (process.argv[2] || 'http://127.0.0.1:8710').replace(/\/$/, '');
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 const results = []; let current = '';
@@ -13,7 +15,7 @@ async function newPage(browser, viewport) {
   page.on('pageerror', e => page._errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') page._errors.push('console: ' + m.text()); });
   await page.goto(BASE + '/index.html'); await page.waitForTimeout(300);
-  await page.tap('[data-view="mix"]'); await page.waitForTimeout(200);
+  await nav(page, 'mix'); await page.waitForTimeout(200);
   await page.evaluate(async () => { ORBIT.engine.unlock(); await ORBIT.engine.ensureRunning(); window.wait = ms => new Promise(r => setTimeout(r, ms)); window.until = (f, ms) => new Promise(r => { const t0 = performance.now(); (function w() { if (f() || performance.now() - t0 > (ms || 8000)) r(!!f()); else setTimeout(w, 30); })(); }); });
   return { ctx, page };
 }
@@ -265,13 +267,13 @@ async function newPage(browser, viewport) {
   await page.tap('#dk-0 .tb-pads'); await page.waitForTimeout(100);
   await page.dispatchEvent('#dk-0 .dj-pad[data-n="0"]', 'pointerdown', { pointerId: 9 }); await page.dispatchEvent('#dk-0 .dj-pad[data-n="0"]', 'pointerup', { pointerId: 9 }); await page.waitForTimeout(150);
   check('Pad 1 stores a hot cue and lights up', await page.evaluate(() => ORBIT.decks.decks[0].hot[0] !== null && document.querySelector('#dk-0 .dj-pad').classList.contains('is-lit')));
-  await page.tap('[data-view="play"]'); await page.waitForTimeout(150);
+  await nav(page, 'play'); await page.waitForTimeout(150);
   check('Leaving the Mix tab stops the decks', await page.evaluate(() => !ORBIT.decks.anyPlaying()));
 
   // ---------------------------------------------------------------- layout
   current = 'Layout';
   for (const vp of [{ n: 'iPhone landscape 844×390', w: 844, h: 390 }, { n: 'iPhone SE landscape 667×375', w: 667, h: 375 }, { n: 'iPhone Pro Max landscape 932×430', w: 932, h: 430 }]) {
-    await page.setViewportSize({ width: vp.w, height: vp.h }); await page.tap('[data-view="mix"]'); await page.waitForTimeout(250);
+    await page.setViewportSize({ width: vp.w, height: vp.h }); await nav(page, 'mix'); await page.waitForTimeout(250);
     const lay = await page.evaluate(() => { const box = s => [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()); const all = box('#view-mix .btn, #view-mix .ctl, #view-mix .jog');
       return { scroll: document.documentElement.scrollHeight > innerHeight + 1, inside: all.every(r => r.left >= -1 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1), minTransport: Math.round(Math.min(...box('.dk-transport .btn').map(r => Math.min(r.width, r.height)))), minKnob: Math.round(Math.min(...box('.mx-col .kn').map(r => Math.min(r.width, r.height)))), jog: Math.round(Math.min(...box('.jog-plate').map(r => r.width))), wave: Math.round(box('#mix-wave')[0].height) }; });
     check(vp.n + ': whole controller on screen, no scrolling', !lay.scroll && lay.inside, lay);
@@ -331,7 +333,7 @@ async function newPage(browser, viewport) {
 
   // ---------------------------------------------------------------- beat-making lessons
   current = 'Beat trainer';
-  await page.tap('[data-view="pads"]'); await page.waitForTimeout(300);
+  await nav(page, 'pads'); await page.waitForTimeout(300);
   const beat = await page.evaluate(async () => {
     const BP = ORBIT.beatpad, SC = ORBIT.school, E = ORBIT.engine, out = {};
     await BP.loadKit();

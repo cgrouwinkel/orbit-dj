@@ -363,19 +363,19 @@
     { id: 'club', name: 'CLUB DECKS', gear: 'Two or more club media players and a club mixer. Pioneer / AlphaTheta CDJ-3000 players with a DJM mixer are the usual booth setup.',
       who: 'UK garage DJs such as DJ EZ and Sammy Virji play on this layout. Skepta and Jammer DJ house on club decks as Más Tiempo.',
       moves: 'Hot-cue juggling, loop rolls, bass swaps, echo out, and the reload (wheel-up).',
-      orbit: 'Mix tab in PRO. PAD FX has BRAKE, SPIN, RELOAD, ECHO OUT and hold-to-kill pads; tap ±10 beside the tempo to widen the range.', go: 'OPEN THE DECKS' },
+      orbit: 'DJ → Mix in PRO. PAD FX has BRAKE, SPIN, RELOAD, ECHO OUT and hold-to-kill pads; tap ±10 beside the tempo to widen the range.', go: 'OPEN THE DECKS' },
     { id: 'groovebox', name: 'PAD GROOVEBOX', gear: 'A standalone 16-pad sampler and sequencer: Native Instruments Maschine+, Akai MPC Live II.',
       who: 'Fred again.. plays chops and drums live on pads: a Maschine+ in his Boiler Room set, and an MPC Live II seen on stage at Glastonbury.',
       moves: 'Finger drumming, chopped vocal and chord pads, note repeat for rolls, switching patterns on the bar.',
-      orbit: 'Studio → Beat pad: 16 pads, NOTE RPT, patterns A to D, REC. This rig loads Garage Chops at 132 BPM with a light swing.', go: 'LOAD THIS RIG' },
+      orbit: 'Create → Beat pad: 16 pads, NOTE RPT, patterns A to D, REC. This rig loads Garage Chops at 132 BPM with a light swing.', go: 'LOAD THIS RIG' },
     { id: 'lofi', name: 'LO-FI SAMPLER', gear: 'Boss SP-303 and Roland SP-404 samplers, Akai MPC 2000XL, Ensoniq ASR-10.',
       who: 'Madlib is known for the SP-303 alongside an MPC 2000XL. Kanye West has worked on an MPC 2000XL and an Ensoniq ASR-10.',
       moves: 'Dusty drums played loose, heavy swing, the whole beat pushed through the sampler’s own effects.',
-      orbit: 'Studio → Beat pad. This rig loads the Dusty Kit at 88 BPM, swing 62, with the VINYL pad effect on (MODES → PAD FX; LO-FI is the harsher one).', go: 'LOAD THIS RIG' },
+      orbit: 'Create → Beat pad. This rig loads the Dusty Kit at 88 BPM, swing 62, with the VINYL pad effect on (MODES → PAD FX; LO-FI is the harsher one).', go: 'LOAD THIS RIG' },
     { id: 'grid', name: 'LAPTOP STEP GRID', gear: 'A step sequencer on a screen: FL Studio’s channel rack. Before that, Music 2000 on a PlayStation.',
       who: 'Metro Boomin produces in FL Studio. Skepta made early beats in Music 2000 and still builds tracks on a laptop.',
       moves: 'Click the drums in step by step: sparse kick, snare on 3, rolling hats, a sliding 808.',
-      orbit: 'Studio → Beat pad → STEPS. This rig loads Midnight 808 at 140 BPM, straight timing. The Song builder arranges full tracks.', go: 'LOAD THIS RIG' }
+      orbit: 'Create → Beat pad → STEPS. This rig loads Midnight 808 at 140 BPM, straight timing. The Song builder arranges full tracks.', go: 'LOAD THIS RIG' }
   ];
   function openRigs() {
     $('#rig-list').replaceChildren(...RIGS.map(r => {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0a0e">
-<meta name="description" content="ORBIT DJ: learn to DJ by playing a rhythm game. Free and open source.">
+<meta name="description" content="ORBIT: DJ, make beats and live-code music, with every lesson in one place.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,6 +25,8 @@
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></symbol>
   <symbol id="i-retry" viewBox="0 0 24 24"><path d="M12 4.5V1.6L7.2 5.8 12 10V7a5 5 0 1 1-5 5H4.4A7.6 7.6 0 1 0 12 4.5z"/></symbol>
   <symbol id="i-pads" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></symbol>
+  <symbol id="i-learn" viewBox="0 0 24 24"><path d="M12 3.2L1 8.6l11 5.4 9-4.4V16h2V8.6zM5 12.6V17c0 1.9 3.3 3.6 7 3.6s7-1.7 7-3.6v-4.4l-7 3.4z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.6 6.2l1.5 1.4L5.8 12l4.3 4.4-1.5 1.4L3 12zM15.4 6.2L21 12l-5.6 5.8-1.5-1.4 4.3-4.4-4.3-4.4z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.7-5.1 4.6 1.5 6.7L12 17.3l-6.1 3.4 1.5-6.7L2.3 9.4l6.8-.7z"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9v2H4zM17 6h3v2h-3zM13 4h4v6h-4zM4 16h3v2H4zM11 16h9v2h-9zM7 14h4v6H7z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1.2 15h-2.4v-6.5h2.4zm-1.2-8.3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></symbol>
@@ -42,9 +44,12 @@
 
 <div id="app">
   <header class="topbar">
-    <button class="brand" data-view="career" aria-label="ORBIT DJ career map"><span class="logo">ORBIT</span><span class="logo-tag">DJ</span></button>
+    <button class="brand" data-view="learn" aria-label="ORBIT: open Learn"><span class="logo">ORBIT</span></button>
+    <div class="subtabs" id="subtabs">
+      <div class="seg" role="tablist" aria-label="DJ" data-for="dj"><button role="tab" data-view="play">PLAY</button><button role="tab" data-view="mix">MIX</button><button role="tab" data-view="career">CAREER</button></div>
+      <div class="seg" role="tablist" aria-label="Create" data-for="create"><button role="tab" data-view="pads"><span class="st-long">BEAT </span>PAD</button><button role="tab" data-view="songs">SONGS</button><button role="tab" data-view="code"><span class="st-long">LIVE </span>CODE</button></div>
+    </div>
     <div class="nowplaying" aria-live="polite"><span class="np-venue" id="np-venue">VENUE 01 · BEDROOM DJ</span><span class="np-song" id="np-song">The First Groove</span></div>
-    <div class="seg studio-switch" id="studio-switch" role="tablist" aria-label="Studio"><button data-studio="pads">BEAT PAD</button><button data-studio="songs">SONG BUILDER</button></div>
     <div class="hud" aria-label="Score">
       <div class="hud-score"><small>SCORE</small><b id="hud-score">000000</b></div>
       <div class="hud-cell hud-combo"><small>COMBO</small><b id="hud-combo">0</b><em id="hud-mult">×1</em></div>
@@ -52,11 +57,10 @@
       <div class="hud-stars" id="hud-stars" aria-label="0 of 3 stars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div>
     </div>
     <nav class="tabs" role="tablist" aria-label="Sections">
-      <button class="tab is-active" role="tab" aria-selected="true" data-view="play"><svg><use href="#i-play"/></svg><span>Play</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-view="mix"><svg><use href="#i-decks"/></svg><span>Mix</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-view="pads"><svg><use href="#i-pads"/></svg><span>Studio</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-view="career"><svg><use href="#i-star"/></svg><span>Career</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-view="settings"><svg><use href="#i-sliders"/></svg><span>Setup</span></button>
+      <button class="tab is-active" role="tab" aria-selected="true" data-mode="dj"><svg><use href="#i-decks"/></svg><span>DJ</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-mode="create"><svg><use href="#i-pads"/></svg><span>Create</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-mode="learn"><svg><use href="#i-learn"/></svg><span>Learn</span></button>
+      <button class="tab tab-setup" role="tab" aria-selected="false" data-mode="setup" aria-label="Setup"><svg><use href="#i-sliders"/></svg><span>Setup</span></button>
     </nav>
   </header>
 
@@ -91,7 +95,16 @@
       </div>
     </section>
 
-    <!-- STUDIO: song builder -->
+    <!-- LIVE CODE: the Live code deck (code/), loaded the first time it is opened. js/code.js runs it. -->
+    <section class="view view-code" id="view-code" aria-label="Live code">
+      <iframe id="code-frame" title="Live code" allow="microphone; autoplay; clipboard-write; clipboard-read"></iframe>
+      <div class="code-wait" id="code-wait" role="status"><b>LIVE CODE</b><span id="code-wait-text">Getting the code deck ready.</span><button class="btn" id="code-retry" hidden>TRY AGAIN</button></div>
+    </section>
+
+    <!-- LEARN: every lesson in one place. js/learn.js fills it. -->
+    <section class="view view-learn scroll" id="view-learn" aria-label="Learn"></section>
+
+    <!-- CREATE: song builder -->
     <section class="view view-songs" id="view-songs" aria-label="Song builder">
       <div class="sg-col sg-side">
         <div class="eyebrow">MY SONGS</div>
@@ -322,10 +335,7 @@
         </div>
       </div>
       <div class="venue-grid" id="venue-grid"></div>
-      <div class="school-strip">
-        <div class="school-card"><div class="eyebrow">MIX TAB</div><h3>DJ SCHOOL</h3><p>Two decks and a mixer. A lesson for every control, then scored transitions.</p><div class="school-stat" id="car-mix"></div><button class="btn" id="car-mix-go">OPEN LESSONS + GIGS</button></div>
-        <div class="school-card"><div class="eyebrow">BEATS TAB</div><h3>BEAT TRAINER</h3><p>Program a beat, drum it by hand, record, roll and arrange.</p><div class="school-stat" id="car-beat"></div><button class="btn" id="car-beat-go">OPEN TRAINER</button></div>
-      </div>
+      <div class="career-learn"><p><b>STUCK ON A VENUE?</b> Every lesson is in one place now: mixing, beat pad and live code.</p><button class="btn" data-view="learn">OPEN LEARN</button></div>
       <div class="career-foot">
         <div class="tip"><b>HOW TO PLAY</b>Notes fall down four lanes. They are the song’s real kick, snare, hat and FX hits, so tap the lane or its pad as each note crosses the line. Keys: F J K L, Space to start/pause, 1–8 for beat pads.</div>
         <div class="tip"><b>HOW YOU’RE GRADED</b>Rhythm accuracy gives up to 700 points and equipment tasks up to 300. Grades: S 900+, A 750+, B 550+, C 350+.</div>
@@ -558,8 +568,8 @@
         <li><b>Crowd meter</b> (left of the lanes): hits fill it, misses drain it. On Club and Headliner an empty meter ends the set. Rookie never fails.</li>
         <li><b>Multiplier</b>: every 8 hits in a row adds ×1, up to ×4. A miss resets it.</li>
         <li><b>HYPE</b>: charge it with glowing runs, fire it for double points.</li>
-        <li><b>Mix tab</b>: the full two-deck controller from the map, with lessons for every control. <b>Studio</b>: beat pad and song builder.</li>
-        <li><b>Career tab</b>: venues and levels. The controller map is in Setup any time.</li>
+        <li><b>DJ → Mix</b>: the full two-deck controller from the map. <b>Create</b>: beat pad, song builder and live code.</li>
+        <li><b>DJ → Career</b>: venues and levels. <b>Learn</b>: every lesson, plus the controller map.</li>
       </ul>
       <button class="btn-start" id="tut-play"><svg><use href="#i-play"/></svg><span id="tut-play-label">PLAY YOUR FIRST SET</span></button>
       <button class="link-btn" data-close>Look around first</button>
@@ -690,5 +700,7 @@
 <script src="js/songs.js"></script>
 <script src="js/night.js"></script>
 <script src="js/imports.js"></script>
+<script src="js/code.js"></script>
+<script src="js/learn.js"></script>
 </body>
 </html>

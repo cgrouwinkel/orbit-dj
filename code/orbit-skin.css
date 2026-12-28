@@ -1,0 +1,32 @@
+/* ORBIT's own additions to the Live code deck. Loaded last. tools/sync_deck.py leaves this file alone. */
+.in-orbit h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* ORBIT's bar already says where you are */
+.reduce-motion #roll{display:none!important}.reduce-motion *{animation:none!important;transition:none!important}
+
+/* A phone on its side has ORBIT's bar above the deck, so the tracks go in one row that slides */
+@media(max-height:270px) and (min-width:560px){.in-orbit #tracks{display:flex;max-height:none;overflow-x:auto}.in-orbit #tracks button{flex:1 0 auto;padding:0 9px;font-size:13px}.in-orbit #app{--pad:5px}.in-orbit .bar{padding:3px 6px 4px}.in-orbit #play,.in-orbit #stop,.in-orbit .tempo button{min-height:38px}}
+
+/* Cyber Aero: the deck's own look, on ORBIT's deeper blue so the bar and the deck read as one screen */
+.theme-aero body{background:#1d78d8}
+
+/* Grunge Arcade: dark stage, amp panel, fret-button colours */
+.theme-grunge{--glass:#1c1920;--glass2:#131116;--line:#4a4250;--soft:#c9c1ce;--navy:#0d0f05;--lime:#c6ff1a;--aqua:#ffd21a;--pink:#ff5a4f;--amber:#5aaeff;
+--gel:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0));--go:linear-gradient(180deg,#dcff6a,#c6ff1a 55%,#9fd60a);--ice:linear-gradient(180deg,#f3eee4,#d9d0c0);--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.theme-grunge body{background:#0b0a0e radial-gradient(ellipse 60% 45% at 8% -8%,rgba(255,45,135,.22),transparent 70%)}
+.theme-grunge #sky{display:none}
+.theme-grunge :is(header,nav,#panel,#deck){border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 20px rgba(0,0,0,.45);background:linear-gradient(180deg,#1f1b23,#131116)}
+.theme-grunge :is(button,.file):not(#keys button,#tracks button,.pads button,.steps button,.demo){border-radius:6px;border-color:#4a4250;background:linear-gradient(180deg,#2b2730,#1b181f);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 0 #000}
+.theme-grunge .tempo{border-radius:6px;background:#0c0b0e}.theme-grunge .tempo button{background:none;box-shadow:none;border:0}
+.theme-grunge :is(#play:not(.same),.row .main:not(:disabled),#panel .done,#msg.good){background:var(--go)!important;color:#0d0f05!important;border-color:#c6ff1a!important;text-shadow:none}
+.theme-grunge #play.same{border-color:#c6ff1a!important}
+.theme-grunge nav button{background:none!important;border-color:transparent!important;box-shadow:none!important}
+.theme-grunge :is(nav button[aria-expanded=true],.seg [aria-pressed=true]){background:#c6ff1a!important;color:#0d0f05!important;border-color:#c6ff1a!important}
+.theme-grunge .sheet button,.theme-grunge #tracks button{border-radius:6px}.theme-grunge .sheet button{background:none;box-shadow:none;border:0;border-bottom:1px solid #3b3441}
+.theme-grunge #tracks button{text-shadow:none;border-color:#000}.theme-grunge #tracks button[aria-pressed=false]{background:#1b181f;color:#c9c1ce;border-color:#4a4250}
+.theme-grunge #tracks button:nth-child(6n+1){--c:#39d353}
+.theme-grunge input[type=range]:not(.cm-slider input)::-webkit-slider-runnable-track{background:#0c0b0e;box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.12)}
+.theme-grunge input[type=range]:not(.cm-slider input)::-webkit-slider-thumb{border-radius:4px;background:linear-gradient(180deg,#f3eee4 0 44%,#17141b 45% 55%,#a39ba8 56%)}
+.theme-grunge input[type=range]:not(.cm-slider input)::-moz-range-thumb{border-radius:4px;background:linear-gradient(180deg,#f3eee4 0 44%,#17141b 45% 55%,#a39ba8 56%)}
+.theme-grunge #filter{background:linear-gradient(#c6ff1a,#c6ff1a) center/2px 26px no-repeat}
+.theme-grunge #msg:not(.bad,.good){background:#2b2730}.theme-grunge #panel input[type=text]{border-radius:6px;background:#0c0b0e}
+.theme-grunge .live .demo::before{background:#131116}.theme-grunge .song.live{background:#2b2730;box-shadow:-8px 0 0 #2b2730,8px 0 0 #2b2730}
+@media(max-width:739px),(max-height:559px){.theme-grunge #panel{background:linear-gradient(180deg,#221e27,#17141b)}.theme-grunge .lesson #task{border-radius:8px}.theme-grunge #task button:not(.x){background:#17141b;color:#fff;border-color:#17141b}.theme-grunge #task .x{background:none!important;box-shadow:none!important;border:0!important}}

@@ -17,27 +17,38 @@
   function setRadio(group, attr, value) { $$('[' + attr + ']', group).forEach(b => b.setAttribute('aria-checked', String(b.getAttribute(attr) === String(value)))); }
 
   // ---------- views ----------
+  // Three modes (v5): DJ, Create and Learn, plus Setup. Each opens on the screen you last used in it.
+  const MODES = { dj: ['play', 'mix', 'career'], create: ['pads', 'songs', 'code'], learn: ['learn'], setup: ['settings'] };
+  const modeOf = v => Object.keys(MODES).find(m => MODES[m].includes(v));
+  const lastIn = { dj: 'play', create: 'pads' };
+  { const kept = S.get('orbitV5Last', {}) || {}; for (const m in lastIn) if (MODES[m].includes(kept[m])) lastIn[m] = kept[m]; }
   function showView(name) {
     if (name === view) return;
     if (view === 'play' && G.state === 'running') { G.pause('user'); O.toast('Set paused'); }
     if (view === 'mix' && name !== 'mix') { O.decks.stopAll(); if (O.school.active) O.school.stop(); }
-    if (name === 'mix') { if (G.state === 'running' || G.state === 'paused') G.stop(); G.stopDemo(); if (BP.playing) BP.stop(); }
+    if (view === 'code') O.code.leave();
+    if (name === 'mix' || name === 'songs' || name === 'code') { if (G.state === 'running' || G.state === 'paused') G.stop(); G.stopDemo(); if (BP.playing) BP.stop(); }
     if (view === 'songs' && O.songs) O.songs.leave();
-    if (name === 'songs') { if (G.state === 'running' || G.state === 'paused') G.stop(); G.stopDemo(); if (BP.playing) BP.stop(); }
     view = name;
-    const studio = name === 'pads' || name === 'songs';
-    document.documentElement.classList.toggle('in-mix', name === 'mix');
-    document.documentElement.classList.toggle('in-studio', studio);
-    $$('#studio-switch button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.studio === name)));
+    markView();
     $$('.view').forEach(v => v.classList.toggle('is-active', v.id === 'view-' + name));
-    $$('.tab').forEach(t => { const on = t.dataset.view === name || (studio && t.dataset.view === 'pads'); t.classList.toggle('is-active', on); t.setAttribute('aria-selected', String(on)); });
     if (name === 'career') renderCareer();
     if (name === 'settings') renderSettings();
     if (name === 'pads') { renderBP(); BP.loadKit(); }
     if (name === 'mix' && O.mixui) O.mixui.enter();
     if (name === 'songs' && O.songs) O.songs.enter();
+    if (name === 'code') O.code.enter();
+    if (name === 'learn') O.learn.render();
     requestAnimationFrame(() => { resizeCanvases(); wake(); });
   }
+  function markView() { // which mode and screen are lit; css/orbit.css shows the matching second row
+    const mode = modeOf(view), h = document.documentElement;
+    if (mode in lastIn && lastIn[mode] !== view) { lastIn[mode] = view; S.set('orbitV5Last', lastIn); }
+    h.dataset.view = view; h.dataset.mode = mode;
+    $$('#subtabs [data-view]').forEach(b => { const on = b.dataset.view === view; b.setAttribute('aria-checked', String(on)); b.setAttribute('aria-selected', String(on)); });
+    $$('.tab').forEach(t => { const on = t.dataset.mode === mode; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', String(on)); });
+  }
+  $$('.tab').forEach(t => t.addEventListener('click', () => { const m = t.dataset.mode; if (modeOf(view) !== m) showView(lastIn[m] || MODES[m][0]); }));
   $$('[data-view]').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
 
   // ---------- HUD ----------
@@ -985,12 +996,7 @@
       card.append(play, nodes);
       grid.append(card);
     });
-    const SC = O.school, gigs = Object.values(SC.progress.gigs);
-    $('#car-mix').textContent = Object.keys(SC.progress.mix).length + '/' + SC.LESSONS.length + ' lessons · ' + gigs.length + '/' + SC.GIGS.length + ' gigs' + (gigs.length ? ' · best ' + Math.max(...gigs.map(g => g.score)) : '');
-    $('#car-beat').textContent = Object.keys(SC.progress.beat).length + '/' + SC.BEAT_LESSONS.length + ' lessons';
   }
-  $('#car-mix-go').addEventListener('click', () => { showView('mix'); O.mixui.openSchool(); });
-  $('#car-beat-go').addEventListener('click', () => { showView('pads'); const t = document.querySelector('[data-bptab="train"]'); if (t) t.click(); });
   function playVenue(i) {
     G.select(i);
     showView('play');
@@ -1269,11 +1275,11 @@
   $$('[data-tut-skip]').forEach(b => b.addEventListener('click', tutSkip));
   // ---------- app tour (v4.8): what each part of ORBIT is, shown before anything else on a first open ----------
   const TOUR = [
-    { ico: 'i-play', name: 'PLAY · THE RHYTHM GAME', what: 'Notes fall down four lanes. Tap the pad when a note reaches the line.', how: 'Each lane is a drum. Hit in time to build a streak, fill the HYPE meter and earn up to three stars. Quick Play has 18 full songs with vocals.', where: 'Play tab (this is the screen behind this card). Pick ROOKIE to start.' },
-    { ico: 'i-decks', name: 'MIX · TWO DECKS', what: 'A two-deck DJ controller on your screen: the main thing ORBIT teaches.', how: 'Short lessons cover play, cue, tempo, EQ and the crossfader one at a time. Gigs then score how cleanly you blend one song into the next.', where: 'Mix tab. Start with Lesson 1; SIMPLE shows fewer controls, PRO shows them all.' },
-    { ico: 'i-pads', name: 'STUDIO · MAKE BEATS', what: 'A 16-pad drum machine and a song builder.', how: 'Tap pads to write a beat, copy beats in challenges, then stack your patterns into a song you can play in the game or load on a deck.', where: 'Studio tab.' },
-    { ico: 'i-star', name: 'CAREER · YOUR WAY UP', what: 'You start in the crib and play your way to bigger rooms.', how: 'Stars from sets open the next venue, harder charts and new looks.', where: 'Career tab, or tap the ORBIT logo.' },
-    { ico: 'i-sliders', name: 'GEAR GUIDES AND REAL CONTROLLERS', what: 'Learn the hardware, then plug it in.', how: 'The controller map names every control and why DJs use it. Rigs shows the gear behind garage, grime, house and rap. A real USB controller works in Chrome or Edge on a computer (not on iPhone or iPad).', where: 'Setup tab: Controller map, Rigs, Real controller.' }
+    { ico: 'i-play', name: 'DJ · PLAY', what: 'A rhythm game. Notes fall down four lanes: tap the pad when a note reaches the line.', how: 'Each lane is a drum. Hit in time to build a streak, fill the HYPE meter and earn up to three stars. Quick Play has full songs with vocals.', where: 'DJ → Play (this is the screen behind this card). Pick ROOKIE to start. DJ → Career is your way up to bigger rooms.' },
+    { ico: 'i-decks', name: 'DJ · MIX', what: 'A two-deck DJ controller on your screen: the main thing ORBIT teaches.', how: 'Load a song on each deck, line up the beats and blend one into the next. Gigs score how cleanly you did it.', where: 'DJ → Mix. SIMPLE shows fewer controls, PRO shows them all.' },
+    { ico: 'i-pads', name: 'CREATE · MAKE BEATS', what: 'A 16-pad drum machine and a song builder.', how: 'Tap pads to write a beat, then stack your patterns into a song you can play in the game or load on a deck.', where: 'Create → Beat pad, and Create → Songs.' },
+    { ico: 'i-code', name: 'CREATE · LIVE CODE', what: 'Make music by typing. One short line is one track.', how: 'Change a number and the beat changes while it plays. Load a song and take it apart, or turn your voice or guitar into code.', where: 'Create → Live code.' },
+    { ico: 'i-learn', name: 'LEARN · EVERY LESSON', what: 'Mixing, beat pad and live code lessons in one place, with your progress.', how: 'Short steps that check what you actually did. The controller map, the gear guides and the real controller set-up are here too.', where: 'Learn, or tap the ORBIT logo.' }
   ];
   let tourAt = 0;
   const tourNew = () => !S.get('orbitV22Tutorial', false);
@@ -1487,6 +1493,7 @@
 
   // ---------- init ----------
   readPalette();
+  markView();
   renderNowPlaying(); renderHUD(); renderTransport(); renderDifficulty(); renderStyle(); renderLevels(); renderMixer(); syncFaders(); renderBP();
   $('#ctrl-feedback').textContent = G.feedback || '';
   resizeCanvases(); updateStageMsg();
@@ -1495,5 +1502,5 @@
   else if (!S.get('orbitV22Tutorial', false)) openOverlay('ov-intro');
   // a real controller's pads on the Play tab (js/midi.js): same as touching the lane pads
   const lanePress = (i, down, ts) => { if (down) { padDown(i); G.tap(i, O.eventTime({ timeStamp: ts })); } else { padUp(i); G.release(i); } };
-  O.ui = { lanePress, career: { CAREER, careerStars, venueOpen, venueStars, rankFor, checkRewards, setSkin: k => { skin = k; } }, tutorial: tut, tourOpen, tutStart, tutEnd, showView, openBrief, openOverlay, closeOverlay, setTheme, setMotion, wake, get view() { return view; }, calibClicks: () => (calib ? calib.clicks.slice() : null) };
+  O.ui = { lanePress, career: { CAREER, careerStars, venueOpen, venueStars, rankFor, checkRewards, setSkin: k => { skin = k; } }, tutorial: tut, tourOpen, tutStart, tutEnd, showView, openBrief, openMap, openOverlay, closeOverlay, modeOf, setTheme, setMotion, wake, get view() { return view; }, calibClicks: () => (calib ? calib.clicks.slice() : null) };
 })();

@@ -285,9 +285,6 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 .ctrl.is-target { outline: 2px solid var(--hype); outline-offset: 2px; border-radius: var(--r); }
 .ctrl.is-target.is-ontarget { outline-color: var(--good); } .ctrl.is-ontarget .ghost { background: var(--good); box-shadow: 0 0 10px var(--good); }
 /* v4: Studio song builder, Quick Play */
-.studio-switch { display: none; flex: none; } .studio-switch button { min-height: 30px; padding: 4px 12px; white-space: nowrap; }
-.in-studio .studio-switch { display: flex; } .in-studio .hud, .in-studio .nowplaying { display: none; }
-.in-studio .topbar { justify-content: space-between; }
 .view-songs { grid-template-columns: 190px minmax(0, 1fr); gap: 8px; }
 .sg-col { display: flex; flex-direction: column; gap: 7px; min-height: 0; min-width: 0; padding: 8px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--panel); }
 .sg-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 5px; align-content: start; }
@@ -321,7 +318,6 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 }
 
 /* v3: Mix tab (two decks + mixer), DJ school, beat trainer */
-.in-mix .hud, .in-mix .nowplaying { visibility: hidden; }
 .view-mix { --wave-h: 52px; grid-template-rows: var(--wave-h) auto minmax(0, 1fr); gap: 5px; }
 .mix-coach, .mix-body { position: relative; z-index: 1; }
 .mix-wave { width: 100%; height: var(--wave-h); max-height: var(--wave-h); min-height: 0; align-self: start; display: block; border-radius: var(--r); border: 1px solid var(--line); background: var(--hw-bg); }
@@ -1021,3 +1017,66 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 .theme-grunge .lane-pad small { color: rgba(0,0,0,.62); }
 .theme-grunge .lane-pad.is-down { background: color-mix(in srgb, var(--c) 60%, #fff); box-shadow: inset 0 0 0 2px #0a090c, 0 0 24px var(--c), 0 1px 0 #000; transform: translateY(3px); }
 .theme-aero .lane-pad small { color: rgba(6,40,79,.7); }
+
+/* ---------- v5: one ORBIT ----------
+   Three modes in the bar (DJ, Create, Learn) plus Setup. The second row belongs to the mode you are in: its screens,
+   or the score while a set is running. Learn and Setup have no second row. */
+#app { grid-template-columns: minmax(0, 1fr); }
+.topbar { display: flex; min-width: 0; } .nowplaying { overflow: hidden; }
+.topbar .tabs { margin-left: auto; flex: none; }
+.subtabs { flex: none; } .subtabs .seg { display: none; }
+.subtabs .seg button { flex: none; min-height: 34px; padding: 4px 14px; white-space: nowrap; font-size: 11px; }
+:root[data-mode="dj"] .subtabs [data-for="dj"], :root[data-mode="create"] .subtabs [data-for="create"] { display: flex; }
+.topbar .hud, .topbar .nowplaying { display: none; }
+:root[data-view="play"] .topbar .nowplaying { display: flex; flex: 1 1 0; }
+:root[data-view="play"].is-playing .subtabs { display: none; } :root[data-view="play"].is-playing .topbar .hud { display: flex; }
+.tab { text-transform: none; letter-spacing: .02em; font-size: 11px; min-width: 56px; }
+
+@media (max-height: 500px) and (orientation: landscape) { .tab { min-width: 50px; } .tab span { font-size: 10px; } .subtabs .seg button { min-height: 30px; padding: 3px 11px; } }
+@media (orientation: landscape) and (max-height: 340px) { .tab { flex-direction: row; gap: 5px; min-width: 0; padding: 1px 9px; } .tab span { font-size: 11px; } .subtabs .seg button { min-height: 27px; } .tab-setup span { display: none; } }
+@media (max-width: 700px) and (orientation: landscape) { :root[data-view="play"] .topbar .nowplaying { display: none; } }
+@media (orientation: portrait) { .topbar .nowplaying, :root[data-view="play"] .topbar .nowplaying { display: none; } .topbar .hud { flex: 1; } }
+@media (orientation: portrait) and (max-width: 520px) {
+  .topbar { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "brand tabs" "sub sub"; row-gap: 2px; padding-bottom: 4px; min-height: 0; }
+  .subtabs, .topbar .hud { grid-area: sub; min-height: 30px; align-items: center; }
+  .subtabs .seg button { flex: 1; font-size: 12px; min-height: 30px; }
+  .tab { min-width: 54px; min-height: 38px; padding: 2px 5px; } .tab span { display: block; font-size: 11px; } .tab-setup { min-width: 44px; } .tab svg { font-size: 17px; }
+  :root[data-mode="learn"] .topbar, :root[data-mode="setup"] .topbar { grid-template-areas: "brand tabs"; } :root[data-mode="learn"] .subtabs, :root[data-mode="setup"] .subtabs { display: none; }
+  /* live code needs the height: one row, with the screens where the logo was */
+  :root[data-view="code"] .brand, :root[data-view="code"] .st-long, :root[data-view="code"] .tab svg, :root[data-view="code"] .tab-setup { display: none; }
+  :root[data-view="code"] .topbar { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "sub tabs"; padding: 4px 8px; min-height: 0; gap: 6px; }
+  :root[data-view="code"] .subtabs .seg button { padding: 4px 10px; }
+  :root[data-view="code"] .tab { min-height: 34px; min-width: 0; padding: 3px 9px; } :root[data-view="code"] .tab span { font-size: 12px; }
+}
+@media (max-width: 350px) { .logo { font-size: 20px; } .tab { min-width: 48px; } :root[data-view="code"] .subtabs .seg button { padding: 4px 7px; font-size: 11px; } :root[data-view="code"] .tab { padding: 3px 6px; } }
+
+/* Live code: the deck fills the screen under the bar */
+.view-code { padding: 0; } .view-code iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+.code-wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 20px; background: var(--bg); color: var(--ink); }
+.code-wait b { font: var(--display-style) var(--display-weight) 30px/1 var(--font-display); } .code-wait span { color: var(--muted); font-size: 15px; }
+@media (orientation: landscape) and (max-height: 340px) { :root[data-view="code"] .topbar { min-height: 30px; padding: 0 10px; } }
+.code-typing .topbar { display: none; } .code-typing .view-code { position: fixed; inset: auto; left: 0; right: 0; top: var(--kb-top, 0px); height: var(--kb-h, 100%); z-index: 5; }
+
+/* Learn */
+.view-learn { padding: 14px; } .view-learn > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+.learn-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 12px; } .learn-top h1 { font-size: 44px; } .learn-top .totals { text-align: right; }
+.learn-next { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 18px; padding: 14px 16px; margin-bottom: 14px; border-radius: var(--r-lg); border: 2px solid var(--accent); background: var(--panel-hi); }
+.learn-next b { font: 800 18px/1.2 var(--font-ui); } .learn-next p { margin: 3px 0 0; font-size: 14px; color: var(--muted); }
+.learn-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.learn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.learn-card { display: grid; gap: 10px; padding: 14px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--panel); }
+.learn-head { display: flex; align-items: center; gap: 10px; } .learn-head h2 { margin: 0; flex: 1; font: var(--display-style) var(--display-weight) 22px/1 var(--font-display); } .learn-count { font: 800 15px var(--font-ui); color: var(--accent); font-variant-numeric: tabular-nums; }
+.learn-blurb { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); min-height: 2.8em; }
+.learn-go { width: 100%; min-height: 50px; justify-content: space-between; text-align: right; } .learn-go span { font-size: 13px; } .learn-go b { font: 700 12px/1.2 var(--font-ui); letter-spacing: .02em; }
+.learn-all summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font: 700 14px var(--font-ui); list-style: none; } .learn-all summary::-webkit-details-marker { display: none; }
+.learn-all summary::after { content: ""; margin-left: auto; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); } .learn-all[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.learn-all .lesson-row { min-height: 44px; font-size: 11.5px; } .learn-sub { margin: 14px 0 6px; }
+.learn-extra { display: grid; gap: 5px; }
+.learn-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel-hi); color: var(--ink); text-align: left; }
+.learn-row b { font: 800 12px/1.2 var(--font-ui); letter-spacing: .03em; } .learn-row em { font: 700 11px var(--font-ui); font-style: normal; color: var(--accent); white-space: nowrap; }
+.learn-guides { margin-top: 16px; padding-bottom: 24px; } .learn-guides .learn-btns { margin-top: 8px; } .learn-guides .btn { min-height: 44px; }
+.career-learn { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 12px 0; padding: 12px 14px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--panel-hi); } .career-learn p { margin: 0; font-size: 14px; }
+@media (max-width: 1000px) { .learn-grid { grid-template-columns: minmax(0, 1fr); } .learn-blurb { min-height: 0; } }
+@media (max-width: 520px) { .view-learn { padding: 12px; } .learn-top h1 { font-size: 38px; } .learn-btns .btn { flex: 1 1 auto; } }
+/* A beat pad lesson adds its instructions to the screen; on an upright phone the pads give up the room, so the steps stay in reach */
+@media (orientation: portrait) and (max-width: 520px) { .view-pads:has(#bp-coach:not([hidden])) .mpc-pads { height: min(100vw - 14px, 33vh); } }

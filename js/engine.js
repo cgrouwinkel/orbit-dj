@@ -179,6 +179,9 @@
     });
   };
 
+  // Live code has its own sound engine: this one sleeps while that screen is open. The next tap in ORBIT wakes it.
+  E.rest = function () { stopSilentElement(); try { if (E.ctx && E.ctx.state === 'running') E.ctx.suspend().catch(() => {}); } catch (e) {} };
+
   E.isRunning = () => !!(E.ctx && E.ctx.state === 'running');
 
   // Keep trying to (re)start audio on any interaction while it is not running.
