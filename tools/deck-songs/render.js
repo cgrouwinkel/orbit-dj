@@ -16,7 +16,9 @@ const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(fs.readFileSync(path.join(__dirname, 'render.html'))); }
   if (u === '/engine.js') { r.writeHead(200, { 'content-type': TYPE['.js'] }); return r.end(engine); }
-  fs.readFile(path.join(DECK, path.normalize(u)), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(u)] || 'application/octet-stream' }); r.end(d); });
+  fs.readFile(path.join(DECK, path.normalize(u)), (e, d) => { 
+    if (!e && path.extname(u) === '.wav' && d.readUInt16LE(20) === 17) d = require('child_process').execFileSync('ffmpeg', ['-v', 'error', '-i', path.join(DECK, path.normalize(u)), '-c:a', 'pcm_s16le', '-f', 'wav', '-bitexact', '-'], { maxBuffer: 1 << 28 }); // the song stems are ADPCM, which Chrome cannot decode
+    r.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(u)] || 'application/octet-stream' }); r.end(d); });
 }).listen(8720, '127.0.0.1');
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -26,7 +28,7 @@ const srv = http.createServer((q, r) => {
     const p = await (await b.newContext({ acceptDownloads: true })).newPage(); let got = null;
     p.on('pageerror', e => console.log('PAGEERROR', e.message)); p.on('download', d => { if (d.suggestedFilename() === 'mix.f32') got = d; });
     await p.goto('http://127.0.0.1:8720/'); await p.waitForFunction('window.READY', null, { timeout: 60000 });
-    const m = await p.evaluate(([c, n]) => window.render(c, n), [S.code, S.bars + 1]);
+    const m = await p.evaluate(([c, n]) => window.render(c, n), [S.code, (S.cycles || S.bars) + 1]);
     while (!got) await new Promise(r => setTimeout(r, 200));
     await got.saveAs(path.resolve(OUT, S.id + '.f32')); console.log(S.id, S.bars + ' bars', JSON.stringify(m), JSON.stringify([...new Set(await p.evaluate('window.logs'))]));
     await p.close();

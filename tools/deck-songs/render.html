@@ -3,7 +3,9 @@
 import { core, mini, tonal, draw, webaudio, codemirror, transpilerModule } from '/engine.js';
 const files = { gm_pad_halo:{g3:'halo_g3.wav',d4:'halo_d4.wav',a4:'halo_a4.wav',e5:'halo_e5.wav'}, gm_synth_bass_2:{e1:'sbass_e1.wav',b1:'sbass_b1.wav','f#2':'sbass_fs2.wav'}, breaks165:['breaks165.wav'], vox:['vox.wav'],
   bd:[0,1,2,3,4,5,6,7].map(i=>`bd_${i}.wav`), sd:['sd_0.wav'], cp:['cp_0.wav','cp_1.wav'], cr:['cr_0.wav','cr_1.wav'], hh:[0,1,2].map(i=>`hh_${i}.wav`),
-  RolandTR909_bd:['tr909_bd.wav'], RolandTR909_cp:['tr909_cp.wav'], RolandTR808_hh:['tr808_hh.wav'], RolandTR808_sh:['tr808_sh.wav'], '1_him':['../songs/him_129.wav'], '1_her':['../songs/her_129.wav'] };
+  RolandTR909_bd:['tr909_bd.wav'], RolandTR909_cp:['tr909_cp.wav'], RolandTR808_hh:['tr808_hh.wav'], RolandTR808_sh:['tr808_sh.wav'], '1_him':['../songs/him_129.wav'], '1_her':['../songs/her_129.wav'],
+  '1.25_him':['../songs/him_161.wav'], '1.25_her':['../songs/her_161.wav'], '1.5_him':['../songs/him_194.wav'], '1.5_her':['../songs/her_194.wav'],
+  ontop_keys:['../songs/ontop_keys.wav'], ontop_drums:['../songs/ontop_drums.wav'], ontop_bass:['../songs/ontop_bass.wav'], singer:{c4:'singer_c4.wav','d#4':'singer_ds4.wav',f4:'singer_f4.wav',g4:'singer_g4.wav'} };
 const ac = new AudioContext({sampleRate:44100}); webaudio.setAudioContext(ac);
 await core.evalScope(core, draw, mini, tonal, webaudio, codemirror);
 webaudio.registerSynthSounds();

@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.18.1)
+# ORBIT DJ — QA report (v4.19.0)
+
+## v4.19.0 automated results (every song on the Live code deck is now in ORBIT)
+
+Headless Chrome on 2026-12-27: `qa.js` 114 / 114, `qa-v4.js` 62 / 62, `qa-mix.js` 90 / 90 (1 new), `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. Song list read from the deck's own site (33 songs, build 20261227-032311) and compared by title: none missing now. The live-coded song check failed on the first render (the breakdowns of the 1.25x and all-speeds versions were too close to their drops, carried by the high voice), so the voices are quieter there. Drops start 6.4 to 9 dB louder than the bar before. ROOKIE: 1.5 to 2.4 notes a second. New check: the four Him and Her versions differ in the first letters of the deck title. Compared each first drop with the deck's own preview clip: the same notes (0.97 to 0.99 similarity over the 12 pitch classes) and a similar tone balance. Played all four to the end in Quick Play with scripted taps, one per theme and orientation (100%, 3 stars); the breakdown voices were turned down after that. Not tested: how the songs sound to a person (nobody on Claude's side can listen), a real iPhone, mixing the new songs by hand.
 
 ## v4.18.1 automated results (ROOKIE drops change halfway)
 

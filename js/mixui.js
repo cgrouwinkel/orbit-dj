@@ -107,7 +107,7 @@
   function showPads(u, on) { u.padPage.hidden = !on; u.jogPage.hidden = on; u.padsBtn.setAttribute('aria-pressed', String(on)); u.padsBtn.textContent = on ? 'JOG' : 'PADS'; }
   function renderDeck(u) {
     const d = u.d, T = d.track;
-    u.title.textContent = d.loading ? 'LOADING…' : T ? T.title : 'TAP TO LOAD';
+    u.title.textContent = d.loading ? 'LOADING…' : T ? T.short || T.title : 'TAP TO LOAD';
     u.range.textContent = '±' + Math.round(D.RANGE * 100);
     u.root.classList.toggle('is-playing-deck', d.playing); u.root.classList.toggle('is-empty', !T);
     u.play.querySelector('use').setAttribute('href', d.playing ? '#i-pause' : '#i-play');

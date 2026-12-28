@@ -36,7 +36,7 @@ async function newPage(browser, viewport) {
     return out;
   });
   const old = tracks.filter(t => !t.made), made = tracks.filter(t => t.made), ai = made.filter(t => t.made === 'ai'), live = made.filter(t => t.made === 'code');
-  check('The seven rendered tracks, the 17 produced songs and the 5 live-coded songs load and decode', old.length === 7 && ai.length === 17 && live.map(t => t.id).join() === 'firstlight,cloudhopper,paperhearts,slowhaze,himandher' && tracks.every(t => t.dur > 95 && t.dur < 140), tracks.map(t => t.id + ' ' + t.dur + 's'));
+  check('The seven rendered tracks, the 17 produced songs and the 9 live-coded songs load and decode', old.length === 7 && ai.length === 17 && live.map(t => t.id).join() === 'firstlight,cloudhopper,paperhearts,slowhaze,himandher,backontop132,himandher125,himandher15,himandherall' && tracks.every(t => t.dur > 95 && t.dur < 140), tracks.map(t => t.id + ' ' + t.dur + 's'));
   check('Rendered tracks: beat 1 is found after the MP3 padding (0.04–0.12 s in)', old.every(t => t.first > 0.04 && t.first < 0.12), old.map(t => t.first));
   check('Produced songs: beat 1 is at the start of the song (within 0.2 s)', made.every(t => t.first >= 0 && t.first < 0.2), made.map(t => t.first));
   check('Rendered tracks: downbeats in the drums-only mix-in sit on the detected beat grid (within 12 ms on average)', old.every(t => Math.abs(t.gridMs) <= 12), old.map(t => t.id + ' ' + t.gridMs + ' ms (worst ' + t.worstMs + ')'));
@@ -76,6 +76,9 @@ async function newPage(browser, viewport) {
     return o;
   });
   check('Live-coded songs: both drops hit at least 5 dB harder than the bar before, the crash lands there, no bar is empty, Rookie stays easy', coded.bad.length === 0, coded.bad.length ? coded : { jump: coded.jump, nps: coded.nps });
+  // v4.19: four songs start with "Him and Her" and a phone's deck shows about six letters, so each must differ there
+  const names = await page.evaluate(async () => { const D = ORBIT.decks, out = {}; for (const id of ['himandher', 'himandher125', 'himandher15', 'himandherall']) { await D.load(0, id); await wait(120); out[id] = document.querySelector('.dk-title').textContent; } return out; });
+  check('The Him and Her versions can be told apart by the first letters of the deck title', new Set(Object.values(names).map(t => t.slice(0, 4))).size === 4, names);
   const wave = await page.evaluate(async () => {
     const D = ORBIT.decks, C = CanvasRenderingContext2D.prototype, real = C.fillText, said = new Set(), out = {}; C.fillText = function (t) { if (this.canvas.id === 'mix-wave' || this.canvas.closest('#mix-wave')) said.add(String(t)); return real.apply(this, arguments); };
     for (const [id, bar] of [['handsuphigh', 29], ['oldphotos', 33], ['sundaycrates', 5]]) { await D.load(0, id); const d = D.decks[0]; D.seek(d, d.track.first + (bar - 1) * 4 * d.track.beat); await wait(80); said.clear(); await wait(250); out[id] = [...said]; }
