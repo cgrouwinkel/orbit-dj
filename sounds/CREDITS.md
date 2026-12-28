@@ -156,7 +156,7 @@ The 18 songs below were generated with ElevenLabs Music (model eleven_music_v2_5
 | Velvet Rope | 2000s club pop | 116.0 | tracks/velvetrope.mp3 |
 | Wobble Tax | Bass house | 126.0 | tracks/wobbletax.mp3 |
 
-## Live-coded songs (v4.17.0, v4.18.0)
+## Live-coded songs (v4.17.0 to v4.19.0)
 
 Rendered from code by `tools/deck-songs`, using the sounds in the owner's Live code deck app: Strudel's public-domain drum kit (uzu-drumkit), sounds made for that app (breakbeat, voice, pad and bass), and Strudel's synths. Notes and arrangements are original. The Strudel engine (AGPL-3.0-or-later, https://codeberg.org/uzu/strudel) made the audio and is not part of this repo.
 
@@ -167,8 +167,12 @@ Rendered from code by `tools/deck-songs`, using the sounds in the owner's Live c
 | Paper Hearts | Breakbeat | 165 | B minor | tracks/paperhearts.mp3 |
 | Slow Haze | Chill beat | 96 | D major | tracks/slowhaze.mp3 |
 | Him and Her | Bouncy garage | 129 | G# minor | tracks/himandher.mp3 |
+| Back On Top 132 | UK garage | 132 | C minor | tracks/backontop132.mp3 |
+| Him and Her 1.25x | Skippy garage | 161 | G# minor | tracks/himandher125.mp3 |
+| Him and Her 1.5x | Slow sway | 97 (194 on the deck) | G# minor | tracks/himandher15.mp3 |
+| Him and Her all three speeds | Bouncy garage | 129 | G# minor | tracks/himandherall.mp3 |
 
-Him and Her also uses two bars of the singer from Last Bus Home (generated with ElevenLabs Music on the project owner's account), cut and re-pitched into a deep and a high voice. That part is not CC0; use is subject to the ElevenLabs terms for the owner's plan.
+Back On Top 132 uses the keys, drums and bass of Back On Top, and single sung notes made from the Last Bus Home singer (both generated with ElevenLabs Music on the project owner's account). Every Him and Her version also uses two bars of the singer from Last Bus Home (generated with ElevenLabs Music on the project owner's account), cut and re-pitched into a deep and a high voice. Those parts are not CC0; use is subject to the ElevenLabs terms for the owner's plan.
 
 ## Venue artwork (v4.11.0)
 

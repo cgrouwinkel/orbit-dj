@@ -15,6 +15,19 @@ Owner: make ORBIT the one platform for DJing, production and live-coding music, 
 - Tests changed: the old suites open screens through the modes, and the tour check names the new cards. New suite: `tests/qa-one.js`.
 - Not in yet: "Show me how" walkthroughs.
 
+## v4.19.0 — 2026-12-27 (every song on the Live code deck is now in ORBIT)
+
+Owner: include all songs on her Live code deck site that are not in ORBIT. The site lists 33; ORBIT had 29 of them.
+
+- **Four new songs**, in Quick Play under LIVE-CODED, on both Mix decks and in Club Night. Library: 33 tracks (17 produced, 9 live-coded, 7 practice beats).
+  - **Back On Top 132** (132 BPM, C minor): her song without the rap, slower, with the Last Bus Home singer chopped into a new melody.
+  - **Him and Her 1.25x** (161 BPM): the skippy one. In the second drop the two voices swap every half bar.
+  - **Him and Her 1.5x** (194 BPM on the deck): it sways at half speed, so ORBIT counts it at **97**. That keeps ROOKIE playable and lets it mix with the 88 to 100 BPM songs.
+  - **Him and Her all three speeds** (129 BPM): 1x, 1.25x and 1.5x at once from the start. The Him and Her already here only does that in its second drop.
+- **Full tracks, not loops:** the deck's own notes, sounds and code, arranged with a mix-in, build, drop, breakdown, second drop and mix-out, 108 to 120 seconds. Each drop is at least 6 dB louder than the bar before it.
+- **Deck titles you can tell apart:** a phone's deck shows about six letters, so all of these read "HIM AN…". A track can now carry a `short` title for the decks (js/mixui.js).
+- tools/deck-songs: `render.js` converts the deck's compressed song stems, and a song can run at double count (`cycles`). No paid generation.
+
 ## v4.18.1 — 2026-12-27 (ROOKIE drops change halfway)
 
 From the daily queue: on ROOKIE a drop was the same bar eight times.

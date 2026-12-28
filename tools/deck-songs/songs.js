@@ -72,4 +72,52 @@ HER: s("her").bank(1).slice(16, "8 9 10 10 8 9 10 [11 11]").clip(0.9).room(0.4).
 ` + RISE(list, 0.12) + ROLL(list, 0.6) + CRASH(list, 0.4);
 });
 
-module.exports = { SONGS: [FIRST_LIGHT, CLOUD_HOPPER, PAPER_HEARTS, SLOW_HAZE, HIM_AND_HER] };
+// v4.19: the four songs that were on the deck's Sets page and not in ORBIT.
+// Back On Top 132: the owner's Back On Top (keys, drums and bass from its stems) slowed to 132, no rap. The chops are the Last Bus Home singer, played as notes.
+const ON_TOP_132 = song('backontop132', 132, [['mixin', 8], ['verse', 4], ['build', 4], ['drop', 8], ['verse', 8], ['break', 4], ['build', 4], ['drop2', 8], ['verse', 8], ['mixout', 8]], ({ list }) => {
+  const quiet = (s, p, n) => s === 'break' || (s === 'build' && p >= n - 2);
+  return `KEYS: s("ontop_keys").loopAt(8).chop(8).gain(${list((s, p, n) => s === 'break' ? 0.8 : s === 'build' && p >= n - 2 ? 0.75 : 1.1)}).hpf(${list((s, p, n) => s === 'mixin' ? lerp(900, 250, p / n) : s === 'verse' ? 120 : s === 'build' ? lerp(200, 1100, (p + 1) / n) : s === 'break' ? 200 : s === 'mixout' ? lerp(150, 900, p / n) : 30)}).lpf(${list((s, p, n) => s === 'break' ? lerp(1200, 2600, p / n) : 16000)}).orbit(2)
+DRUMS: s("ontop_drums").loopAt(4).chop(16).gain(1.1).duck(6).duckattack(0.16).mask(${list((s, p, n) => quiet(s, p, n) ? 0 : 1)})
+BASS: s("ontop_bass").loopAt(8).chop(16).gain(1.1).lpf(3000).orbit(4).mask(${list((s, p, n, i) => /^drop/.test(s) || (s === 'verse' && i > 1) || (s === 'mixout' && p < 4) ? 1 : 0)})
+CHOP: note(\`<
+  [g4@2 g4 eb4@3 f4@2 g4@3 bb4@3 g4@2]
+  [g4@2 g4 eb4@3 c4@2 eb4@3 f4@2 eb4@3]
+  [ab4@2 ab4 f4@3 g4@2 ab4@3 c5@3 ab4@2]
+  [c5@2 ab4@3 f4@3 g4 g4@2 f4@2 eb4@3]
+  [g4@2 g4 eb4@3 f4@2 g4@3 bb4@3 c5@2]
+  [bb4@3 g4@3 eb4@2 f4@3 g4@5]
+  [ab4@2 ab4 f4@3 ab4@2 c5@3 c5@3 bb4@2]
+  [ab4 ab4@2 g4 g4@2 f4@2 eb4!4 g4!2 bb4!2]
+>\`).s("singer").clip(0.95).ply(${list((s, p) => s === 'drop2' && p % 4 === 3 ? 2 : 1)}).lpf(${list((s, p, n, i) => s === 'verse' && i === 1 ? lerp(700, 1300, p / n) : s === 'build' ? lerp(1300, 6000, p / n) : s === 'break' ? 1000 : 7000)}).room(0.45).delay(0.3).gain(${list((s, p, n, i) => s === 'verse' && i === 1 ? 0.36 : s === 'break' ? 0.34 : s === 'build' ? 0.36 : 0.5)}).orbit(6).mask(${list((s, p, n, i) => s === 'mixin' || (s === 'mixout' && p > 3) || (s === 'verse' && i === 4 && p < 4) ? 0 : 1)})
+` + RISE(list, 0.12).replace('orbit(6)', 'orbit(8)') + ROLL(list, 0.36).replace('orbit(6)', 'orbit(8)') + CRASH(list, 0.35);
+});
+
+// The other Him and Her sets. Same riff, bass, voices and drums as the deck's code; take picks the two bars of singing cut for that speed.
+const DUET = ({ list, take, riffs, struct, kick, clap, extra = '', her1 = 0, slow = 1, gain, from = 4 }) => {
+  const rest = (s, p, n) => s === 'break' || (s === 'build' && p >= n - slow), drums = (k) => list((s, p, n) => rest(s, p, n) || (s === 'mixin' && p < k * slow) || (s === 'mixout' && p >= n - k * slow) ? 0 : 1);
+  const cut = list((s, p, n, i) => s === 'mixin' ? lerp(450, 900, p / n) : s === 'verse' ? (i === 1 ? 1800 : 2600) : s === 'build' ? lerp(900, 4000, p / n) : s === 'break' ? 1100 : /^drop/.test(s) ? 3600 : lerp(2400, 450, p / n));
+  const RIFF = 'note("<[g#3 g#4 ~ d#4 ~ g#4 b3 f#4] [g#3 g#4 ~ c#5 ~ b4 g#4 f#4]>")', TAIL = `.s("[square, supersaw]").penv(${list((s) => s === 'drop2' ? 24 : 12)}).pdecay(0.05).decay(0.18).sustain(0.1).release(0.04).clip(0.8).lpf(${cut}).room(0.2).orbit(3)`;
+  // the voices trade bars; in the second drop they cut each other off every half bar
+  const sings = (s, p, n, i) => (s === 'verse' && (i > 1 || p >= n / 2)) || /^drop/.test(s) || s === 'break', voice = (me) => list((s, p, n, i) => !sings(s, p, n, i) ? 0 : s === 'drop2' ? (me ? '[0 1]' : '[1 0]') : (p + her1) % 2 === me ? 1 : 0);
+  return `KICK: s("bd").struct(${list(kick)}).bank("RolandTR909").decay(0.24).sustain(0).gain(1.25).duck("2:3:5").duckattack(0.14).mask(${list((s, p, n) => rest(s, p, n) ? 0 : 1)})
+CLAP: s("~ cp").fast(${clap}).bank("RolandTR909").lpf(9000).gain(1.2).room(0.15).mask(${drums(2)})
+${extra}HATS: s("~ hh").fast(4).bank("RolandTR808").speed(0.7).gain(2.6).mask(${drums(1)})
+TICK: s("sh*16").bank("RolandTR808").lpf(8500).gain(1.9).mask(${drums(4)})
+BASS: note("<[g#1 b1 c#2] [g#1 b1 f#1] [e1 g#1 b1] [f#1 c#2 b1]>").add(note("[0, 7, 12]")).struct("${struct}").s("[square, supersaw]").lpf(${cut}).orbit(2).postgain(1.2).mask(${list((s, p, n, i) => s === 'mixin' || s === 'build' || s === 'break' || (s === 'mixout' && p >= n / 2) ? 0 : 1)})
+${riffs.map((r, k) => `RIFF${k + 1}: ${RIFF}${r}${TAIL}.postgain(${list((s) => s === 'break' ? gain * 0.5 : s === 'build' ? gain * 0.85 : gain)}).mask(${list((s, p, n) => (s === 'mixin' && p < from * slow) || (s === 'mixout' && p > n - 2 * slow) ? 0 : 1)})\n`).join('')}HIM: s("him").bank(${take}).loopAt(2).chop(8).clip(0.9).room(0.4).orbit(5).gain(${list((s) => s === 'break' ? 0.75 : 1.45)}).mask(${voice(0)})
+HER: s("her").bank(${take}).slice(16, "8 9 10 10 8 9 10 [11 11]").clip(0.9).room(0.4).orbit(5).gain(${list((s) => s === 'break' ? 0.75 : 1.45)}).mask(${voice(1)})
+` + RISE(list, 0.12);
+};
+const HIM_HER_125 = song('himandher125', 161, [['mixin', 8], ['verse', 8], ['build', 8], ['drop', 8], ['verse', 8], ['break', 4], ['build', 4], ['drop2', 8], ['verse', 8], ['mixout', 8]], ({ list }) =>
+  DUET({ list, take: 1.25, riffs: ['.fast(1)'], gain: 2.6, struct: 'x@3 x@3 x@4 x@3 x@3', clap: 2, kick: (s, p, n, i) => s === 'drop2' || (s === 'verse' && i === 8) ? '[x ~ ~ x ~ ~ x ~]' : '[x ~ ~ ~ ~ x ~ ~]' }) + ROLL(list, 0.6) + CRASH(list, 0.4));
+// 1.5x runs at 194 BPM but sways at half speed (the clap is on beat 3), so ORBIT counts it at 97: two of the deck's bars are one bar here.
+// Flat out in the second drop: the kick goes four to the floor and a softer clap joins on 2 and 4. The loud clap stays put, so tapping along still works.
+const HIM_HER_15 = song('himandher15', 194, [['mixin', 16], ['build', 8], ['drop', 16], ['break', 8], ['build', 8], ['drop2', 16], ['verse', 8], ['mixout', 16]], ({ list }) =>
+  DUET({ list, take: 1.5, riffs: ['.fast(1).trans(12)'], gain: 2.6, struct: 'x@7 x@3 x@6', clap: 1, her1: 1, slow: 2, kick: (s) => s === 'drop2' ? 'x*4' : '[x ~ ~ [~ x]]',
+    extra: `CLAP2: s("~ cp").fast(2).bank("RolandTR909").lpf(6000).gain(0.55).room(0.15).mask(${list((s) => s === 'drop2' ? 1 : 0)})\n` })
+  + `ROLL: s("sd").struct(${list((s, p, n) => s === 'build' && p === n - 1 ? '[x*4 x*8]' : s === 'build' && p >= n - 4 ? 'x*4' : '~')}).gain("[0.35 0.45 0.55 0.7]").lpf(4500).room(0.2).postgain(0.6).orbit(6)\n` + CRASH(list, 0.4));
+Object.assign(HIM_HER_15, { cycles: HIM_HER_15.bars, bpm: 97, bars: HIM_HER_15.bars / 2, sections: HIM_HER_15.sections.map((x) => ({ sec: x.sec, bar: x.bar / 2, bars: x.bars / 2 })) });
+const HIM_HER_ALL = song('himandherall', 129, [['mixin', 8], ['verse', 4], ['build', 4], ['drop', 8], ['verse', 8], ['break', 4], ['build', 4], ['drop2', 8], ['verse', 8], ['mixout', 8]], ({ list }) =>
+  DUET({ list, take: 1, riffs: ['.fast(1)', '.fast(1.25).pan(0.85)', '.fast(1.5).trans(12).pan(0.15)'], gain: 1.8, struct: 'x@3 x@3 x@4 x@3 x@3', clap: 2, from: 2, kick: () => 'x*4' }) + ROLL(list, 0.6) + CRASH(list, 0.4));
+
+module.exports = { SONGS: [FIRST_LIGHT, CLOUD_HOPPER, PAPER_HEARTS, SLOW_HAZE, HIM_AND_HER, ON_TOP_132, HIM_HER_125, HIM_HER_15, HIM_HER_ALL] };
