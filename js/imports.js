@@ -117,7 +117,8 @@
     prepare: async function () { const r = await decode(m.id); this.audio.buffer = r.buf; this.onsets = r.an.onsets; }, chart: function (diff, leadIn) { return IM.chart(m, this.onsets, leadIn, this.bars, diff); } });
   SG.imports = () => IM.list.map(IM.custom);
   // v4.14 Notes for a produced song: the beat you would tap your foot to, not every sound in the mix.
-  // Snares sit on the backbeat (beats 2 and 4, or beat 3 for half-time styles). Kicks come from the pattern that repeats across each
+  // Snares sit on the backbeat (beats 2 and 4, or beat 3 for half-time styles; a song with `backbeat` in tools/ai-songs claps on 2 and 4
+  // whatever its style, like the grime of Back On Top). Kicks come from the pattern that repeats across each
   // 8-bar block (the median over its bars, so bass notes and vocals that land once do not become notes). Each block keeps one pattern,
   // so what you learn in bar 1 still works in bar 8. Easy is two to four notes a bar, all on the beat.
   const HALF = { trap: 1, dubstep: 1, riddim: 1 };
@@ -126,7 +127,7 @@
   // an FX hold and a snare roll through each build, an FX crash on the drop, busier hats in the drops, fills at the end of each 8 bars,
   // and long FX holds over the breakdowns. Rookie gets the holds, the crash and a simple roll; nothing off the beat.
   IM.groove = function (m, on, leadIn, bars, diff) {
-    const unit = 60 / m.bpm / 4, beat = unit * 4, n = on.low.length, notes = [], half = !!HALF[m.style], snare = half ? [8] : [4, 12], easy = diff === 'easy', expert = diff === 'expert';
+    const unit = 60 / m.bpm / 4, beat = unit * 4, n = on.low.length, notes = [], half = !!HALF[m.style] && !m.backbeat, snare = half ? [8] : [4, 12], easy = diff === 'easy', expert = diff === 'expert';
     const peak = (o, t) => { const j = Math.round(t * 100); let v = 0; for (let k = j - 3; k <= j + 3; k++) if (k >= 0 && k < n && o[k] > v) v = o[k]; return v; };
     const med = a => { a.sort((x, y) => x - y); return a[a.length >> 1]; };
     const fold = (o, b0, nb) => { const r = []; for (let st = 0; st < 16; st++) { const v = []; for (let b = b0; b < b0 + nb; b++) v.push(peak(o, m.first + (b * 16 + st) * unit)); r.push(med(v)); } return r; };
@@ -176,14 +177,14 @@
     bars: Math.min(T.bars, Math.max(8, Math.round(90 / (240 / T.bpm) / 4) * 4)),
     prepare: async function () { const r = await D.decode(T.id); let on = prodCache.get(T.id); if (!on) { on = IM.analyse(r.buf).onsets; prodCache.set(T.id, on); }
       this.audio.buffer = r.buf; this.audio.first = r.first + (T.lead || 0); this.onsets = on; },
-    chart: function (diff, leadIn) { return IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style, sections: T.sections }, this.onsets, leadIn, this.bars, diff); } });
+    chart: function (diff, leadIn) { return IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style, backbeat: T.backbeat, sections: T.sections }, this.onsets, leadIn, this.bars, diff); } });
   // v4.16 A produced song as a career venue's song: about a minute from the top, with the venue's own mixer moves and scratches on it.
   // cfg: { id, form: [[section, bars], ...] } from G.VENUES.
   IM.venue = function (cfg) {
     const T = D.track(cfg.id); if (!T) return null;
     let bar = 0; const rows = cfg.form.map(([sec, bars]) => ({ sec, bars })), sections = rows.map(r => { const x = { sec: r.sec, bar, bars: r.bars }; bar += r.bars; return x; });
     return Object.assign(IM.produced(T), { rows, bars: bar, warm: () => { D.fetchTrack(T.id).catch(() => {}); }, chart: function (diff, leadIn) {
-      const notes = IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style, sections }, this.onsets, leadIn, this.bars, diff);
+      const notes = IM.groove({ bpm: T.bpm, first: this.audio.first, style: T.style, backbeat: T.backbeat, sections }, this.onsets, leadIn, this.bars, diff);
       return diff === 'easy' ? notes.filter(n => !notes.some(h => h.dur && h !== n && n.t > h.t - 0.02 && n.t < h.t + h.dur - 0.02)) : notes; // career Rookie: one thing at a time
     } });
   };

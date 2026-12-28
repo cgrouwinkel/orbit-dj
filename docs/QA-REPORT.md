@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v4.19.0)
+# ORBIT DJ — QA report (v4.19.1)
+
+## v4.19.1 automated results (Back On Top's snare is on the clap)
+
+Headless Chrome on 2026-12-28: `qa.js` 114 / 114, `qa-v4.js` 62 / 62, `qa-mix.js` 91 / 91 (1 new), `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. The new check measures the audio the browser decodes (1.5 to 5 kHz, median over the song's groove bars): claps on beats 1 to 4 at 54 / 99 / 54 / 100% of the loudest, so 2 and 4, and every groove bar has its snare notes there at all three levels. The same check fails on v4.19.0. Quick Play: 1.8 / 2.7 / 3.7 notes a second on ROOKIE / CLUB / HEADLINER. Scripted sets played from the start into the first drop, looked at in both themes at 395 x 702 and 737 x 287. Not tested: how it feels to a person, a real iPhone.
 
 ## v4.19.0 automated results (every song on the Live code deck is now in ORBIT)
 
