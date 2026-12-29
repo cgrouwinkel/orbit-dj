@@ -1,4 +1,8 @@
-# ORBIT DJ — QA report (v5.0.0)
+# ORBIT DJ — QA report (v5.0.1)
+
+## v5.0.1 — 2026-12-29 (two breaks named where they happen)
+
+Headless Chrome: `qa.js` 114 / 114, `qa-v4.js` 62 / 62, `qa-mix.js` 92 / 92 (1 new), `qa-keys.js` 12 / 12, `qa-one.js` 38 / 38, `qa-midi.js` 34 / 34, `phone-layout.js` 10 / 10. The new check measures the bass (below 120 Hz) of every bar up to the mix-out in Bucharest Nights and Smoke and Sax: the bars labelled BREAK (29 to 40, and 45 to 48) are exactly the ones more than 3 dB under the drop. The same check fails on the v5.0.0 labels. Quick Play's notes compared before and after, both songs at three levels: identical. Looked at the Mix tab in both themes at 395 x 702 and 737 x 287, with each deck parked on its break. Not tested: a real iPhone, by ear, mixing either song by hand.
 
 ## v5.0.0 — 2026-12-29
 

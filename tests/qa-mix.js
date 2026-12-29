@@ -62,6 +62,20 @@ async function newPage(browser, viewport) {
     return o;
   }, ['sundaycrates', 'lastbus', 'handsuphigh', 'oldphotos']);
   check('Corrected section labels: the drop sits where the song (or its bass) comes back, breaks are quieter, and Quick Play puts its crash there', labels.bad.length === 0, labels.bad.length ? labels.bad : labels.jump);
+  // v5.0.1: these two never jump at a drop, but they do lose their kick and bass once. Bar by bar, up to the mix-out: BREAK is exactly the bars without them.
+  const breaks = await page.evaluate(async ids => {
+    const D = ORBIT.decks, o = { bad: [], at: {} };
+    for (const id of ids) {
+      const T = D.track(id), P = ORBIT.imports.produced(T); await P.prepare(); const a = P.audio.buffer.getChannelData(0), sr = P.audio.buffer.sampleRate, bar = 240 / T.bpm, k = 1 - Math.exp(-2 * Math.PI * 120 / sr);
+      const low = (b, n) => { let q = 0, c = 0, u = 0, v = 0; for (let i = Math.floor((P.audio.first + b * bar) * sr); i < (P.audio.first + (b + n) * bar) * sr; i++) { u += k * (a[i] - u); v += k * (u - v); q += v * v; c++; } return 10 * Math.log10(q / c + 1e-9); };
+      const drop = T.sections.find(x => x.sec === 'drop'), brk = T.sections.find(x => x.sec === 'break'), out = T.sections[T.sections.length - 1], bass = low(drop.bar, 8); o.at[id] = [brk.bar + 1, brk.bar + brk.bars, +(bass - low(brk.bar, brk.bars)).toFixed(1)];
+      for (let b = 0; b < out.bar; b++) if ((bass - low(b, 1) > 3) !== (b >= brk.bar && b < brk.bar + brk.bars)) o.bad.push(id + ': bar ' + (b + 1) + ' is labelled wrong');
+      let at = 0; for (const x of T.sections) { if (x.bar !== at || x.bar % 4) o.bad.push(id + ': ' + x.sec + ' is not on a 4-bar line'); at += x.bars; } if (at !== T.bars || out.sec !== 'mixout' || out.bar % 8) o.bad.push(id + ': sections do not add up, or the mix-out is off the 8-bar phrase');
+      for (const d of ['easy', 'normal', 'expert']) if (!P.chart(d, 0).some(x => x.drop && Math.abs(x.t - drop.bar * bar) < 0.03)) o.bad.push(id + ' ' + d + ': no crash on the drop');
+    }
+    return o;
+  }, ['bucharest', 'smokeandsax']);
+  check('Corrected breaks: BREAK covers exactly the bars where the kick and bass are gone, and Quick Play keeps its crash on the drop', breaks.bad.length === 0, breaks.bad.length ? breaks.bad : breaks.at);
   // v4.19.1: a song marked `backbeat` really claps on 2 and 4 (measured, 1.5 to 5 kHz, median over its bars), and Quick Play charts its snare there.
   const back = await page.evaluate(async () => {
     const D = ORBIT.decks, o = { bad: [], claps: {}, nps: {} }, half = ['trap', 'dubstep', 'riddim'];

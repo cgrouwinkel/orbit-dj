@@ -1,5 +1,13 @@
 # ORBIT DJ — Changelog
 
+## v5.0.1 — 2026-12-29 (two breaks named where they happen)
+
+From the daily queue: the Mix tab named the breakdown in the wrong place in two songs.
+
+- **Bucharest Nights:** the kick and bass leave on bar 29. BREAK now starts there (it said 33) and runs to the mix-out on bar 41.
+- **Smoke and Sax:** bars 41 to 44 are still at full power, so BREAK starts on bar 45 (it said 41), where the sax is left alone.
+- You see it on the Mix waveform (and, on a wide screen, in the deck's position readout). **Quick Play is unchanged**: since v5 its notes come from the song's real drums. Audio is unchanged.
+
 ## v5.0.0 — 2026-12-29 (one ORBIT, live)
 
 The owner on the second preview: "This is the best version of the app so far", then "Yeah I love it build it". Released to `main` as it stood in the preview. What the second round changed:

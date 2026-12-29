@@ -15,12 +15,11 @@ finished, tested change a day. This file is the queue and the log.
 8. Say what was not tested. Nobody on Claude's side can listen, and there is no real iPhone.
 
 ## Queue (top first)
-1. **Quick Play drops, the other songs.** Sunday Crates, Last Bus Home (v4.16.1), Hands Up High and Old Photos (v4.16.2) are fixed. Same method for one or two songs a day: change `sections` in `tools/ai-songs/<id>.json`, run `python3 tools/build_songs_ai.py`, add the id to the "Corrected section labels" check in `tests/qa-mix.js`. Keep to 4-bar lines, and the mix-out on an 8-bar line. Measured per bar on 2026-12-25 (bars counted from 1):
-   - Bucharest: goes quiet at bar 29. The break label starts at 33.
-   - Smoke and Sax: bass gone from bar 46 to 52, back on bar 53. The break label is bars 41 to 48.
+1. **Song section labels, the rest.** Six songs are fixed (v4.16.1, v4.16.2, v5.0.1). Since v5 the notes follow the song's real drums, so a break label only shows in the Mix tab; a `drop` label still places Quick Play's crash. What is left is hard and gains little, so take item 2 first. Method: change `sections` in `tools/ai-songs/<id>.json`, run `python3 tools/build_songs_ai.py`, add the id to a label check in `tests/qa-mix.js`. Keep to 4-bar lines, and the mix-out on an 8-bar line. Bars counted from 1:
    - Sweat Equity: the real drop is bar 31, not on a 4-bar line, label 33. Needs a decision about the grid first, so leave it for last.
    - Midnight Terrace: quiet from bar 33 to 42, full again on bar 43, also off the 4-bar line. Leave with Sweat Equity.
    - Glitter Riot, After Dark, Laser Heart: the level is nearly flat, so level alone will not find the drop.
+   - Not a nightly job: Smoke and Sax gets its kick and bass back on bar 53, its one real drop, but Quick Play stops at bar 48. Playing on needs a longer drums track (`tools/song-drums/`).
 2. **Sideways phone:** the streak callout prints over the crowd's shout, and NEXT VENUE on the results card is below the fold.
 3. **"One thing to fix" on the Mix gig result card**, from what the gig already scores (phrase, beatmatch, levels).
 4. **A goal before each set:** one line on the idle Play screen from the last result ("Last time: snare cost you 9. Aim for 5.").
@@ -44,3 +43,4 @@ Needs the owner first, so not for a daily run: produced songs in the other three
 - 2026-12-27 · v4.18.1 · On ROOKIE the second half of every 8-bar drop has its own shape (hat on beat 3, or a kick on beat 4 in half-time songs) and ends on a snare fill. House Party's drop is only 4 bars long, so it has no second half and did not change. (Queue item 1 was skipped this once: another chat had changed the song files two hours before.)
 - 2026-12-27 · v4.19.0 · The four Live code deck songs ORBIT still lacked: Back On Top 132, Him and Her 1.25x, 1.5x and all three speeds (asked for in chat, not a nightly item).
 - 2026-12-28 · v4.19.1 · Back On Top's snare is on beats 2 and 4 in Quick Play, where it claps, through a `backbeat` mark on the song (style `garage` would also have changed its tap sounds, room and Club Night family). The other 25 finished songs were already charted on 2 and 4.
+- 2026-12-29 · v5.0.1 · Mix tab: BREAK sits where the kick and bass really leave in Bucharest Nights (bar 29, was 33) and Smoke and Sax (bar 45, was 41). Quick Play's notes did not change: since v5 they follow the real drums.
