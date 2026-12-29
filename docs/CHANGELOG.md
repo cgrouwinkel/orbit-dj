@@ -1,6 +1,8 @@
 # ORBIT DJ — Changelog
 
-## v5.0.0-preview — 2026-12-28, second round (branch `orbit-5`, not live)
+## v5.0.0 — 2026-12-29 (one ORBIT, live)
+
+The owner on the second preview: "This is the best version of the app so far", then "Yeah I love it build it". Released to `main` as it stood in the preview. What the second round changed:
 
 Owner, after trying the preview on her iPhone: Live code opened frozen with no terminal; the game should offer every song from both sites; the hi-hat is "a horrible sound"; and "I want the snare in the sound being played in the game to match and be played at the same time as the user tapping it".
 
@@ -15,7 +17,7 @@ Owner, after trying the preview on her iPhone: Live code opened frozen with no t
 - **For new songs:** `tools/song-drums/separate.py`, then `hits.py`, then `node tests/qa-keys.js`. A song without them still plays, the old way.
 - Size: 46 MB of drum tracks in tracks/drums, loaded one at a time when a song is played.
 
-## v5.0.0-preview — 2026-12-27 (one ORBIT; branch `orbit-5`, not live)
+### First round, 2026-12-27 (one ORBIT)
 
 Owner: make ORBIT the one platform for DJing, production and live-coding music, with every lesson in the same place. Merge the Live code deck in. Built on its own branch; `main` and the live site are unchanged until she approves it.
 
