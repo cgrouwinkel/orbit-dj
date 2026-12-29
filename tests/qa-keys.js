@@ -37,6 +37,13 @@ const check = (name, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'PAS
   });
   check('Every note in all 33 songs, at 3 levels, is a drum that is really there, playable and never stacked', ch.bad.length === 0, ch.bad.length ? ch.bad.slice(0, 12) : undefined);
 
+  const dr = await page.evaluate(() => { const O = ORBIT, KY = O.keys, bad = [], goal = { kick: 4, snare: 4, beat: 10, hold: 1, hype: 0 }, lanes = { kick: '0', snare: '1', hold: '3' };
+    for (const T of O.decks.TRACKS) { const m = { id: T.id, bpm: T.bpm }, P = O.imports.produced(T), from = KY.groove(m, 8, P.bars);
+      for (const k of O.game.DRILL_ORDER) { const s = KY.drillSet(m, 3, from, P.bars, k), l = [...new Set(s.notes.map(n => n.lane))].sort().join(''), runs = new Set(s.notes.filter(n => n.hype !== undefined).map(n => n.hype)).size, end = 3 + s.bars * 240 / T.bpm;
+        if (s.notes.length < goal[k] + 3 || from + s.bars > P.bars || (lanes[k] && l !== lanes[k]) || (k === 'beat' && !/^01/.test(l)) || (k === 'hype' && runs < 3) || s.notes.some(n => n.t < 2.9 || n.t > end) || s.notes.some((n, i) => i && n.t - s.notes[i - 1].t < 0.16)) bad.push(T.id + ' ' + k + ': ' + s.notes.length + ' notes, lanes ' + l + ', ' + s.bars + ' bars from ' + from); } }
+    return bad; });
+  check('All five tutorial drills can be finished on every one of the 33 songs', dr.length === 0, dr.slice(0, 12));
+
   // ---------- the sound: render 24 s of each song three ways and compare with the original ----------
   await page.evaluate(async () => { ORBIT.engine.unlock(); await ORBIT.engine.ensureRunning(); });
   const rows = []; for (const id of list.ids) rows.push(await page.evaluate(async id => {

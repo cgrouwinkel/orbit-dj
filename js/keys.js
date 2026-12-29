@@ -51,10 +51,10 @@
     const zero = from * 16 * unit;
     const put = (i, lane, extra) => { const o = Object.assign({ t: leadIn + time(i) - zero, lane, done: false, bar: Math.floor(i / 16) - from, key: { at: time(i), len: len(i) } }, extra); notes.push(o); return o; };
     const fx = (i, dur) => { const o = { t: leadIn + i * unit + D.off[i & ~3] - zero, lane: 3, done: false, bar: Math.floor(i / 16) - from, key: { at: i * unit + D.off[i & ~3], len: dur * unit, fx: true } }; if (dur > 4) o.dur = dur * unit; notes.push(o); return o; };
-    // A hit is "steady" when most bars of its 8-bar block have it: learn bar 1 and it still works in bar 8.
+    // A hit is "steady" when half the bars of its 8-bar block have it (or nearly all do, softly): learn bar 1 and it still works in bar 8.
     const steady = {};
-    for (const k of ['K', 'S', 'H']) { const f = (steady[k] = new Uint8Array(D.n)); for (let b0 = 0; b0 < D.bars; b0 += 8) { const nb = Math.min(8, D.bars - b0); let on = 0; const c = new Uint8Array(16); for (let b = b0; b < b0 + nb; b++) { let hit = 0; for (let s = 0; s < 16; s++) if (D[k][b * 16 + s] >= 2) { c[s]++; hit = 1; } on += hit; } for (let b = b0; b < b0 + nb; b++) for (let s = 0; s < 16; s++) if (on && c[s] >= on * 0.5) f[b * 16 + s] = 1; } }
-    const real = (k, i) => D[k][i] >= 2 && (steady[k][i] || D[k][i] === 3);
+    for (const k of ['K', 'S', 'H']) { const f = (steady[k] = new Uint8Array(D.n)); for (let b0 = 0; b0 < D.bars; b0 += 8) { const nb = Math.min(8, D.bars - b0); let on = 0; const c = new Uint8Array(16), soft = new Uint8Array(16); for (let b = b0; b < b0 + nb; b++) { let hit = 0; for (let s = 0; s < 16; s++) { const v = D[k][b * 16 + s]; if (v) soft[s]++; if (v >= 2) { c[s]++; hit = 1; } } on += hit; } for (let b = b0; b < b0 + nb; b++) for (let s = 0; s < 16; s++) if (on && (c[s] >= on * 0.5 || (soft[s] >= on * 0.75 && c[s] >= on * 0.2))) f[b * 16 + s] = 1; } }
+    const real = (k, i) => D[k][i] === 3 || (D[k][i] >= 1 && steady[k][i] === 1); // a softer hit counts where the pattern expects one
     let claps = 0; for (let i = 0; i < D.n; i += 4) claps += D.S[i] >= 2; const clap = claps > D.bars * 0.5;
     const drums = bar => { for (let i = bar * 16; i < bar * 16 + 16; i++) if (D.K[i] >= 2 || D.S[i] >= 2) return true; return false; };
     const end = Math.min(from + bars, D.bars); let quiet = 0;
@@ -86,7 +86,7 @@
         if (sn && k && expert) { claim(s); put(i, 0, { double: true }).key.part = 'low'; put(i, 1).key.part = 'high'; } else if (sn) put(claim(s), 1); else if (k) put(claim(s), 0);
       }
       const hats = easy ? false : expert || sec === 'drop' ? !(sec === 'mixout' && bar % 2 === 0) : bar % 2 === 1;
-      if (hats) for (let s = 0; s < 16; s += expert && m.bpm <= 100 ? 1 : 2) { const i = s0 + s; if (used.has(s) || !(D.H[i] >= 2 && steady.H[i])) continue; const t = time(i); if (notes.some(x => x.lane !== 3 && Math.abs(x.key.at - t) < gap)) continue; put(claim(s), 2); }
+      if (hats) for (let s = 0; s < 16; s += expert && m.bpm <= 100 ? 1 : 2) { const i = s0 + s; if (used.has(s) || !(D.H[i] && steady.H[i])) continue; const t = time(i); if (notes.some(x => x.lane !== 3 && Math.abs(x.key.at - t) < gap)) continue; put(claim(s), 2); }
       if (easy) { // Rookie in a slow or broken beat: hats that fall on the beat, then the off-beat kicks and snares, up to four taps a bar
         const far = i => !notes.some(x => Math.abs(x.key.at - time(i)) < 0.3);
         for (let s = 0; s < 16 && used.size < 4; s += 4) if (!used.has(s) && D.H[s0 + s] >= 2 && steady.H[s0 + s] && far(s0 + s)) put(claim(s), 2);
@@ -111,17 +111,25 @@
   };
   // Half-time songs put the snare on beat 3 instead of 2 and 4.
   KY.half = function (id) { const D = KY.map(id); let a = 0, b = 0; for (let k = 0; k < D.bars; k++) { a += (D.S[k * 16 + 4] >= 2) + (D.S[k * 16 + 12] >= 2); b += D.S[k * 16 + 8] >= 2; } return b > a; };
-  // lanes: which drums to chart, from the real hits of those bars. kind 'hold': FX notes only.
+  // Notes for one drill, from the real hits of those bars. kind: 'kick' | 'snare' | 'beat' | 'hold' (FX notes only) | 'hype'.
+  // Enough notes to finish it with room for misses: a song with one kick a bar gets more bars.
+  const NEED = { kick: 7, snare: 7, beat: 16, hold: 4, hype: 12 };
+  KY.drillSet = function (m, leadIn, from, max, kind) {
+    const base = KY.half(m.id) ? 8 : 4; let bars = base, notes = [];
+    for (; ; bars += 4) { notes = KY.drill(m, leadIn, from, bars, kind); if (notes.length >= NEED[kind] || from + bars + 4 > max || bars >= 16) return { bars, notes }; }
+  };
   KY.drill = function (m, leadIn, from, bars, kind) {
     const D = KY.map(m.id), unit = 60 / m.bpm / 4, zero = from * 16 * unit, half = KY.half(m.id), out = [];
     const near = (k, i, lane, extra) => { if (D[k][i] < 1) return; let j = i + 1; while (j < i + 6 && !D.any(j)) j++; const at = i * unit + D.off[i], end = D.any(j) ? j * unit + D.off[j] : j * unit; out.push(Object.assign({ t: leadIn + at - zero, lane, done: false, bar: Math.floor(i / 16) - from, key: { at, len: Math.min(1.2, end - at) } }, extra)); };
-    const snare = half ? [8] : [4, 12], kick = half ? [0] : [0, 8];
+    const share = (k, s) => { let v = 0; for (let b = 0; b < bars; b++) v += D[k][(from + b) * 16 + s] >= 2; return v / bars; };
+    const snare = half ? [8] : [4, 12], kick = [0], second = (half ? [10, 6, 12] : [8, 10, 6]).find(s => share('K', s) >= 0.7 && snare.every(q => Math.abs(q - s) * unit > 0.28)); // beat 1, and the song's next steadiest kick
+    if (second !== undefined && (!half || kind !== 'kick' || m.bpm < 100)) kick.push(second);
     for (let b = 0; b < bars; b++) {
-      const s0 = (from + b) * 16, glow = kind === 'hype' ? { hype: Math.floor(b / (half ? 2 : 1)) } : null;
+      const s0 = (from + b) * 16, glow = kind === 'hype' ? { hype: Math.floor(b / (bars / 4)) } : null; // four glowing runs
       if (kind === 'hold') { if (b % (half ? 2 : 1) === 0) { const at = s0 * unit + D.off[s0]; out.push({ t: leadIn + at - zero, lane: 3, done: false, bar: b, dur: 8 * unit, key: { at, len: 8 * unit, fx: true } }); } continue; }
       if (kind !== 'snare') for (const s of kick) near('K', s0 + s, 0, glow);
-      if (kind !== 'kick') for (const s of snare) near(D.S[s0 + s] ? 'S' : 'K', s0 + s, 1, glow); // a song with no clap has a kick there
-      if (kind === 'beat' && b >= bars / 2) for (const s of [2, 10]) near('H', s0 + s, 2);
+      if (kind !== 'kick') for (const s of snare) near(D.S[s0 + s] ? 'S' : D.K[s0 + s] ? 'K' : 'H', s0 + s, 1, glow); // a song with no clap has a kick or a hat there
+      if (kind === 'beat' && b >= bars / 2) for (const s of [2, 6, 10]) if (!kick.includes(s) && (s !== 6 || !D.H[s0 + 2])) near('H', s0 + s, 2);
     }
     return out.sort((a, b) => a.t - b.t);
   };

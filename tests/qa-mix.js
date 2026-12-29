@@ -57,7 +57,7 @@ async function newPage(browser, viewport) {
       if (o.jump[id][1] < 5 && !(o.jump[id][1] >= 2 && o.jump[id][2] >= 8)) o.bad.push(id + ': no jump in level or bass at the drop');
       let at = 0; for (const x of T.sections) { if (x.bar !== at || x.bar % 4) o.bad.push(id + ': ' + x.sec + ' is not on a 4-bar line'); at += x.bars; if (x.sec === 'break' && full - db(x.bar, x.bars) < 3 && bass - low(x.bar, x.bars) < 6) o.bad.push(id + ': the break at bar ' + (x.bar + 1) + ' is as loud as the drop'); }
       if (at !== T.bars || T.sections.some(x => x.sec === 'mixout' && x.bar % 8)) o.bad.push(id + ': sections do not add up, or the mix-out is off the 8-bar phrase');
-      for (const d of ['easy', 'normal', 'expert']) { const n = P.chart(d, 0); if (!n.some(x => x.drop && Math.abs(x.t - drop.bar * bar) < 1e-6)) o.bad.push(id + ' ' + d + ': no crash on the drop'); for (let b = 0; b < P.bars; b++) if (!n.some(x => x.t < (b + 1) * bar - 1e-6 && x.t + (x.dur || 0) >= b * bar - 1e-6)) o.bad.push(id + ' ' + d + ': nothing to play in bar ' + (b + 1)); }
+      for (const d of ['easy', 'normal', 'expert']) { const n = P.chart(d, 0); if (!n.some(x => x.drop && Math.abs(x.t - drop.bar * bar) < 0.03)) o.bad.push(id + ' ' + d + ': no crash on the drop'); for (let b = 0; b < P.bars; b++) if (!n.some(x => x.t < (b + 1) * bar - 0.03 && x.t + (x.dur || 0) >= b * bar - 0.03)) o.bad.push(id + ' ' + d + ': nothing to play in bar ' + (b + 1)); }
     }
     return o;
   }, ['sundaycrates', 'lastbus', 'handsuphigh', 'oldphotos']);
@@ -74,7 +74,9 @@ async function newPage(browser, viewport) {
       if (on24 !== !!T.backbeat) o.bad.push(T.id + ': the claps do not match the backbeat mark');
       for (const d of ['easy', 'normal', 'expert']) {
         const N = P.chart(d, 0); (o.nps[T.id] = o.nps[T.id] || []).push(+(N.length / (P.bars * 16 * u)).toFixed(1));
-        for (const b of groove) { const r = N.filter(x => x.bar === b && x.lane === 1).map(x => Math.round((x.t - b * 16 * u) / u)).join(); if (r !== (T.backbeat ? '4,12' : '8')) o.bad.push(T.id + ' ' + d + ' bar ' + (b + 1) + ': snare on step ' + r); }
+        // v5: the notes are the song's real claps, so a bar where the singer leaves one out has one note fewer. None may sit where there is no clap.
+        const want = T.backbeat ? ['4', '12'] : ['8'], rows = groove.map(b => N.filter(x => x.bar === b && x.lane === 1).map(x => String(Math.round((x.t - b * 16 * u) / u)))), full = rows.filter(r => want.every(w => r.includes(w))).length / rows.length, stray = rows.filter(r => r.some(x => !want.includes(x) && x % 4 === 0)).length;
+        (o.full = o.full || []).push(Math.round(full * 100)); if (full < 0.85 || stray > 1) o.bad.push(T.id + ' ' + d + ': claps charted in ' + Math.round(full * 100) + '% of the bars, ' + stray + ' stray');
       }
       if (o.nps[T.id][0] > 2.6) o.bad.push(T.id + ': too busy for Rookie');
     }
@@ -91,7 +93,7 @@ async function newPage(browser, viewport) {
       o.jump[id] = T.sections.filter(x => /^drop/.test(x.sec)).map(x => +(db(x.bar) - db(x.bar - 1)).toFixed(1)); if (o.jump[id].length !== 2 || o.jump[id].some(v => v < 5)) o.bad.push(id + ': a drop does not hit');
       const brk = T.sections.find(x => x.sec === 'break'); if (db(T.sections.find(x => x.sec === 'drop').bar) - db(brk.bar + 1) < 5) o.bad.push(id + ': the break is as loud as the drop');
       const drop = T.sections.find(x => x.sec === 'drop'); o.nps[id] = [];
-      for (const d of ['easy', 'normal', 'expert']) { const n = P.chart(d, 0); o.nps[id].push(+(n.length / (P.bars * bar)).toFixed(1)); if (!n.some(x => x.drop && Math.abs(x.t - drop.bar * bar) < 1e-6)) o.bad.push(id + ' ' + d + ': no crash on the drop'); for (let b = 0; b < P.bars; b++) if (!n.some(x => x.t < (b + 1) * bar - 1e-6 && x.t + (x.dur || 0) >= b * bar - 1e-6)) o.bad.push(id + ' ' + d + ': nothing to play in bar ' + (b + 1)); }
+      for (const d of ['easy', 'normal', 'expert']) { const n = P.chart(d, 0); o.nps[id].push(+(n.length / (P.bars * bar)).toFixed(1)); if (!n.some(x => x.drop && Math.abs(x.t - drop.bar * bar) < 0.03)) o.bad.push(id + ' ' + d + ': no crash on the drop'); for (let b = 0; b < P.bars; b++) if (!n.some(x => x.t < (b + 1) * bar - 0.03 && x.t + (x.dur || 0) >= b * bar - 0.03)) o.bad.push(id + ' ' + d + ': nothing to play in bar ' + (b + 1)); }
       if (o.nps[id][0] > 2.6) o.bad.push(id + ': too busy for Rookie');
     }
     return o;

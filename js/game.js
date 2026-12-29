@@ -404,7 +404,8 @@
   function drillRun() {
     const beat = 60 / G.bpm(), d = G.drill, half = (d.song ? O.keys.half(d.song.trackId) : G.bpm() >= 136) ? 2 : 1, leadIn = Math.max(2.7, 4 * beat + 0.3); // half-time songs: kick on 1, snare on 3
     G.bars = d.bars * half;
-    G.notes = d.song ? O.keys.drill(d.song.map, leadIn, d.song.from, G.bars, d.id) : d.notes(beat * half, leadIn).sort((a, b) => a.t - b.t);
+    if (d.song) { const s = O.keys.drillSet(d.song.map, leadIn, d.song.from, d.song.max, d.id); G.bars = s.bars; G.notes = s.notes; }
+    else G.notes = d.notes(beat * half, leadIn).sort((a, b) => a.t - b.t);
     const keep = d.id === 'hype' && d.tries ? G.hype : 0; // a charged meter survives a retry
     resetRun();
     G.hype = keep;
@@ -423,7 +424,7 @@
     const T = G.tutSong && G.tutSong.track, mine = G.drill;
     O.emit('loading', true);
     if (T) try { const P = O.imports.produced(O.decks.track(T)); await Promise.race([P.prepare(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 20000))]);
-      if (P.stem) { const map = { id: T, bpm: P.bpm }, from = O.keys.groove(map, 8, P.bars); mine.song = { trackId: T, stem: P.stem, map, from, audio: { id: T, buffer: P.audio.buffer, gain: P.audio.gain, first: P.audio.first + from * 240 / P.bpm } }; } } catch (e) {}
+      if (P.stem) { const map = { id: T, bpm: P.bpm }, from = O.keys.groove(map, 8, P.bars); mine.song = { trackId: T, stem: P.stem, map, from, max: P.bars, audio: { id: T, buffer: P.audio.buffer, gain: P.audio.gain, first: P.audio.first + from * 240 / P.bpm } }; } } catch (e) {}
     await O.assets.ensure((mine.song ? [] : M.assetsFor(G.styleFor())).concat(FX.map(O.assets.fxPath)), G.tutSong ? 6000 : 2500);
     O.emit('loading', false);
     if (G.drill !== mine) return false; // tutorial was closed while loading
