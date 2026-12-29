@@ -10,7 +10,7 @@ finished, tested change a day. This file is the queue and the log.
 4. Keep every existing function. Humour welcome. Nothing in a teaching flow starts without a tap. Original art and wording only.
 4a. Since v5 the pads play each song's own drums (`js/keys.js`, `js/hits.js`, `tracks/drums/`). Changing a song's `sections` is fine. Changing a song's audio, tempo or start needs `tools/song-drums/` rerun for it (needs demucs: not a nightly job; put it in the queue instead). The Live code deck lives in `code/`: change it only through `tools/sync_deck.py`.
 5. Costs nothing: no ElevenLabs or other paid generation, no sign-ups, no new services. No new songs, no removed songs, no regenerated DJs or venue pictures.
-6. All seven suites must pass, one at a time: `phone-layout`, `qa-midi`, `qa`, `qa-v4`, `qa-mix`, `qa-keys`, `qa-one`. Add a check for the new thing. The 1.5 s start-up timing check in `qa.js` fails now and then on a cold machine: rerun once. Anything else red: fix it or do not push.
+6. All eight suites must pass, one at a time: `qa-fit`, `phone-layout`, `qa-midi`, `qa`, `qa-v4`, `qa-mix`, `qa-keys`, `qa-one`. Add a check for the new thing. The 1.5 s start-up timing check in `qa.js` fails now and then on a cold machine: rerun once. Anything else red: fix it or do not push.
 7. Release: next patch number in `js/util.js` and `sw.js` together, one entry each in `docs/CHANGELOG.md` and `docs/QA-REPORT.md`, move the queue item to the log below, one commit, push to `main`. Never force-push. To undo a day: `git revert` that commit and bump the version.
 8. Say what was not tested. Nobody on Claude's side can listen, and there is no real iPhone.
 

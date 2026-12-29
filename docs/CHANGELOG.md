@@ -1,5 +1,16 @@
 # ORBIT DJ — Changelog
 
+## v5.0.2 — 2026-12-29 (every live control on one iPhone screen)
+
+Owner, with screenshots from her iPhone held both ways: "some of the features aren't fully shown on the screen and you have to scroll to find them and that's really hard to do as you're live mixing".
+
+- **Live code sideways:** the terminal was missing behind an open lesson, and the tabs and last tracks were cut off. Now: controls on the left, the lesson, sound list or cheat sheet in the middle, the terminal always on the right.
+- **Beat pad sideways:** all 16 steps, patterns A to D and UNDO / COPY / CLEAR are on screen (they were below the fold). PAD and MODES fit both ways.
+- **Mix:** the performance pads were slivers a few pixels tall; they are full buttons now, both ways up.
+- **Play:** CUE, PLAY, crossfader, LOW EQ and FILTER all fit during a set. The "hold it upright" tip that landed on the pads is gone.
+- **Live code lessons:** the task comes first, and the terminal no longer slides under the track buttons. All of a song's tracks show, seven included.
+- New suite `tests/qa-fit.js` (40 checks): six iPhone sizes, both themes; nothing cut off, too small to hit, or covered.
+
 ## v5.0.1 — 2026-12-29 (two breaks named where they happen)
 
 From the daily queue: the Mix tab named the breakdown in the wrong place in two songs.
