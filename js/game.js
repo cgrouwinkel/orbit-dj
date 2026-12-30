@@ -111,6 +111,7 @@
   G.formBars = () => { const f = G.form(); return Array.isArray(f) ? f.reduce((n, r) => n + r.bars, 0) : f; };
   G.songCfg = () => (G.custom && !G.drill ? G.custom.song || null : null);
   G.setCustom = function (c) {
+    G.cancelStart();
     if (G.state === 'running' || G.state === 'paused') G.stop();
     G.custom = c || null; G.state = 'idle';
     O.emit('stage', G.stage); O.emit('game-state', G.state);
@@ -363,28 +364,38 @@
     holdScreen();
   }
   // v5 A finished song with its drums on a separate track: the pads play the song's own hits (js/keys.js). `src`: { stem, trackId }.
-  const LEAK = { easy: 0.22, normal: 0.08, expert: 0 }; // how much of a hit still sounds when you miss it
+  const LEAK = { easy: 0.35, normal: 0.12, expert: 0 }; // how much of a hit still sounds when you miss it
   const keysFor = src => (src && src.stem && O.keys && G.padSound === 'drums' ? { keys: { id: src.trackId, stem: src.stem, notes: G.notes, guide: G.guideMode === 'off' ? 0 : G.guideMode === 'on' ? 0.5 : G.drill ? 0.3 : LEAK[G.difficulty], slow: E.latency() + Math.max(0, E.offsetMs) / 1000 } } : {});
   G.keys = () => (M.session && M.session.keys) || null; // the play-through in progress, if its pads are the song's drums
   const setMusic = () => (G.custom && G.custom.audio ? Object.assign({ mode: 'set', audio: G.custom.audio }, keysFor(G.custom)) : G.track() ? Object.assign({ mode: 'set', audio: G.track().audio }, keysFor(G.track())) : { mode: 'set', guide: G.guideLevel(), chartRule: chartRule(), form: G.form(), song: G.songCfg() });
   // Drills on a finished song play the song itself, from its steadiest bars, instead of a metronome.
   const drillMusic = () => (G.drill.song ? Object.assign({ mode: 'set', countIn: false, fadeIn: 0.6, audio: G.drill.song.audio }, keysFor(G.drill.song)) : { mode: 'bare', click: true });
 
+  // One start at a time. Picking another song, pressing STOP or leaving the screen while a song loads calls the start off: it used to
+  // go on with a song that was not loaded yet, and crash without a sound (v5.1.2).
+  let starting = 0, waiting = false;
+  G.cancelStart = function () { starting++; if (waiting) { waiting = false; O.emit('loading', false); } };
   G.start = async function () {
+    const run = ++starting, song = G.custom, stage = G.stage, stale = () => run !== starting || G.custom !== song || G.stage !== stage;
     if (O.sampler) O.sampler.stopAll();
     if (M.playing) M.stop();
     const prepared = G.stage === 1 && G.challenge && G.challenge.cueReady;
     const ok = await E.ensureRunning();
+    if (stale()) return false;
     if (!ok) { O.emit('needs-audio', 'start'); return false; }
-    O.emit('loading', true);
+    waiting = true; O.emit('loading', true);
     G.drill = null; backup = false;
     await O.assets.ensure(M.assetsFor(G.styleFor(), G.songCfg()).concat(FX.map(O.assets.fxPath)), G.custom ? 6000 : 2500);
-    if (G.custom && G.custom.prepare) { try { await G.custom.prepare(); } catch (e) { O.emit('loading', false); O.toast('That imported track could not be loaded.'); return false; } }
+    if (stale()) return false;
+    if (song && song.prepare) { try { await Promise.race([song.prepare(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 60000))]); } catch (e) { if (stale()) return false; waiting = false; O.emit('loading', false); O.toast('“' + song.name + '” could not load. Check your connection and tap START SET again.'); return false; } }
+    if (stale()) return false;
     const tk = G.track();
     if (tk) try { await Promise.race([tk.prepare(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 15000))]); }
-      catch (e) { backup = true; O.toast('“' + tk.name + '” could not load, so the house band is filling in.'); }
+      catch (e) { if (stale()) return false; backup = true; O.toast('“' + tk.name + '” could not load, so the house band is filling in.'); }
+    if (stale()) return false;
     O.emit('song');
-    O.emit('loading', false);
+    waiting = false; O.emit('loading', false);
+    for (const [k, v] of [['xf', 50], ['lowEq', 100], ['filterHz', 20000]]) E.setControl(k, v); O.emit('controls'); // a filter left closed made every later song dull or silent
     G.stop(true);
     const beat = 60 / G.bpm();
     G.bars = G.formBars();
@@ -473,6 +484,7 @@
   G.togglePause = () => (G.state === 'running' ? G.pause('user') : G.state === 'paused' ? G.resume() : G.start());
 
   G.stop = function (silent) {
+    if (!silent) G.cancelStart();
     if (G.state === 'running') G.elapsed = E.ctx.currentTime - G.startAt;
     dropHolds();
     G.hypeActive = false;

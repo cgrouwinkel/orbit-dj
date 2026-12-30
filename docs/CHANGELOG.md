@@ -1,5 +1,16 @@
 # ORBIT DJ — Changelog
 
+## v5.1.2 — 2026-12-29 (songs that did not sound)
+
+Owner, on her iPad: "Gameplay is glitchy, sound does not play for most of the songs".
+
+- **Not tapping no longer takes the drums away.** Since v5.0 every note was cut out of the song until it was tapped. Most songs open on drums, so listening, or missing, cost 10 to 13 dB, and an iPad's speaker hardly plays the bass that was left. Now a song plays whole until you hit a note; then the drums are yours; two misses in a row and the song takes them back. One miss still leaves a gap (Rookie keeps more of it: 0.35).
+- **Picking another song while one is loading** crashed the start and played nothing. A start is called off by a new song, STOP, or leaving the screen.
+- **The filter and low end are reset for every set.** One left closed made every later song dull, or silent on a small speaker.
+- START SET says LOADING… while the song downloads, and the download starts when a song is picked. After 60 s it says the song could not load.
+- FX notes darken the song for 0.7 s at most.
+- `tests/qa-keys.js`: listening equals the original in all 33 songs, songs picked quickly, controls reset. Reproduced in Chrome and in WebKit's sound engine (which cannot decode files on the test machine, so it was given decoded sound). Not tried on a real iPad.
+
 ## v5.1.1 — 2026-12-29 (pop-up messages covered half the screen)
 
 Owner, on her iPad: "these pop-up screens appeared at the wrong place".

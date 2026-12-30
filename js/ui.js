@@ -24,6 +24,7 @@
   { const kept = S.get('orbitV5Last', {}) || {}; for (const m in lastIn) if (MODES[m].includes(kept[m])) lastIn[m] = kept[m]; }
   function showView(name) {
     if (name === view) return;
+    if (view === 'play' && name !== 'play') G.cancelStart(); // a song still loading must not start on another screen
     if (view === 'play' && G.state === 'running') { G.pause('user'); O.toast('Set paused'); }
     if (view === 'mix' && name !== 'mix') { O.decks.stopAll(); if (O.school.active) O.school.stop(); }
     if (view === 'code') O.code.leave();
@@ -532,7 +533,9 @@
   function setStage(key, html) { if (key === stageKey) return; stageKey = key; $('#stage-msg').innerHTML = html; }
   function updateStageMsg() {
     const v = G.VENUES[G.stage], first = !S.get('orbitV2FirstSetDone', false);
-    if (G.state === 'idle') {
+    if (songLoading && G.state !== 'running' && G.state !== 'paused' && !tut.on) {
+      setStage('loading', '<div class="title">LOADING</div><div class="sub">' + (G.custom ? G.custom.name.replace(/[<&]/g, '') : v.name) + ' starts by itself in a moment.</div>');
+    } else if (G.state === 'idle') {
       setStage('idle' + G.stage + tut.on + (G.custom ? G.custom.id : ''), tut.on ? '' : G.custom ? '<div class="title">QUICK PLAY</div><div class="sub">Tap START SET.</div>' : '<div class="title">' + v.name + '</div><div class="sub">' + (first ? 'Tap START SET. When a note hits the line, tap its lane or pad.' : v.tag + ' Tap START SET.') + '</div>');
     } else if (G.state === 'running') {
       const now = G.songTime(), beat = 60 / G.bpm();
@@ -653,7 +656,10 @@
 
   // ---------- transport ----------
   const btnStart = $('#btn-start');
+  let songLoading = false; // v5.1.2: say so. A song is a few MB, and on a slow connection START SET looked dead
+  O.on('loading', on => { songLoading = !!on; renderTransport(); stageKey = ''; updateStageMsg(); wake(); });
   function primaryAction() {
+    if (songLoading && G.state === 'idle') return; // already on its way
     G.stopDemo();
     if (G.state === 'running') return G.pause('user');
     if (G.state === 'paused') return G.resume();
@@ -665,10 +671,11 @@
   function renderTransport() {
     const st = G.state;
     document.documentElement.classList.toggle('is-playing', st === 'running' || st === 'paused');
-    $('#start-label').textContent = st === 'running' ? 'PAUSE' : st === 'paused' ? 'RESUME' : st === 'finished' ? 'PLAY AGAIN' : 'START SET';
+    const busy = songLoading && st !== 'running' && st !== 'paused'; btnStart.classList.toggle('is-loading', busy); btnStart.setAttribute('aria-busy', String(busy));
+    $('#start-label').textContent = busy ? 'LOADING…' : st === 'running' ? 'PAUSE' : st === 'paused' ? 'RESUME' : st === 'finished' ? 'PLAY AGAIN' : 'START SET';
     btnStart.querySelector('use').setAttribute('href', st === 'running' ? '#i-pause' : '#i-play');
     btnStart.classList.toggle('is-running', st === 'running');
-    $('#btn-stop').disabled = !(st === 'running' || st === 'paused');
+    $('#btn-stop').disabled = !(st === 'running' || st === 'paused' || busy);
     $('#deck-label').textContent = st === 'running' ? 'PAUSE' : 'PLAY';
     $('#btn-deck use').setAttribute('href', st === 'running' ? '#i-pause' : '#i-play');
   }
@@ -1472,6 +1479,7 @@
   O.on('stats', () => { renderHUD(); wake(); });
   O.on('game-state', () => { renderTransport(); renderHUD(); updateStageMsg(); wake(); });
   O.on('song', renderNowPlaying); O.on('style', renderNowPlaying);
+  O.on('controls', syncFaders);
   O.on('stage', () => { renderNowPlaying(); renderMixer(); renderHUD(); syncFaders(); stageKey = ''; updateStageMsg(); if (view === 'career') renderCareer(); wake(); });
   O.on('difficulty', () => { renderDifficulty(); if (view === 'career') renderCareer(); });
   O.on('style', renderStyle);

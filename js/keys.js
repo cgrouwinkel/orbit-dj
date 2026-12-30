@@ -4,7 +4,9 @@
  *   - js/hits.js lists every kick, snare / clap and hat in the song, to the millisecond (tools/song-drums finds them).
  *   - tracks/drums/<id>.mp3 is the song's drums alone. While a note is on the road, that one hit is taken out of the song
  *     (the drums track is played upside down against it, so the two cancel). Tapping the pad plays that exact hit back in.
- *   - Miss it and the hit is missing, as in any band game. Rookie keeps a faint trace of it as a guide.
+ *   - Miss it and the hit is missing, as in any band game. Rookie keeps a trace of it as a guide.
+ *   - Not tapping, or two misses in a row: the song takes its drums back until you hit a note again (v5.1.2). Before that, a song you only
+ *     listened to lost 10 dB or more, and on an iPad's speaker that was close to nothing: "sound does not play for most of the songs".
  *   - FX notes sit where there are no drums: the song goes dark (a closed filter) and the pad opens it up again.
  * Over Bluetooth a tap would sound too late to be the beat, so there the song plays its own hits and a miss mutes the next ones.
  */
@@ -151,23 +153,28 @@
     cut.gain.value = 0; src.buffer = o.stem; src.connect(cut); cut.connect(o.input); src.start(o.start, o.offset);
     const all = o.notes.filter(n => n.key && !n.done && base + n.key.at + n.key.len > c.currentTime + 0.02).sort((a, b) => a.key.at - b.key.at);
     const Q = all.filter((n, i) => !n.key.fx && !(i && all.slice(Math.max(0, i - 3), i).some(p => !p.key.fx && p.key.at === n.key.at))), F = all.filter(n => n.key.fx);
-    let qi = 0, fi = 0, down = false, muted = false; const S = { live, src, cuts: 0, played: [] };
+    let qi = 0, fi = 0, down = false, on = false, run = 0; const S = { live, src, cuts: 0, played: [], get on() { return on; } }; // on: the player is playing. run: misses in a row
     // take the coming hits out of the song
     function hits(now) {
-      const ahead = now + (live ? 0.6 : 0.12);
+      const ahead = now + (live ? 0.35 : 0.12);
       while (qi < Q.length && base + Q[qi].key.at - PRE < ahead) {
         const k = Q[qi++].key, next = Q[qi], b = base + k.at + k.len - PRE, joined = next && Math.abs(next.key.at - k.at - k.len) < 0.004;
-        let a = base + k.at - PRE; if (!live && !muted) continue; if (a < now + 0.002) { if (b < now + 0.03) continue; a = now + 0.002; }
-        S.cuts++; const g = cut.gain;
+        let a = base + k.at - PRE; k.cut = false; if (live ? !on : run !== 1) { if (down) { down = false; cut.gain.setValueAtTime(depth, a - FADE); cut.gain.linearRampToValueAtTime(0, a); } continue; } if (a < now + 0.002) { if (b < now + 0.03) continue; a = now + 0.002; }
+        S.cuts++; k.cut = true; const g = cut.gain;
         if (!down) { g.setValueAtTime(0, a); g.linearRampToValueAtTime(depth, a + FADE); }
         if (joined && live) down = true; else { g.setValueAtTime(depth, b - FADE); g.linearRampToValueAtTime(0, b); down = false; }
       }
     }
-    const f = o.lp ? o.lp.frequency : null; let dark = null;
+    // give the drums back to the song at once
+    function whole(now) {
+      const g = cut.gain; down = false; for (const n of Q) if (base + n.key.at - PRE > now) n.key.cut = false;
+      try { const v = g.value; g.cancelScheduledValues(now); g.setValueAtTime(v, now); g.linearRampToValueAtTime(0, now + 0.006); } catch (e) {}
+    }
+    const f = o.lp ? o.lp.frequency : null; let dark = null, darkAt = 0;
     function glide(to, t, tc) { if (!f) return; try { if (f.cancelAndHoldAtTime) f.cancelAndHoldAtTime(t); else { const v = f.value; f.cancelScheduledValues(t); f.setValueAtTime(v, t); } f.setTargetAtTime(to, t, tc); } catch (e) {} }
     function fx(now) {
-      while (fi < F.length && base + F[fi].key.at < now + (live ? 0.04 : -0.2)) { const n = F[fi++]; if (n.hit) continue; dark = n; glide(DARK, Math.max(now, base + n.key.at), 0.02); }
-      if (dark && now > base + dark.key.at + dark.key.len - 0.03) { dark = null; glide(OPEN, now, 0.03); }
+      while (fi < F.length && base + F[fi].key.at < now + (live ? 0.04 : -0.2)) { const n = F[fi++]; if (n.hit || !on) continue; dark = n; darkAt = base + n.key.at; glide(DARK, Math.max(now, darkAt), 0.02); }
+      if (dark && now > Math.min(base + dark.key.at + dark.key.len - 0.03, darkAt + 0.7)) { /* never dark for long */ dark = null; glide(OPEN, now, 0.03); }
     }
     S.pump = function () { const now = c.currentTime; hits(now); fx(now); };
     // play a piece of the drums track now, or on the beat if the tap came a little early
@@ -180,14 +187,14 @@
       s.start(when, Math.max(0, at), len + 0.01); s.onended = () => { try { s.disconnect(); nodes.forEach(x => x.disconnect()); } catch (e) {} };
     }
     S.hit = function (n) {
-      const now = c.currentTime; muted = false;
+      const now = c.currentTime; on = true; run = 0;
       if (n.key.fx) { if (dark === n) { dark = null; glide(OPEN, now, 0.012); } return; }
       if (!live) return;
       const due = base + n.key.at - PRE, soon = now + 0.003, when = due > soon && due - soon < 0.09 ? due : soon;
-      S.played.push({ lane: n.lane, at: n.key.at, when }); play(n.key, when, n.key.part ? 1.05 : 1.12);
+      S.played.push({ lane: n.lane, at: n.key.at, when }); play(n.key, when, !n.key.cut ? 0.35 : n.key.part ? 1.05 : 1.12); // the song is already playing this one: just an accent
     };
-    S.miss = function () { if (!live) muted = true; };
-    S.drop = n => { const now = c.currentTime; if (n.key && n.key.fx && now < base + n.key.at + n.key.len - 0.08) { dark = n; glide(DARK, now, 0.03); } }; // let go of a long note early
+    S.miss = function () { const now = c.currentTime; run++; if (dark) { dark = null; glide(OPEN, now, 0.03); } if (run >= 2 && on) { on = false; if (live) whole(now); } };
+    S.drop = n => { const now = c.currentTime; if (n.key && n.key.fx && now < base + n.key.at + n.key.len - 0.08) { dark = n; darkAt = now; glide(DARK, now, 0.03); } }; // let go of a long note early
     S.tap = lane => { if (live && bank[lane]) play(bank[lane], c.currentTime + 0.003, 0.5); };
     S.stop = t => { try { src.stop(t); } catch (e) {} };
     S.unit = unit; S.pump();

@@ -174,6 +174,7 @@
   SG.quickPlay = function (custom) {
     O.ui.closeOverlay('ov-quick');
     G.setCustom(custom);
+    if (custom.trackId) { O.decks.fetchTrack(custom.trackId).catch(() => {}); if (O.keys && O.keys.has(custom.trackId)) fetch(O.keys.file(custom.trackId)).then(r => r.arrayBuffer()).catch(() => {}); } // start the download now, not at START SET
     O.ui.showView('play');
     O.toast('Quick Play: ' + custom.name + '. Tap START SET.');
   };

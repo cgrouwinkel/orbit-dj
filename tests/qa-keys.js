@@ -54,16 +54,19 @@ const check = (name, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'PAS
       const s = c.createBufferSource(); s.buffer = raw; s.connect(g); s.start(0, P.audio.first + from); if (how === 'song') return (await c.startRendering()).getChannelData(0);
       const notes = P.chart('easy', 0).filter(n => n.key && !n.key.fx && n.key.at > from + 0.1 && n.key.at < from + 23), K = KY.open(c, { id, bpm: T.bpm, stem: P.stem, first: P.audio.first, origin: -from, start: 0, offset: P.audio.first + from, input: g, lp, notes, guide: 0, slow: 0 });
       const at = new Map(); for (let t = 0; t < 23.9; t += 0.256) at.set(Math.round(t * SR / 128), []); if (how === 'hit') for (const n of notes) { const k = Math.max(0, Math.round((n.key.at - from - 0.02) * SR / 128)); at.set(k, (at.get(k) || []).concat(n)); }
-      for (const [k, ns] of at) c.suspend(k * 128 / SR).then(() => { K.pump(); for (const n of ns) { n.hit = true; K.hit(n); } c.resume(); });
+      if (how === 'miss') notes.forEach((n, i) => { const k = Math.max(0, Math.round((n.key.at - from + (i % 2 ? 0.16 : -0.02)) * SR / 128)); at.set(k, (at.get(k) || []).concat(n)); n.gone = i % 2 === 1; }); // someone playing who misses every other note
+      for (const [k, ns] of at) c.suspend(k * 128 / SR).then(() => { K.pump(); for (const n of ns) if (n.gone) K.miss(n); else { n.hit = true; K.hit(n); } c.resume(); });
       const o = (await c.startRendering()).getChannelData(0); o.notes = notes; return o;
     };
-    const song = await run('song'), miss = await run('miss'), hit = await run('hit'), rms = (a, i, j, b) => { let v = 0; for (let k = i; k < j; k++) { const x = a[k] - (b ? b[k] : 0); v += x * x; } return 10 * Math.log10(v / (j - i) + 1e-12); };
-    const med = f => { const v = miss.notes.map(n => { const i = Math.round((n.key.at - from) * SR), j = i + Math.round(Math.min(0.1, n.key.len) * SR); return f(i, j); }).sort((a, b) => a - b); return v[v.length >> 1]; };
+    const song = await run('song'), miss = await run('miss'), hit = await run('hit'), listen = await run('listen'), rms = (a, i, j, b) => { let v = 0; for (let k = i; k < j; k++) { const x = a[k] - (b ? b[k] : 0); v += x * x; } return 10 * Math.log10(v / (j - i) + 1e-12); };
+    const med = (f, all) => { const v = miss.notes.filter((n, i) => all || (i % 2 === 1 && n.key.cut)).map(n => { const i = Math.round((n.key.at - from) * SR), j = i + Math.round(Math.min(0.1, n.key.len) * SR); return f(i, j); }).sort((a, b) => a - b); return v[v.length >> 1]; };
     // how far the notes sit from the loudest jump in the mix itself
-    return { id, n: miss.notes.length, drop: +(med((i, j) => rms(song, i, j)) - med((i, j) => rms(miss, i, j))).toFixed(1), whenHit: +(med((i, j) => rms(hit, i, j, song)) - med((i, j) => rms(song, i, j))).toFixed(1) };
+    return { id, listen: Math.round(rms(listen, 0, L - 1, song) - rms(song, 0, L - 1)), n: miss.notes.length, drop: +(med((i, j) => rms(song, i, j)) - med((i, j) => rms(miss, i, j))).toFixed(1), whenHit: +(med((i, j) => rms(hit, i, j, song), true) - med((i, j) => rms(song, i, j), true)).toFixed(1) };
   }, id));
   check('Hit the note and you hear the song exactly as it was made (error at least 14 dB under it), in all 33', rows.every(r => !r.noStem && r.whenHit < -14), rows.filter(r => r.noStem || r.whenHit >= -14));
-  check('Miss it and that drum is gone from the song (median 6 dB quieter there)', rows.map(r => r.drop).sort((a, b) => a - b)[16] >= 6 && rows.every(r => r.drop > 1.2), rows.map(r => r.id + ' ' + r.drop).join(', '));
+  check('Miss it and that drum is gone from the song (median 6 dB quieter there)', rows.map(r => r.drop).sort((a, b) => a - b)[16] >= 6 && rows.every(r => r.drop > 0.9), rows.map(r => r.id + ' ' + r.drop).join(', '));
+
+  check('Only listening, or not tapping: every one of the 33 songs plays exactly as it was made', rows.every(r => r.listen < -60), rows.filter(r => !(r.listen < -60)));
 
   // ---------- playing ----------
   const play = await page.evaluate(async () => {
@@ -73,8 +76,8 @@ const check = (name, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'PAS
     const auto = setInterval(() => { if (G.state !== 'running') return; const now = G.songTime(); for (const n of G.notes) { if (n.t > now + 0.004) break; if (!n.done && n.t > now - 0.1) G.tap(n.lane); } }, 4);
     while (G.songTime() < G.leadIn + 22) await wait(50); clearInterval(auto); const K = G.keys(), late = K.played.map(x => (x.when - (M.origin + x.at - 0.006)) * 1000).sort((a, b) => a - b);
     o.hits = G.hits; o.played = K.played.length; o.lateMs = Math.round(late[late.length >> 1]); o.kits = kits; o.shots = shots.length; o.cuts = K.cuts;
-    const m0 = G.misses; await wait(2500); o.missed = G.misses - m0; o.missShots = shots.length; // stop tapping: no buzzer, only missing drums
-    G.pause(); await wait(200); await G.resume(); await wait(600); o.resumed = !!G.keys() && G.keys().live && G.keys().cuts > 0; G.stop(); o.gone = !G.keys();
+    const m0 = G.misses; o.onBefore = K.on; await wait(3500); o.missed = G.misses - m0; o.onAfter = K.on; o.missShots = shots.length; // stop tapping: no buzzer, only missing drums
+    G.pause(); await wait(200); await G.resume(); await wait(600); o.resumed = !!G.keys() && G.keys().live; G.stop(); o.gone = !G.keys();
     // Bluetooth: the song plays its own hits, and a miss silences the next ones
     E.latency = () => 0.18; await G.start(); const S = G.keys(); o.slow = S && !S.live; await wait((G.leadIn + 1) * 1000); const before = S.cuts; while (G.misses < 2) await wait(20); await wait(1500); o.slowCuts = [before, S.cuts > before]; G.stop();
     E.latency = () => 0.012; G.setPadSound('chops'); await G.start(); o.chops = !G.keys(); G.stop(); G.setPadSound('drums');
@@ -83,7 +86,16 @@ const check = (name, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'PAS
     O.synth.kit = kit; O.synth.oneShot = shot; E.latency = lat; G.setCustom(null); G.select(0); G.setDifficulty('easy'); return o;
   });
   check('Every tap plays the song’s own drum, right on it (iPhone-like speaker delay), and no kit sound or buzzer is laid on top', play.ok && play.live && play.hits > 35 && play.played >= play.hits - 6 && play.lateMs <= 25 && play.kits === 0 && play.shots === 0 && play.missShots === 0, play);
-  check('Missed notes go quiet; pause and resume keep the drums under the pads; stopping lets go of them', play.missed > 2 && play.resumed && play.gone);
+  check('Stop tapping and the song takes its drums back after two misses; pause and resume keep them under the pads; stopping lets go of them', play.onBefore && play.missed > 2 && !play.onAfter && play.resumed && play.gone, [play.onBefore, play.missed, play.onAfter]);
+
+  // ---------- picking songs quickly, on a slow connection ----------
+  const quick = await page.evaluate(async () => { const O = ORBIT, G = O.game, E = O.engine, D = O.decks, wait = ms => new Promise(r => setTimeout(r, ms)), o = {}, song = id => O.songs.produced().find(c => c.trackId === id), real = D.decode, label = () => document.getElementById('start-label').textContent; O.ui.showView('play'); G.noFail = true;
+    D.decode = async id => { await wait(700); return real(id); };
+    G.setCustom(song('smokeandsax')); let p = G.start(); await wait(250); o.label = label(); o.msg = document.getElementById('stage-msg').textContent; G.setCustom(song('loudmouth')); o.after = label(); o.first = await p; await wait(300); o.idle = G.state; // another song while the first loads
+    E.setControl('filterHz', 300); E.setControl('lowEq', 10); p = G.start(); o.second = await p; await wait(100); o.right = G.state === 'running' && O.music.audio && O.music.audio.buffer === G.custom.audio.buffer && G.custom.trackId === 'loudmouth'; o.controls = [E.controls.filterHz, E.controls.lowEq, document.getElementById('filter').value]; o.running = label(); G.stop();
+    p = G.start(); await wait(200); G.stop(); o.stopped = [await p, G.state, label()]; p = G.start(); await wait(200); O.ui.showView('mix'); o.left = [await p, G.state]; O.ui.showView('play'); D.decode = real; G.setCustom(null); return o; });
+  check('A song says it is loading, and picking another one, STOP or leaving calls it off without a crash', quick.label === 'LOADING…' && /LOADING/.test(quick.msg) && quick.after === 'START SET' && quick.first === false && quick.idle === 'idle' && quick.stopped.join() === 'false,idle,START SET' && quick.left.join() === 'false,idle', quick);
+  check('The next song plays, with the filter open and the low end up', quick.second && quick.right && quick.controls.join() === '20000,100,1000' && quick.running === 'PAUSE', quick.controls);
   check('Over Bluetooth the song keeps its hits until you miss one', play.slow && play.slowCuts[0] === 0 && play.slowCuts[1], play.slowCuts);
   check('Chop pads still play chops; a song whose drums cannot load still plays', play.chops && play.fallback.join() === 'true,true,true,true', play.fallback);
 
