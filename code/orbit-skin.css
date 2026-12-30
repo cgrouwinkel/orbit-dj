@@ -37,7 +37,7 @@
   .in-orbit body:is([data-tab=learn],[data-tab=sounds],[data-tab=cheats]) #app{grid-template-columns:minmax(222px,31%) minmax(210px,33%) minmax(0,1fr);grid-template-areas:"top side ed" "deck side ed" "nav side ed"}
   .in-orbit body.editing:is([data-tab=learn],[data-tab=sounds],[data-tab=cheats]) #app{grid-template-areas:"top side ed" "deck side ed" "nav side keys"}
   .in-orbit :is(header,#deck,#ed,#keys,#task,nav){margin-bottom:0}.in-orbit header{padding-bottom:3px}
-  .in-orbit .bar{padding:4px 5px;gap:4px}.in-orbit .bar button{min-height:34px}.in-orbit #play{min-width:0;flex:1.3 1 0;padding:0 6px;font-size:15px}.in-orbit #stop{flex:1 1 0;padding:0 4px;font-size:14px}
+  .in-orbit .bar{padding:4px 5px;gap:4px}.in-orbit .bar button{min-height:34px}.in-orbit #play{min-width:0;flex:1.3 1 0;padding:0 3px;font-size:14.5px}.in-orbit #stop{flex:1 1 0;padding:0 4px;font-size:14px}
   .in-orbit .tempo{margin:0}.in-orbit .tempo button{width:30px}.in-orbit .tempo output{width:36px;font-size:15px}.in-orbit .tempo small{font-size:9.5px;line-height:1}
   .in-orbit #phrase{padding:0 9px;gap:3px}.in-orbit #phrase i{height:6px}
   .in-orbit #count,.in-orbit .guided:not(.lesson) #count{display:block;padding:2px 9px 0;font-size:11.5px;line-height:13.5px;min-height:0;max-height:29px;overflow:hidden}.in-orbit #where{margin-right:6px}.in-orbit #cue,.in-orbit .guided #cue{display:inline;min-height:0}

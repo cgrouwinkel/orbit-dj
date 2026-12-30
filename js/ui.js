@@ -39,6 +39,7 @@
     if (name === 'songs' && O.songs) O.songs.enter();
     if (name === 'code') O.code.enter();
     if (name === 'learn') O.learn.render();
+    O.emit('view', name);
     if ((modeOf(name) === 'create' || name === 'learn') && !window.ORBIT_STANDALONE) setTimeout(() => O.code.warm(), 400); // Live code is ready before it is tapped
     requestAnimationFrame(() => { resizeCanvases(); wake(); });
   }

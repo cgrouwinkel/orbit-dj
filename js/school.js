@@ -256,7 +256,7 @@
   const padDown = BP.padDown;
   BP.padDown = function (i, perfMs) {
     const a = SC.beatActive;
-    if (a && !a.done && E.isRunning()) {
+    if (a && !a.done && !SC.paused && E.isRunning()) {
       const m = a.mem;
       (m.pads = m.pads || {})[i] = 1;
       if (BP.playing && (i === 0 || i === 1)) {
@@ -267,7 +267,7 @@
     }
     return padDown.apply(this, arguments);
   };
-  O.on('bp-hit', h => { const a = SC.beatActive; if (a && !a.done && BP.noteRepeat && BP.held && BP.held.size && h.pad === 2) a.mem.rolls = (a.mem.rolls || 0) + 1; });
+  O.on('bp-hit', h => { const a = SC.beatActive; if (a && !a.done && !SC.paused && BP.noteRepeat && BP.held && BP.held.size && h.pad === 2) a.mem.rolls = (a.mem.rolls || 0) + 1; });
 
   // ================= beat challenges: recreate a beat by ear =================
   const CH = (kit, bpm, swing, target) => ({ kit, bpm, swing, target });
@@ -330,6 +330,7 @@
 
   // ================= step runner =================
   SC.tick = function () {
+    if (SC.paused) { if (SC.active) SC.active.last = performance.now(); return; } // "Show me how" is doing the move: it does not count (js/show.js)
     const now = performance.now();
     const a = SC.active;
     if (a && !a.loading && !a.done) {

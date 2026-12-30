@@ -86,7 +86,10 @@
     const g = el('div', 'learn-btns');
     [['CONTROLLER MAP', ui.openMap], ['THE GEAR BEHIND THE SOUND', () => $('#set-rigs').click()], ['PLUG IN A REAL CONTROLLER', () => $('#set-midi').click()], ['APP TOUR', ui.tourOpen], ['GAME TUTORIAL', () => { ui.showView('play'); ui.openOverlay('ov-intro'); }]].forEach(([t, go]) => g.append(button('btn btn-small', t, go)));
     guides.append(g);
-    root.replaceChildren(head, up, grid, guides); root.scrollTop = keep;
+    const show = el('div', 'learn-guides learn-show'); show.append(el('div', 'eyebrow', 'SHOW ME HOW · WATCH IT DONE, THEN DO IT'));
+    const sg = el('div', 'show-list'); Object.keys(O.show ? O.show.TOURS : {}).forEach(id => { if (id === 'code' && window.ORBIT_STANDALONE) return; const x = O.show.TOURS[id], b = button('learn-row show-row', '', () => O.show.tour(id)); b.dataset.tour = id; b.append(el('b', '', x.name), el('em', '', x.blurb)); sg.append(b); });
+    show.append(sg);
+    root.replaceChildren(head, up, show, grid, guides); root.scrollTop = keep;
   }
 
   const again = () => { if (ui.view === 'learn') render(); };

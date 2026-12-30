@@ -270,7 +270,7 @@ function ran() {
   setTimeout(check, 60);
 }
 function check() {
-  const s = STEPS[state.step]; if (state.set || !state.tips || !playing() || !settled || state.done.includes(s.id)) return;
+  const s = STEPS[state.step]; if (self.deck?.showing || state.set || !state.tips || !playing() || !settled || state.done.includes(s.id)) return;
   let ok = false; try { ok = s.check(query()); } catch { /* pattern not ready */ }
   if (!ok) return;
   state.done = [...state.done, s.id]; saveProgress(); strip(); if (state.tab === 'learn') panel();
@@ -511,6 +511,7 @@ $('panel').onclick = async (e) => {
   if (d.do === 'try') { guidance(true); shut(true); }
   if (d.do === 'follow') { const on = !state.tips; guidance(on); if (on) shut(true); }
   if (d.do === 'blank') { halt(); setCode('setcpm(120/4)\n\nKICK: s("bd*4")\n', 'new'); state.set = 'New track'; guidance(false); title(); saveDraft(); mirror.editor.dispatch({ selection: { anchor: code().length } }); state.tab = ''; panel(); say('New track. Tap in the code to build on it.'); }
+  if (d.do === 'show' && parent !== self && parent.ORBIT?.show) return void parent.ORBIT.show.code(state.step);
   if (d.do === 'show') { guidance(true); shut(true); setCode(STEPS[state.step].end, 'show'); aim(); if (playing()) go(); say('Here is one way to write it. Press ' + (playing() ? 'Update' : 'Play') + ', and look at what changed.'); }
   if (d.do === 'restart') openStep(state.step);
   if (d.hear) {

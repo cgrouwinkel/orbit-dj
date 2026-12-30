@@ -40,6 +40,9 @@ def page(html):
 
 
 def app(js):
+    # "Show me" types the answer out with ORBIT's finger (js/show.js), and a demo never counts as doing the step.
+    js = swap(js, "  if (d.do === 'show') { ", "  if (d.do === 'show' && parent !== self && parent.ORBIT?.show) return void parent.ORBIT.show.code(state.step);\n  if (d.do === 'show') { ", 'show me')
+    js = swap(js, "if (state.set || !state.tips || !playing()", "if (self.deck?.showing || state.set || !state.tips || !playing()", 'check')
     # The parent page shrinks the frame when the on-screen keyboard opens, so the deck must not guess its height as well.
     js = swap(js, 'framed = window.parent !== window;', "framed = window.parent !== window && !document.documentElement.classList.contains('in-orbit');", 'framed')
     # The screen must never wait for the sound engine: hand the deck to ORBIT as soon as the terminal is drawn, then start the sound.
