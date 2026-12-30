@@ -1166,3 +1166,4 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 .is-playing .show-help, :root[data-view="learn"] .show-help, :root[data-view="settings"] .show-help { display: none; }
 .lcd-coach .btn { grid-column: 2; grid-row: 1 / 3; align-self: center; min-height: 28px; padding: 2px 9px; font-size: 10px; } .lcd-coach:has(#bpc-show:not([hidden])) span { grid-column: 1; }
 .show-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 8px; } .show-row { flex-direction: column; align-items: flex-start !important; gap: 3px; text-align: left; min-height: 54px; } .show-row em { white-space: normal; text-align: left; }
+@media (max-width: 350px) { .subtabs { gap: 4px; } .subtabs .seg button { padding: 4px 3px; font-size: 10.5px; letter-spacing: .02em; } .show-help { width: 26px; height: 26px; font-size: 14px; } :root[data-view="code"] .show-help { display: none; } } /* the smallest phones: the names need the room */

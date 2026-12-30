@@ -14,7 +14,7 @@ const check = (name, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'PAS
     await page.goto(BASE + '/index.html'); await page.waitForTimeout(500); return { ctx, page };
   };
   const mode = (page, m) => page.tap('.tab[data-mode="' + m + '"]'), sub = (page, v) => page.tap('#subtabs [data-view="' + v + '"]');
-  const lit = page => page.evaluate(() => ({ view: ORBIT.ui.view, active: [...document.querySelectorAll('.view.is-active')].map(v => v.id), mode: document.querySelector('.tab.is-active').dataset.mode, subs: [...document.querySelectorAll('#subtabs button')].filter(x => x.offsetParent).map(x => x.dataset.view + (x.getAttribute('aria-selected') === 'true' ? '*' : '')).join(' ') }));
+  const lit = page => page.evaluate(() => ({ view: ORBIT.ui.view, active: [...document.querySelectorAll('.view.is-active')].map(v => v.id), mode: document.querySelector('.tab.is-active').dataset.mode, subs: [...document.querySelectorAll('#subtabs [data-view]')].filter(x => x.offsetParent).map(x => x.dataset.view + (x.getAttribute('aria-selected') === 'true' ? '*' : '')).join(' ') }));
   const deckReady = page => page.waitForFunction(() => ORBIT.code.ready, null, { timeout: 40000 });
 
   // ---------------------------------------------------------------- modes

@@ -7,6 +7,7 @@ Owner: "Builds the show me how walks thrus and promo". From her handoff: "Add 'S
 - **SHOW ME in every lesson** (15 mixing, 7 beat pad, 12 live code): a finger does the move on the real controls with the real sound, then everything goes back to where it was and it says YOUR TURN. A demo never ticks a step. In Live code the answer is typed out letter by letter and played.
 - **Six walkthroughs of whole screens** (Play a song, Mix two songs, Your career, Make a beat, Build a song, Live code): one tap per step, STOP ends it at once. On the Learn page, and behind the **?** next to the screen names.
 - Nothing is saved: your pattern, code, decks, difficulty and scores come back exactly.
+- Main Stage in Cyber Aero: the floor beside the lanes was flat grey on an upright phone. It is the picture's water blue now.
 - js/show.js holds the player and every demo (`DECK`, `BEAT`, `TOURS`). A new lesson step needs a demo there; `tests/qa-show.js` fails if one is missing, if its move does not satisfy the lesson's own check, or if it leaves a trace.
 
 ## v5.0.2 — 2026-12-29 (every live control on one iPhone screen)

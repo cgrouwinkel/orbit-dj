@@ -250,10 +250,11 @@
   // Cyber Aero (v4.13) has its own four pictures with the same layout: an original glossy DJ (silver-blue ponytail,
   // white and sky-blue vest, aqua headphones) at home, a rooftop pool party, an underwater club and a sky-island main stage.
   // `fade` is the colour below and beside a picture that does not fill the canvas: dark for Grunge, each Aero
-  // picture's own floor colour (measured from its bottom rows) so the floor seems to carry on.
+  // picture's own floor colour (measured from its bottom rows) so the floor seems to carry on. The main stage uses its water
+  // instead of its sand (v5.1): the shade over the floor turned the sand a flat grey beside the lanes on an upright phone.
   const ART = {
     grunge: { src: [0, 1, 2, 3].map(i => 'art/venue-' + i + '.jpg'), floor: [0.52, 0.54, 0.58, 0.58], fade: ['#060506', '#060506', '#060506', '#060506'], img: [] },
-    aero: { src: [0, 1, 2, 3].map(i => 'art/aero-venue-' + i + '.jpg'), floor: [0.54, 0.54, 0.54, 0.6], fade: ['#a0c5e7', '#97e2e4', '#32529d', '#ede8db'], img: [] }
+    aero: { src: [0, 1, 2, 3].map(i => 'art/aero-venue-' + i + '.jpg'), floor: [0.54, 0.54, 0.54, 0.6], fade: ['#a0c5e7', '#97e2e4', '#32529d', '#3fb0e2'], img: [] }
   };
   function artImg(lvl, aero) { const A = aero ? ART.aero : ART.grunge; let im = A.img[lvl]; if (!im) { im = A.img[lvl] = new Image(); im.decoding = 'async'; im.onload = () => O.emit('art', lvl); im.src = A.src[lvl]; } return im.complete && im.naturalWidth ? im : null; }
   function drawArt(c, W, H, top, band, lvl, aero) {
