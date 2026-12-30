@@ -101,9 +101,10 @@
 
   const secStart = (d, sec) => { const s = d.track.sections.find(x => x.sec === sec) || d.track.sections[0]; return d.track.first + s.bar * 4 * d.track.beat; };
   async function prepare(def) {
+    const mine = SC.active; // left while its songs were loading? Then the decks are no longer this lesson's to set (v5.1)
     D.stopAll(); D.reset(); D.syncLocked = false; D.vinyl = false;
-    const okA = await D.load(0, def.a), okB = def.b ? await D.load(1, def.b) : true;
-    if (!okA || !okB) return false;
+    const okA = await D.load(0, def.a), okB = def.b && SC.active === mine ? await D.load(1, def.b) : true;
+    if (SC.active !== mine || !okA || !okB) return false;
     D.setXf(def.xf === undefined ? (def.b ? 0.5 : 0) : def.xf);
     A.padMode = B.padMode = 'hotcue';
     if (def.pads) A.padMode = def.pads;
@@ -120,10 +121,10 @@
   SC.startLesson = async function (id) {
     const def = LESSONS.find(l => l.id === id); if (!def) return false;
     SC.stop(true);
-    SC.active = { kind: 'lesson', def, step: 0, mem: {}, held: 0, note: '', loading: true, done: false, last: performance.now() };
+    const mine = SC.active = { kind: 'lesson', def, step: 0, mem: {}, held: 0, note: '', loading: true, done: false, last: performance.now() };
     O.emit('school', SC.active);
     const ok = await prepare(def);
-    if (!SC.active || SC.active.def !== def) return false;
+    if (SC.active !== mine) return false;
     if (!ok) { SC.stop(); return false; }
     SC.active.loading = false; O.emit('school', SC.active);
     return true;
@@ -148,11 +149,11 @@
   SC.startGig = async function (id) {
     const def = GIGS.find(g => g.id === id); if (!def) return false;
     SC.stop(true);
-    SC.active = { kind: 'gig', def, loading: true, done: false, last: performance.now(), note: '',
+    const mine = SC.active = { kind: 'gig', def, loading: true, done: false, last: performance.now(), note: '',
       m: { total: 0, overlap: 0, inTime: 0, clash: 0, hot: 0, start: null, plays: 0, soloB: 0 } };
     O.emit('school', SC.active);
     const ok = await prepare({ a: def.a, b: def.b, playA: true, at: 'drop', xf: 0 });
-    if (!SC.active || SC.active.def !== def) return false;
+    if (SC.active !== mine) return false;
     if (!ok) { SC.stop(); return false; }
     D.syncLocked = !def.sync;
     SC.active.loading = false; O.emit('school', SC.active);

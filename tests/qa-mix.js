@@ -358,8 +358,12 @@ async function newPage(browser, viewport) {
     document.querySelectorAll('#rig-list .rig button')[2].click(); await wait(300);
     o.lofi = { view: O.ui.view, kit: O.beatpad.kit, bpm: O.beatpad.bpm, swing: O.beatpad.swing, fx: O.beatpad.fx };
     O.beatpad.setFx('lofi'); o.lofiRouted = O.beatpad.fx === 'lofi'; O.beatpad.setFx('off');
-    O.ui.showView('settings'); document.getElementById('set-rigs').click(); document.querySelectorAll('#rig-list .rig button')[0].click(); for (let i = 0; i < 40 && O.decks.decks[0].padMode !== 'padfx'; i++) await wait(100); // the rig is set once both songs are in, which takes longer on a busy machine
+    O.ui.showView('settings'); document.getElementById('set-rigs').click(); document.querySelectorAll('#rig-list .rig button')[0].click(); await wait(300);
     o.club = { view: O.ui.view, level: O.mixui.level(), mode: O.decks.decks[0].padMode };
+    { // leave a lesson and a gig while their songs are still loading: the decks stay as you set them, and nothing starts by itself
+      const D = O.decks, real = D.load, A = D.decks[0]; D.load = async (...a) => { await wait(400); return real(...a); }; O.decks.setXf(0.3); O.decks.stopAll(); o.left = [];
+      for (const go of [() => O.school.startLesson('eq'), () => O.school.startGig('warmup')]) { const p = go(); await wait(100); O.school.stop(); D.setPadMode(A, 'padfx'); D.setXf(0.3); const ok = await p; await wait(100); o.left.push([ok, A.padMode, A.playing, Math.round(D.mixer.xf * 10)].join()); }
+      const p1 = O.school.startLesson('eq'), p2 = O.school.startLesson('eq'); await p1; await p2; o.twice = !!O.school.active && !O.school.active.loading; O.school.stop(); D.load = real; }
     return o;
   });
   check('SIMPLE shows two knobs per channel and hides the FX unit, headphone cue, nudge and tempo range; everything stays on screen', lv.simple.knobs === 4 && lv.simple.side === 0 && lv.simple.fxu === 0 && lv.simple.range === 0 && lv.simple.inside, lv.simple);
@@ -367,6 +371,7 @@ async function newPage(browser, viewport) {
   check('The SIMPLE / PRO button switches to PRO and the choice is saved', lv.pro.knobs === 10 && lv.pro.saved === '"pro"', lv.pro);
   check('Rigs: four rigs; the lo-fi rig sets the Dusty Kit, 88 BPM, swing 62 and VINYL on the beat pad', lv.rigs === 4 && lv.lofi.view === 'pads' && lv.lofi.kit === 'dusty' && lv.lofi.bpm === 88 && lv.lofi.swing === 62 && lv.lofi.fx === 'vinyl' && lv.lofiRouted, lv);
   check('Rigs: club decks opens the Mix tab in PRO with the pads in PAD FX', lv.club.view === 'mix' && lv.club.level === 'pro' && lv.club.mode === 'padfx', lv.club);
+  check('Leaving a lesson or gig while its songs load changes nothing afterwards; starting one twice still opens it', lv.left.every(x => x === 'false,padfx,false,3') && lv.twice, { left: lv.left, twice: lv.twice });
   check('Mix: no console errors', page._errors.length === 0, page._errors.slice(0, 3));
 
   // ---------------------------------------------------------------- beat-making lessons
