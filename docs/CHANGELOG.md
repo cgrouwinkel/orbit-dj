@@ -1,5 +1,15 @@
 # ORBIT DJ — Changelog
 
+## v5.1.3 — 2026-12-30 (sideways: the crowd and the scoreboard stop talking over each other)
+
+The nightly small change, queue item 2.
+
+- **The crowd's shout and the streak callout each have their own line** when the venue strip is low (a phone held sideways, or upright inside another app's browser). The shout sits at the top, the callout under it. In Grunge Arcade the streak was printed straight over the speech bubble.
+- On the shortest sideways screen (267 px, Safari with its tabs showing) there is no venue strip, and callouts landed up in the top bar, outside the stage. They now appear under the PERFECT / GREAT line.
+- **The results card fits on one screen sideways**, NEXT VENUE included, with the longest tip and its tap test button. Before, the button started 14 px below the bottom of the screen at 737 x 287. The Mix gig card uses the same layout. Upright below 690 px high the big grade is smaller for the same reason; at 395 x 702 nothing changed.
+- `tests/qa-fit.js`: two new checks in each of its six phone sizes.
+- `tests/qa.js`: the sequencer timing check waits until the page is quiet. It failed on v5.1.2 as well when it ran straight after the song renders (see the QA report).
+
 ## v5.1.2 — 2026-12-29 (songs that did not sound)
 
 Owner, on her iPad: "Gameplay is glitchy, sound does not play for most of the songs".

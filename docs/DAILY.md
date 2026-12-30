@@ -20,15 +20,14 @@ finished, tested change a day. This file is the queue and the log.
    - Midnight Terrace: quiet from bar 33 to 42, full again on bar 43, also off the 4-bar line. Leave with Sweat Equity.
    - Glitter Riot, After Dark, Laser Heart: the level is nearly flat, so level alone will not find the drop.
    - Not a nightly job: Smoke and Sax gets its kick and bass back on bar 53, its one real drop, but Quick Play stops at bar 48. Playing on needs a longer drums track (`tools/song-drums/`).
-2. **Sideways phone:** the streak callout prints over the crowd's shout, and NEXT VENUE on the results card is below the fold.
-3. **"One thing to fix" on the Mix gig result card**, from what the gig already scores (phrase, beatmatch, levels).
-4. **A goal before each set:** one line on the idle Play screen from the last result ("Last time: snare cost you 9. Aim for 5.").
-5. **The crowd in Mix gigs:** the same per-venue shouts when a blend lands or trainwrecks. First step towards giving two-deck mixing the live-show scene.
-6. **Venue twist, one venue per day:** something only that venue does in a set (House Party: a friend shouts a request; Club: lights drop for the break; Main Stage: a call and response bar).
-7. **Bigger step buttons** on the upright beat pad (known gap; she wants to learn the beat pad herself).
-8. **Practise the lane that cost you:** a button beside the lane tip that opens the matching drill.
-9. **Standalone build** (`tools/build.py`): `JS_ORDER` leaves out `scene.js` and `midi.js`. Add them in page order and check that the single file opens.
-10. **Colour-blind lanes:** a shape per lane as well as a colour, as a Setup switch.
+2. **"One thing to fix" on the Mix gig result card**, from what the gig already scores (phrase, beatmatch, levels).
+3. **A goal before each set:** one line on the idle Play screen from the last result ("Last time: snare cost you 9. Aim for 5.").
+4. **The crowd in Mix gigs:** the same per-venue shouts when a blend lands or trainwrecks. First step towards giving two-deck mixing the live-show scene.
+5. **Venue twist, one venue per day:** something only that venue does in a set (House Party: a friend shouts a request; Club: lights drop for the break; Main Stage: a call and response bar).
+6. **Bigger step buttons** on the upright beat pad (known gap; she wants to learn the beat pad herself).
+7. **Practise the lane that cost you:** a button beside the lane tip that opens the matching drill.
+8. **Standalone build** (`tools/build.py`): `JS_ORDER` leaves out `scene.js` and `midi.js`. Add them in page order and check that the single file opens.
+9. **Colour-blind lanes:** a shape per lane as well as a colour, as a Setup switch.
 
 Needs the owner first, so not for a daily run: produced songs in the other three venues (House Party has one since v4.16.0; waiting for her verdict); adding the new ElevenLabs takes (she has to download and attach them); anything about how a song sounds; which license to use.
 
@@ -44,3 +43,4 @@ Needs the owner first, so not for a daily run: produced songs in the other three
 - 2026-12-27 · v4.19.0 · The four Live code deck songs ORBIT still lacked: Back On Top 132, Him and Her 1.25x, 1.5x and all three speeds (asked for in chat, not a nightly item).
 - 2026-12-28 · v4.19.1 · Back On Top's snare is on beats 2 and 4 in Quick Play, where it claps, through a `backbeat` mark on the song (style `garage` would also have changed its tap sounds, room and Club Night family). The other 25 finished songs were already charted on 2 and 4.
 - 2026-12-29 · v5.0.1 · Mix tab: BREAK sits where the kick and bass really leave in Bucharest Nights (bar 29, was 33) and Smoke and Sax (bar 45, was 41). Quick Play's notes did not change: since v5 they follow the real drums.
+- 2026-12-30 · v5.1.3 · Sideways phone: the crowd's shout and the streak callout no longer print over each other, and the whole results card, NEXT VENUE included, fits on one screen. Also fixed on the way: on the shortest sideways screen callouts landed in the top bar. (Queue item 1 says to take this one first.)

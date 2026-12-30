@@ -35,6 +35,7 @@
     stage: { rough: ['we queued for this?', 'which stage is this?', 'next DJ!', 'BOOO'], hype: ['OPEN IT UP!', 'AYOOO'], streak: ['I’M FILMING THIS', 'BEST SET ALL DAY'], fail: ['*finds other stage*'], win: ['ONE MORE TUNE!'] }
   };
   const DIAL = 68; // px kept clear on the right for the HYPE dial over the venue pictures
+  const SHORT = 70; // px. In a strip this low (a phone held sideways) a shout sits at the very top, so the streak callout has the room under it (ui.js, .short-band)
   const quips = () => QUIPS[roomFor(O.game).id];
   const S = { set: null, aha: false, ahaAt: -1e9, flashAt: -1e9, bubble: null, missRun: 0, quipAt: -1e9, n: 0 };
   const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a.toFixed(3) + ')'; };
@@ -304,7 +305,7 @@
     if (nowMs - b.at >= b.ms) { S.bubble = null; return; }
     if (!at) return;
     const fs = clamp(band * 0.2, 10, 15); c.font = '800 ' + fs + 'px ' + (A ? 'ui-rounded, "SF Pro Rounded", ' : '') + 'system-ui, -apple-system, sans-serif';
-    const tw = c.measureText(b.text).width, bw = tw + (A ? 18 : 14), bh = fs + 9, by = Math.max(g.top + 2, at[1] - bh - 6), bx = Math.max(4, Math.min(at[0] - bw / 2, W - bw - (dial || 4))), k = clamp((nowMs - b.at) / 120, 0, 1) * clamp((b.at + b.ms - nowMs) / 200, 0, 1);
+    const tw = c.measureText(b.text).width, bw = tw + (A ? 18 : 14), bh = fs + 9, by = band < SHORT ? g.top + 2 : Math.max(g.top + 2, at[1] - bh - 6), bx = Math.max(4, Math.min(at[0] - bw / 2, W - bw - (dial || 4))), k = clamp((nowMs - b.at) / 120, 0, 1) * clamp((b.at + b.ms - nowMs) / 200, 0, 1);
     c.globalAlpha = k;
     if (A) { const gr = c.createLinearGradient(0, by, 0, by + bh); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#bdf3ff'); c.fillStyle = gr; } else c.fillStyle = '#f4efe6';
     rrect(c, bx, by, bw, bh, A ? bh / 2 : 7); c.fill();
@@ -364,7 +365,7 @@
       const b = S.bubble;
       if (b && nowMs - b.at < b.ms) { // a shout from the crowd
         const fs = clamp(band * 0.14, 10, 14); c.font = '800 ' + fs + 'px system-ui, -apple-system, sans-serif';
-        const tw = c.measureText(b.text).width, bw = tw + 14, bh = fs + 9, by = bubbleAt[1] - bh / 2, bx = Math.max(4, Math.min(bubbleAt[0] - bw / 2, W - bw - (painted ? DIAL : 4))), k = clamp((nowMs - b.at) / 120, 0, 1) * clamp((b.at + b.ms - nowMs) / 200, 0, 1);
+        const tw = c.measureText(b.text).width, bw = tw + 14, bh = fs + 9, by = band < SHORT ? g.top + 2 : bubbleAt[1] - bh / 2, bx = Math.max(4, Math.min(bubbleAt[0] - bw / 2, W - bw - (painted ? DIAL : 4))), k = clamp((nowMs - b.at) / 120, 0, 1) * clamp((b.at + b.ms - nowMs) / 200, 0, 1);
         c.globalAlpha = k; c.fillStyle = '#f4efe6'; rrect(c, bx, by, bw, bh, 7); c.fill(); c.beginPath(); c.moveTo(bx + bw - 14, by + bh - 1); c.lineTo(bx + bw - 5, by + bh - 1); c.lineTo(bx + bw - 3, by + bh + 6); c.closePath(); c.fill();
         c.fillStyle = '#17131a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.text, bx + bw / 2, by + bh / 2 + 0.5); c.globalAlpha = 1; c.textAlign = 'start'; c.textBaseline = 'alphabetic';
       } else if (b) S.bubble = null;
@@ -469,5 +470,5 @@
     return S.bubble || ahaK > 0;
   }
 
-  O.scene = { draw, aha, say, roomFor, level: G => ROOMS.indexOf(roomFor(G)), drawArt, artReady: (lvl, aero) => !!artImg(lvl, aero), state: S, ROOMS, AERO };
+  O.scene = { SHORT, draw, aha, say, roomFor, level: G => ROOMS.indexOf(roomFor(G)), drawArt, artReady: (lvl, aero) => !!artImg(lvl, aero), state: S, ROOMS, AERO };
 })();

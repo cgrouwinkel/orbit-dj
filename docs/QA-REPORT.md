@@ -1,4 +1,12 @@
-# ORBIT DJ — QA report (v5.0.1)
+# ORBIT DJ — QA report (v5.1.3)
+
+## v5.1.3 — 2026-12-30 (sideways phone: shout, callout, results card)
+
+Headless Chrome, one suite at a time: `qa-show.js` 46 / 46, `qa-fit.js` 58 / 58 (12 new), `phone-layout.js` 10 / 10, `qa-midi.js` 34 / 34, `qa.js` 114 / 114, `qa-v4.js` 62 / 62, `qa-mix.js` 93 / 93, `qa-keys.js` 15 / 15, `qa-one.js` 38 / 38. The new checks read where the shout is really drawn on the canvas, and fill the results card with the longest tip, its tap test button, DJ moves and a six-figure score. Looked at a set with a shout and a callout at once, and both results cards, in both themes at 395 x 702 and 737 x 287; also 667 x 280, 737 x 267, 852 x 372 and 395 x 640.
+
+`qa.js` failed twice before it passed, on "Sequencer steps land on the grid" (7 hits instead of 8, none of them late). Cause, measured: a page stall of about 0.27 s after the suite's own whole-song renders, and the sequencer skips a step it is late for. The unchanged v5.1.2 did the same in 2 runs out of 2. The check now starts once the page has been quiet for 1.5 s; what it asks for did not change. A stall that long on a real phone would drop a beat-pad step too.
+
+Not tested: a real iPhone, by ear.
 
 ## v5.0.1 — 2026-12-29 (two breaks named where they happen)
 
