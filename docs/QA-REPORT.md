@@ -8,7 +8,9 @@ By hand on 5.1.2, before the fixes: every song in Quick Play picked and started 
 
 `qa-one.js` failed one check on 5.1.2 by a pixel: it measured during the 40 ms repaint nudge. The check waits for it now; the app was right.
 
-With Back On Top 132 - My Voice in: all nine suites were run again. The upload was matched to the mix she picked by its tone (0.34 dB away from that master, 0.77 dB from the sharper one). It is used untouched apart from 0.2 dB of level, so two rules for songs arranged here do not apply to it: it has one drop, 4.9 dB over the bar before, and its break keeps the chops at full level.
+**After merging v5.1.3 and v5.1.4 in (this is the code that ships):** all nine suites passed again: `qa.js` 114 / 114, `qa-mix.js` 93 / 93, `qa-v4.js` 66 / 66, `qa-fit.js` 66 / 66, `qa-show.js` 46 / 46, `qa-one.js` 38 / 38, `qa-midi.js` 34 / 34, `qa-keys.js` 18 / 18, `phone-layout.js` OK. The results card, which both sides changed, was looked at sideways (737 x 287) and on an upright iPad.
+
+With Back On Top 132 - My Voice in, before that merge: all nine suites were run too. The upload was matched to the mix she picked by its tone (0.34 dB away from that master, 0.77 dB from the sharper one). It is used untouched apart from 0.2 dB of level, so two rules for songs arranged here do not apply to it: it has one drop, 4.9 dB over the bar before, and its break keeps the chops at full level.
 
 Not tested: a real iPad or iPhone, by ear, Bluetooth. Versions 5.0.2 to 5.1.2 are described in the changelog only. On the smallest iPhone (375 x 553) the Mix tab and the beat pad's edit buttons still need a scroll.
 
