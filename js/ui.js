@@ -113,7 +113,7 @@
     const reduce = O.reducedMotion();
     // Both themes: a strip above the highway shows the venue and its DJ (js/scene.js). Too short a canvas gets no strip.
     const sceneOn = !!O.scene, bandH = sceneOn && H - hw.inset >= 150 ? O.clamp(Math.min((H - hw.inset) * 0.34, H - hw.inset - 235), 44, 150) : 0; // v4.14: the lanes keep at least 235 px when the canvas allows, so notes stay readable on a short screen // about a third of the play area in both themes (Aero was a fifth before v4.13)
-    if (hw.bandPx !== Math.round(hw.inset + bandH)) { hw.bandPx = Math.round(hw.inset + bandH); hw.cv.parentElement.style.setProperty('--band', hw.bandPx + 'px'); } // judgements and callouts sit at the far end of the lanes (css)
+    if (hw.bandPx !== Math.round(hw.inset + bandH)) { hw.bandPx = Math.round(hw.inset + bandH); hw.cv.parentElement.style.setProperty('--band', hw.bandPx + 'px'); hw.cv.parentElement.classList.toggle('short-band', bandH > 0 && bandH < O.scene.SHORT); hw.cv.parentElement.classList.toggle('no-band', !bandH); } // judgements and callouts sit at the far end of the lanes (css)
     const hitY = H - 18, topY = bandH ? hw.inset + bandH : 2, k = 1.6, vy = (topY * (1 + k) - hitY) / k;
     const yAt = p => vy + (hitY - vy) / (1 + k * p), sAt = p => 1 / (1 + k * p);
     const margin = 4, bw = W - margin * 2, cx = W / 2;
@@ -131,7 +131,7 @@
       c.beginPath(); c.moveTo(xAt(0, 1), topY); c.lineTo(xAt(4, 1), topY); c.lineTo(xAt(4, pBottom), H); c.lineTo(xAt(0, pBottom), H); c.closePath();
       // The scenery beside the highway and the highway surface never change between frames, so they are painted once
       // into an offscreen canvas and copied; only the bubbles and fish are drawn live.
-      const lvl = O.scene.level(G), key = [W, H, Math.round(topY), P.aero, hw.dpr, lvl, O.scene.artReady(lvl, P.aero)].join('|');
+      const lvl = O.scene.level(G), key = [W, H, Math.round(topY), P.aero, hw.dpr, lvl, O.scene.artState(lvl, P.aero)].join('|');
       if (!hw.bd || hw.bd.key !== key) {
         const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(W * hw.dpr)); cv.height = Math.max(1, Math.round(H * hw.dpr));
         const b = cv.getContext('2d'); b.setTransform(hw.dpr, 0, 0, hw.dpr, 0, 0);
@@ -357,7 +357,7 @@
   function drawBackdrop(c, W, H, topY, P, nowMs, reduce, mode, lvl) {
     const t = reduce ? 0 : nowMs / 1000, st = mode !== 'live', live = mode !== 'static', top0 = topY; let h = H - topY;
     // Venue artwork (both themes): its floor runs on beside the highway. In Cyber Aero it replaces the drawn sky and sea there.
-    const painted = st && O.scene ? O.scene.drawArt(c, W, H, hw.inset, topY - hw.inset, lvl, P.aero) : false, artOn = painted || (!st && P.aero && O.scene && O.scene.artReady(lvl, true));
+    const painted = st && O.scene ? O.scene.drawArt(c, W, H, hw.inset, topY - hw.inset, lvl, P.aero) : false, artOn = painted || (!st && P.aero && O.scene && O.scene.artState(lvl, true) !== 'missing');
     const WL = artOn ? 0 : 0.27; // the waterline; with a picture the bubbles rise from its floor right up to the far edge
     if (P.aero && st && !painted) {
       const wl = topY + h * WL; // the waterline: sky, clouds and hills above it, clear water below
@@ -1521,6 +1521,8 @@
   $('#ctrl-feedback').textContent = G.feedback || '';
   resizeCanvases(); updateStageMsg();
   O.on('art', () => { if (G.state !== 'running') drawHighway(); }); // venue artwork arrived: repaint the idle stage
+  const warmArt = () => { if (O.scene) O.scene.warm(hw.pal.aero); }; O.on('theme', warmArt); // v5.1.4: have the venue pictures before a set or the tutorial starts
+  if (document.readyState === 'complete') warmArt(); else window.addEventListener('load', warmArt);
   if (!S.get('orbitV47Tour', false)) tourOpen(); // first open: what ORBIT is, then (for new players) the tutorial welcome
   else if (!S.get('orbitV22Tutorial', false)) openOverlay('ov-intro');
   // a real controller's pads on the Play tab (js/midi.js): same as touching the lane pads

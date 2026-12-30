@@ -693,7 +693,7 @@
     S.set(KEY_CTRL, G.ctrlBests);
     const ctrlGrade = ctrl === 300 ? 'A' : ctrl >= 200 ? 'B' : ctrl >= 100 ? 'C' : 'INCOMPLETE';
 
-    // v5.1.3 Quick Play is graded on timing. A flawless set used to get a B, because 300 of the points were for mixer tasks nobody had asked for; doing them can still only help.
+    // v5.1.5 Quick Play is graded on timing. A flawless set used to get a B, because 300 of the points were for mixer tasks nobody had asked for; doing them can still only help.
     const quick = !!custom && !battle, rhythmPts = Math.round(accuracy * 700), equipmentPts = Math.round(ctrl / 300 * 300), combined = quick ? Math.max(Math.round(accuracy * 1000), rhythmPts + equipmentPts) : rhythmPts + equipmentPts;
     const grade = failed ? 'FAILED' : combined >= 900 ? 'S' : combined >= 750 ? 'A' : combined >= 550 ? 'B' : combined >= 350 ? 'C' : 'PRACTICE';
     const prevCombined = G.combinedBests[key] || 0;

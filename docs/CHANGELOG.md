@@ -1,6 +1,6 @@
 # ORBIT DJ — Changelog
 
-## v5.1.3 — 2026-12-30 (her own voice, and a QC pass over 5.1.2)
+## v5.1.5 — 2026-12-30 (her own voice, and a QC pass over 5.1.2)
 
 **New song: Back On Top 132 - My Voice.** Her live-coded song from another chat, with the chops sung by her. It is the mix she picked on Dec 30, untouched (52 bars, 1:36), in Quick Play under LIVE-CODED SONGS, on the decks and in Club Night, with its real drums under the pads. ORBIT has 34 songs now. It is not in the Live code deck: her voice notes would have to be public files there.
 
@@ -12,6 +12,25 @@ Owner: "Go thru and QC qa orbits latest update version 5.1.2". All 33 songs were
 - **Stoop Cypher opened almost silent** (19 dB under itself, for its first few seconds), which on an iPad speaker sounds like a song that does not play. Its first three bars are 8 dB louder in the game. Every other song opens within 13 dB of itself. The decks and the file are unchanged.
 - **A song download that hung** was waited on again by the next START SET. It is asked for again.
 - Career page: "All music is original and synthesized" had been untrue since v4.7.
+
+## v5.1.4 — 2026-12-30 (no more old figures before the venue picture)
+
+Owner: "In the tutorial there is a glitch where it shows the old stick figure graphics right before it shows the Guitar Hero styled ones when you load into the venue."
+
+- A venue picture was only asked for when its room was first drawn. Until it arrived, the scene from before the pictures stood in: the drawn crowd on the couch, cartoon hills and fish (Cyber Aero), the drawn DJ (Grunge Arcade). It was not only the tutorial: every venue did it the first time.
+- **The four pictures of your theme now load as soon as the app is open**, and again when you switch theme.
+- **While a picture is still on its way the room is empty**: wall, lights and bubbles, no figures. The old scene is left only for a picture that cannot be had at all (offline before it was ever loaded, or the single-file build). A picture that fails is asked for once more first, and again when the phone is back online.
+- `tests/qa-v4.js`: four new checks, both themes, with the pictures held back and with them missing. They fail on v5.1.3.
+
+## v5.1.3 — 2026-12-30 (sideways: the crowd and the scoreboard stop talking over each other)
+
+The nightly small change, queue item 2.
+
+- **The crowd's shout and the streak callout each have their own line** when the venue strip is low (a phone held sideways, or upright inside another app's browser). The shout sits at the top, the callout under it. In Grunge Arcade the streak was printed straight over the speech bubble.
+- On the shortest sideways screen (267 px, Safari with its tabs showing) there is no venue strip, and callouts landed up in the top bar, outside the stage. They now appear under the PERFECT / GREAT line.
+- **The results card fits on one screen sideways**, NEXT VENUE included, with the longest tip and its tap test button. Before, the button started 14 px below the bottom of the screen at 737 x 287. The Mix gig card uses the same layout. Upright below 690 px high the big grade is smaller for the same reason; at 395 x 702 nothing changed.
+- `tests/qa-fit.js`: two new checks in each of its six phone sizes.
+- `tests/qa.js`: the sequencer timing check waits until the page is quiet. It failed on v5.1.2 as well when it ran straight after the song renders (see the QA report).
 
 ## v5.1.2 — 2026-12-29 (songs that did not sound)
 

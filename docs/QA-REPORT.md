@@ -1,6 +1,6 @@
-# ORBIT DJ — QA report (v5.1.3)
+# ORBIT DJ — QA report (v5.1.5)
 
-## v5.1.3 — 2026-12-30 (her own voice, and a QC pass over 5.1.2)
+## v5.1.5 — 2026-12-30 (her own voice, and a QC pass over 5.1.2)
 
 Headless Chrome, one suite at a time: `qa.js` 114 / 114, `qa-mix.js` 93 / 93, `qa-v4.js` 62 / 62, `qa-fit.js` 54 / 54 (8 new: numbers and titles on an iPhone, the iPad upright in three sizes), `qa-show.js` 46 / 46, `qa-one.js` 38 / 38, `qa-midi.js` 34 / 34, `qa-keys.js` 18 / 18 (3 new: the Quick Play grade, Stoop Cypher's opening, a hung download), `phone-layout.js` OK.
 
@@ -11,6 +11,20 @@ By hand on 5.1.2, before the fixes: every song in Quick Play picked and started 
 With Back On Top 132 - My Voice in: all nine suites were run again. The upload was matched to the mix she picked by its tone (0.34 dB away from that master, 0.77 dB from the sharper one). It is used untouched apart from 0.2 dB of level, so two rules for songs arranged here do not apply to it: it has one drop, 4.9 dB over the bar before, and its break keeps the chops at full level.
 
 Not tested: a real iPad or iPhone, by ear, Bluetooth. Versions 5.0.2 to 5.1.2 are described in the changelog only. On the smallest iPhone (375 x 553) the Mix tab and the beat pad's edit buttons still need a scroll.
+
+## v5.1.4 — 2026-12-30 (old figures before the venue picture)
+
+Headless Chrome, one suite at a time, all on the first run: `qa-show.js` 46 / 46, `qa-fit.js` 58 / 58, `phone-layout.js` 10 / 10, `qa-midi.js` 34 / 34, `qa.js` 114 / 114, `qa-v4.js` 66 / 66 (4 new), `qa-mix.js` 93 / 93, `qa-keys.js` 15 / 15, `qa-one.js` 38 / 38. The glitch was reproduced first by holding the pictures back in the tutorial's first drill. The new checks count the curves the old scene draws: over 1,300 in half a second on v5.1.3, none now. Looked at the drill before and after the picture arrives, in both themes at 395 x 702 and 737 x 287.
+
+Not tested: a real iPhone or iPad, a real slow connection.
+
+## v5.1.3 — 2026-12-30 (sideways phone: shout, callout, results card)
+
+Headless Chrome, one suite at a time: `qa-show.js` 46 / 46, `qa-fit.js` 58 / 58 (12 new), `phone-layout.js` 10 / 10, `qa-midi.js` 34 / 34, `qa.js` 114 / 114, `qa-v4.js` 62 / 62, `qa-mix.js` 93 / 93, `qa-keys.js` 15 / 15, `qa-one.js` 38 / 38. The new checks read where the shout is really drawn on the canvas, and fill the results card with the longest tip, its tap test button, DJ moves and a six-figure score. Looked at a set with a shout and a callout at once, and both results cards, in both themes at 395 x 702 and 737 x 287; also 667 x 280, 737 x 267, 852 x 372 and 395 x 640.
+
+`qa.js` failed twice before it passed, on "Sequencer steps land on the grid" (7 hits instead of 8, none of them late). Cause, measured: a page stall of about 0.27 s after the suite's own whole-song renders, and the sequencer skips a step it is late for. The unchanged v5.1.2 did the same in 2 runs out of 2. The check now starts once the page has been quiet for 1.5 s; what it asks for did not change. A stall that long on a real phone would drop a beat-pad step too.
+
+Not tested: a real iPhone, by ear.
 
 ## v5.0.1 — 2026-12-29 (two breaks named where they happen)
 

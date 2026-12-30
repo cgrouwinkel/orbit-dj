@@ -139,7 +139,7 @@
     if (!bytes.has(id)) { const T = D.track(id); const emb = (window.ORBIT_EMBEDDED_TRACKS || {})[T.file]; bytes.set(id, fetch(emb ? 'data:audio/mpeg;base64,' + emb : T.file).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).catch(e => { bytes.delete(id); throw e; })); }
     return bytes.get(id);
   };
-  D.forget = id => { bytes.delete(id); decoded.delete(E.generation + '|' + id); }; // a download that hung (v5.1.3): the next START SET asks again instead of waiting on the same one
+  D.forget = id => { bytes.delete(id); decoded.delete(E.generation + '|' + id); }; // a download that hung (v5.1.5): the next START SET asks again instead of waiting on the same one
   function decodeTrack(id) {
     const key = E.generation + '|' + id;
     const T = D.track(id);

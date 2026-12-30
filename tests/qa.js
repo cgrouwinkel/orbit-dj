@@ -287,6 +287,8 @@ const autoPlay = page => page.evaluate(() => new Promise(res => {
     AudioBufferSourceNode.prototype.start = function () { if (this.buffer && this.buffer.duration > 0.05) bufStarts++; return orig.apply(this, arguments); };
     await BP.padDown(0, undefined, 1); await BP.padDown(1, undefined, 1); await wait(50);
     out.samples = bufStarts; AudioBufferSourceNode.prototype.start = orig;
+    // The whole-song renders above leave the browser cleaning up for a moment. A stall over 0.16 s makes the sequencer skip a step (true on v5.1.2 too), so start once the page has been quiet for 1.5 s.
+    for (let last = performance.now(), quiet = last, end = last + 15000; performance.now() - quiet < 1500 && performance.now() < end;) { await wait(10); const n = performance.now(); if (n - last > 100) quiet = n; last = n; }
     // sequencer timing with swing
     BP.selectSlot('B'); BP.clear(); BP.setBpm(100); BP.setSwing(66);
     BP.sel = 0; BP.toggleStep(0); BP.sel = 2; [0, 1, 2, 3].forEach(s => BP.toggleStep(s * 2)); BP.toggleStep(5);

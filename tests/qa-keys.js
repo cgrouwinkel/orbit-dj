@@ -99,7 +99,7 @@ const check = (name, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'PAS
   check('Over Bluetooth the song keeps its hits until you miss one', play.slow && play.slowCuts[0] === 0 && play.slowCuts[1], play.slowCuts);
   check('Chop pads still play chops; a song whose drums cannot load still plays', play.chops && play.fallback.join() === 'true,true,true,true', play.fallback);
 
-  // ---------- v5.1.3: the grade, the quiet opening, a download that hangs ----------
+  // ---------- v5.1.5: the grade, the quiet opening, a download that hangs ----------
   const fair = await page.evaluate(async () => { const O = ORBIT, G = O.game, E = O.engine, D = O.decks, wait = ms => new Promise(r => setTimeout(r, ms)), o = {}, song = id => O.songs.produced().concat(O.songs.liveCoded()).find(c => c.trackId === id); O.ui.showView('play'); G.noFail = true; G.setDifficulty('expert');
     const run = async (id, every) => { G.setCustom(song(id)); await G.start(); const n = G.notes.filter(x => !x.finale); G.notes.length = 0; G.hits = n.filter((x, i) => i % every === 0).length; G.misses = n.length - G.hits; G.counts.perfect = G.hits; G._finishForTest(); await wait(600); const r = G.lastResult, row = document.getElementById('res-equip').parentElement, x = [r.grade, r.combined, row.hidden, document.getElementById('res-rhythm').textContent]; O.ui.closeOverlay('ov-results'); return x; };
     o.perfect = await run('backontop132', 1); o.half = await run('backontop132', 2);
