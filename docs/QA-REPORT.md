@@ -1,4 +1,10 @@
-# ORBIT DJ — QA report (v5.1.3)
+# ORBIT DJ — QA report (v5.1.4)
+
+## v5.1.4 — 2026-12-30 (old figures before the venue picture)
+
+Headless Chrome, one suite at a time, all on the first run: `qa-show.js` 46 / 46, `qa-fit.js` 58 / 58, `phone-layout.js` 10 / 10, `qa-midi.js` 34 / 34, `qa.js` 114 / 114, `qa-v4.js` 66 / 66 (4 new), `qa-mix.js` 93 / 93, `qa-keys.js` 15 / 15, `qa-one.js` 38 / 38. The glitch was reproduced first by holding the pictures back in the tutorial's first drill. The new checks count the curves the old scene draws: over 1,300 in half a second on v5.1.3, none now. Looked at the drill before and after the picture arrives, in both themes at 395 x 702 and 737 x 287.
+
+Not tested: a real iPhone or iPad, a real slow connection.
 
 ## v5.1.3 — 2026-12-30 (sideways phone: shout, callout, results card)
 

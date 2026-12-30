@@ -1,5 +1,14 @@
 # ORBIT DJ — Changelog
 
+## v5.1.4 — 2026-12-30 (no more old figures before the venue picture)
+
+Owner: "In the tutorial there is a glitch where it shows the old stick figure graphics right before it shows the Guitar Hero styled ones when you load into the venue."
+
+- A venue picture was only asked for when its room was first drawn. Until it arrived, the scene from before the pictures stood in: the drawn crowd on the couch, cartoon hills and fish (Cyber Aero), the drawn DJ (Grunge Arcade). It was not only the tutorial: every venue did it the first time.
+- **The four pictures of your theme now load as soon as the app is open**, and again when you switch theme.
+- **While a picture is still on its way the room is empty**: wall, lights and bubbles, no figures. The old scene is left only for a picture that cannot be had at all (offline before it was ever loaded, or the single-file build). A picture that fails is asked for once more first, and again when the phone is back online.
+- `tests/qa-v4.js`: four new checks, both themes, with the pictures held back and with them missing. They fail on v5.1.3.
+
 ## v5.1.3 — 2026-12-30 (sideways: the crowd and the scoreboard stop talking over each other)
 
 The nightly small change, queue item 2.

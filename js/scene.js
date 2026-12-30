@@ -247,7 +247,8 @@
   }
   // Venue artwork (v4.11): one picture per venue, generated from the owner's prompts, with the DJ and his stage in the
   // top part and clear floor below for the highway. `floor` is how far down each picture the floor starts. If a
-  // picture has not loaded (or is missing, as in the single-file build) the drawn stage above is used instead.
+  // picture is still on its way the room is shown empty, wall and lights only (v5.1.4: the drawn stage used to flash up first).
+  // The drawn stage above is used only when the picture cannot be had at all (offline, or the single-file build).
   // Cyber Aero (v4.13) has its own four pictures with the same layout: an original glossy DJ (silver-blue ponytail,
   // white and sky-blue vest, aqua headphones) at home, a rooftop pool party, an underwater club and a sky-island main stage.
   // `fade` is the colour below and beside a picture that does not fill the canvas: dark for Grunge, each Aero
@@ -257,9 +258,17 @@
     grunge: { src: [0, 1, 2, 3].map(i => 'art/venue-' + i + '.jpg'), floor: [0.52, 0.54, 0.58, 0.58], fade: ['#060506', '#060506', '#060506', '#060506'], img: [] },
     aero: { src: [0, 1, 2, 3].map(i => 'art/aero-venue-' + i + '.jpg'), floor: [0.54, 0.54, 0.54, 0.6], fade: ['#a0c5e7', '#97e2e4', '#32529d', '#3fb0e2'], img: [] }
   };
-  function artImg(lvl, aero) { const A = aero ? ART.aero : ART.grunge; let im = A.img[lvl]; if (!im) { im = A.img[lvl] = new Image(); im.decoding = 'async'; im.onload = () => O.emit('art', lvl); im.src = A.src[lvl]; } return im.complete && im.naturalWidth ? im : null; }
+  // A picture that fails is asked for once more, since a phone drops a request now and then, before it counts as missing.
+  function artImg(lvl, aero) { const A = aero ? ART.aero : ART.grunge; let im = A.img[lvl]; if (!im) { im = A.img[lvl] = new Image(); im.decoding = 'async'; im.onload = () => O.emit('art', lvl); im.onerror = () => { if (!im.again) { im.again = true; setTimeout(() => { im.src = A.src[lvl]; }, 1500); return; } im.bad = true; O.emit('art', lvl); }; im.src = A.src[lvl]; } return im.complete && im.naturalWidth ? im : null; }
+  const artState = (lvl, aero) => artImg(lvl, aero) ? 'ready' : (aero ? ART.aero : ART.grunge).img[lvl].bad ? 'missing' : 'loading';
+  window.addEventListener('online', () => { for (const A of [ART.aero, ART.grunge]) A.img = A.img.map(im => im && im.bad ? null : im); }); // back online: ask again for the ones that failed
+  const warm = aero => ROOMS.forEach((_, lvl) => artImg(lvl, aero)); // fetch a theme's four pictures before anyone walks into a venue
   function drawArt(c, W, H, top, band, lvl, aero) {
-    const im = artImg(lvl, aero), A = aero ? ART.aero : ART.grunge, fl = A.floor[lvl], fade = A.fade[lvl]; if (!im || band < 30) return false;
+    const im = artImg(lvl, aero), A = aero ? ART.aero : ART.grunge, fl = A.floor[lvl], fade = A.fade[lvl]; if (band < 30 || (!im && A.img[lvl].bad)) return false;
+    if (!im) { // on its way: the empty room, in the picture's own floor colour
+      const wall = (aero ? AERO[ROOMS[lvl].id] : ROOMS[lvl]).wall, g = c.createLinearGradient(0, top, 0, top + band); g.addColorStop(0, wall[0]); g.addColorStop(1, wall[1]);
+      c.fillStyle = g; c.fillRect(0, top, W, band); c.fillStyle = fade; c.fillRect(0, top + band, W, H - top - band); return true;
+    }
     // scale so the picture's floor line sits on the highway's far edge; on a short, wide screen it may be a little narrower than the canvas (the edges fade out)
     const s = Math.max(band / (fl * im.naturalHeight), 0.84 * W / im.naturalWidth), w = im.naturalWidth * s, h = im.naturalHeight * s, x = W / 2 - w / 2;
     let y0 = top + band - h * fl; if (y0 < top) y0 = top + (y0 - top) * 0.3; // on a short screen keep the DJ's head in: the neck overlaps the booth instead
@@ -470,5 +479,5 @@
     return S.bubble || ahaK > 0;
   }
 
-  O.scene = { SHORT, draw, aha, say, roomFor, level: G => ROOMS.indexOf(roomFor(G)), drawArt, artReady: (lvl, aero) => !!artImg(lvl, aero), state: S, ROOMS, AERO };
+  O.scene = { SHORT, draw, aha, say, roomFor, level: G => ROOMS.indexOf(roomFor(G)), drawArt, artState, warm, state: S, ROOMS, AERO };
 })();

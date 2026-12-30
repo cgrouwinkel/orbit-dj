@@ -389,6 +389,30 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
   check('Highway skins unlock with career stars (VINYL at 5)', cr.skins.length === 4 && !/locked/.test(cr.skins[0]) && !/locked/.test(cr.skins[1]) && /locked/.test(cr.skins[3]), cr.skins);
   check('No console errors', errors.length === 0, errors.slice(0, 3));
 
+  // v5.1.4: entering a venue never flashes the old drawn crowd or DJ while the picture loads. Counted at the source: curves drawn by the scene itself.
+  current = 'Venue pictures';
+  for (const theme of ['aero', 'grunge']) {
+    const visit = async mode => { // 'slow': the pictures are held back, then let go. 'gone': they cannot be had.
+      const cx = await browser.newContext({ viewport: { width: 395, height: 702 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), p = await cx.newPage(), held = [], asked = new Set(), o = {}; let go = false;
+      await p.route('**/art/*.jpg', r => { asked.add(r.request().url().split('/').pop()); if (mode === 'gone') r.abort(); else if (go) r.continue(); else held.push(r); });
+      await p.addInitScript(t => { localStorage.setItem('orbitV47Tour', 'true'); localStorage.setItem('orbitV22Tutorial', 'true'); localStorage.setItem('orbitArcadeTheme', t); }, theme);
+      await p.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.ORBIT && ORBIT.ui); await p.waitForTimeout(300);
+      await p.evaluate(t => { window.old = 0; const C = CanvasRenderingContext2D.prototype, draw = ORBIT.scene.draw; let on = false;
+        for (const k of ['arc', 'ellipse', 'quadraticCurveTo', 'bezierCurveTo']) { const f = C[k]; C[k] = function () { if (on) window.old++; return f.apply(this, arguments); }; }
+        const stop = CanvasGradient.prototype.addColorStop; CanvasGradient.prototype.addColorStop = function (q, col) { if (col === '#c9ff6a') window.old++; return stop.call(this, q, col); }; // the cartoon hills beside the lanes
+        ORBIT.scene.draw = function () { on = true; try { return draw.apply(this, arguments); } finally { on = false; } }; ORBIT.ui.setTheme(t); }, theme);
+      await p.waitForTimeout(mode === 'gone' ? 2200 : 400);
+      o.asked = [0, 1, 2, 3].every(i => asked.has((theme === 'aero' ? 'aero-venue-' : 'venue-') + i + '.jpg'));
+      await p.evaluate(async () => { window.old = 0; ORBIT.engine.unlock(); ORBIT.ui.tutStart(); document.querySelectorAll('.overlay:not([hidden])').forEach(x => ORBIT.ui.closeOverlay(x.id)); ORBIT.ui.tutorial.on = true; await ORBIT.game.startDrill('kick'); await new Promise(r => setTimeout(r, 500)); });
+      o.running = await p.evaluate(() => ORBIT.game.state); o.old = await p.evaluate(() => window.old); o.state = await p.evaluate(t => ORBIT.scene.artState(0, t === 'aero'), theme);
+      if (mode === 'slow') { go = true; for (const r of held) await r.continue().catch(() => {}); await p.waitForFunction(t => ORBIT.scene.artState(0, t === 'aero') === 'ready', theme, { timeout: 8000 }); await p.waitForTimeout(200); o.oldAfter = await p.evaluate(() => window.old); }
+      await cx.close(); return o;
+    };
+    const slow = await visit('slow'), gone = await visit('gone');
+    check('The tutorial opens on an empty room, never the old figures, until the venue picture is there (' + theme + ')', slow.running === 'running' && slow.state === 'loading' && slow.old === 0 && slow.oldAfter === 0, slow);
+    check('All four pictures are on their way before a venue is opened; the drawn stage still steps in when they cannot be had (' + theme + ')', slow.asked && gone.state === 'missing' && gone.old > 0, gone);
+  }
+
   await browser.close();
   const pass = results.filter(r => r.ok).length;
   console.log('\nSUMMARY ' + pass + ' / ' + results.length + ' passed');
