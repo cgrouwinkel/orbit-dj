@@ -358,7 +358,7 @@ async function newPage(browser, viewport) {
     document.querySelectorAll('#rig-list .rig button')[2].click(); await wait(300);
     o.lofi = { view: O.ui.view, kit: O.beatpad.kit, bpm: O.beatpad.bpm, swing: O.beatpad.swing, fx: O.beatpad.fx };
     O.beatpad.setFx('lofi'); o.lofiRouted = O.beatpad.fx === 'lofi'; O.beatpad.setFx('off');
-    O.ui.showView('settings'); document.getElementById('set-rigs').click(); document.querySelectorAll('#rig-list .rig button')[0].click(); await wait(300);
+    O.ui.showView('settings'); document.getElementById('set-rigs').click(); document.querySelectorAll('#rig-list .rig button')[0].click(); for (let i = 0; i < 40 && O.decks.decks[0].padMode !== 'padfx'; i++) await wait(100); // the rig is set once both songs are in, which takes longer on a busy machine
     o.club = { view: O.ui.view, level: O.mixui.level(), mode: O.decks.decks[0].padMode };
     return o;
   });
