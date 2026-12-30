@@ -1,5 +1,12 @@
 # ORBIT DJ — Changelog
 
+## v5.1.1 — 2026-12-29 (pop-up messages covered half the screen)
+
+Owner, on her iPad: "these pop-up screens appeared at the wrong place".
+
+- v5.1.0 gave the walkthrough layer the class `show`, which is also the state class of the message pop-up (`.toast.show`). Every message stretched to the full height of the screen, half off the left edge, in every size and theme. The layer's class is `showme` now.
+- `tests/qa-fit.js` checks a real message in every size: small, inside the screen, near the bottom.
+
 ## v5.1.0 — 2026-12-29 (Show me how)
 
 Owner: "Builds the show me how walks thrus and promo". From her handoff: "Add 'Show me how' walkthroughs for Orbit's features and for the live-coding lessons".

@@ -12,7 +12,7 @@
 
   // ---------- what you see: a finger, a ring around the control, and a card with the words ----------
   const mk = (tag, cls, parent) => { const e = document.createElement(tag); e.className = cls; if (parent) parent.append(e); return e; };
-  const layer = mk('div', 'show'); layer.id = 'show'; layer.hidden = true;
+  const layer = mk('div', 'showme'); layer.id = 'show'; layer.hidden = true;
   const ring = mk('div', 'show-ring', layer), hand = mk('div', 'show-hand', layer), card = mk('div', 'show-card', layer);
   card.setAttribute('role', 'status'); card.setAttribute('aria-live', 'polite');
   const step = mk('b', 'show-step', card), text = mk('p', 'show-text', card), btns = mk('div', 'show-btns', card), stopB = mk('button', 'btn btn-small', btns), nextB = mk('button', 'btn btn-small is-on', btns);

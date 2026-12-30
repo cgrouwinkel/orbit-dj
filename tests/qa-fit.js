@@ -13,6 +13,8 @@ const small = list => { const out = []; for (const [sel, w, h] of list) for (con
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, serviceWorkers: 'block' }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(() => { if (window.top === window) { for (const k of ['orbitV47Tour', 'orbitV2Intro', 'orbitV22Tutorial']) localStorage.setItem(k, 'true'); localStorage.setItem('orbitV42MixLevel', '"pro"'); } });
     await p.goto(BASE + '/index.html'); await p.waitForTimeout(500); await p.evaluate(t => ORBIT.ui.setTheme(t), theme);
+    const msg = await p.evaluate(async () => { ORBIT.toast('Back On Top is ready. Tap START SET.', 900); await new Promise(r => setTimeout(r, 500)); const q = document.getElementById('toast').getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom].map(Math.round); });
+    check(name + ': a pop-up message is small, inside the screen and near the bottom', msg[0] >= 0 && msg[2] <= w && msg[3] <= h && msg[3] - msg[1] < 90 && msg[3] > h * 0.8, msg);
     const shot = async k => { if (SHOTS) await p.screenshot({ path: SHOTS + '/' + w + 'x' + h + '-' + k + '.png' }); };
     await p.evaluate(async () => { const G = ORBIT.game; ORBIT.engine.unlock(); G.noFail = true; G.select(3); G.setCustom(ORBIT.songs.produced().find(x => x.trackId === 'lastbus')); await G.start(); }); await p.waitForTimeout(1500);
     check(name + ': Play, during a set with every mixer control unlocked', !(await p.evaluate(cut, '#view-play')).length, await p.evaluate(cut, '#view-play')); await shot('playing');

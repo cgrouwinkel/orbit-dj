@@ -1150,7 +1150,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 }
 
 /* Show me how (js/show.js): a finger, a ring and a card, over everything. The layer takes the taps, so the demo and the player never fight over a control. */
-.show { position: fixed; inset: 0; z-index: 90; touch-action: none; } .show[hidden] { display: none; } .show.is-turn { pointer-events: none; }
+.showme { position: fixed; inset: 0; z-index: 90; touch-action: none; } .showme[hidden] { display: none; } .showme.is-turn { pointer-events: none; }
 .show-ring { position: absolute; border-radius: 14px; border: 2px solid var(--accent); box-shadow: 0 0 0 3px rgba(0,0,0,.45), 0 0 22px var(--accent); pointer-events: none; transition: left .3s, top .3s, width .3s, height .3s; }
 .show-hand { position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 36% 30%, #fff, rgba(255,255,255,.82) 55%, rgba(255,255,255,.5)); border: 2px solid rgba(0,0,0,.55); box-shadow: 0 6px 16px rgba(0,0,0,.5); opacity: .92; }
 .show-hand::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; border: 3px solid var(--accent); opacity: 0; }
@@ -1159,7 +1159,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 .show-card { position: absolute; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 16px)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 9px 12px; border-radius: 14px; background: #0b0f1c; color: #fff; border: 2px solid var(--accent); box-shadow: 0 12px 34px rgba(0,0,0,.6); }
 .show-step { font: 800 10px/1.2 var(--font-ui); letter-spacing: .12em; color: var(--accent); } .show-text { grid-column: 1; margin: 0; font: 600 15px/1.35 var(--font-ui); }
 .show-btns { grid-column: 2; grid-row: 1 / 3; display: flex; gap: 6px; } .show-btns[hidden] { display: none; } .show-btns .btn { min-height: 38px; padding: 4px 13px; } .show-btns .btn:disabled { opacity: .4; }
-.show.is-turn .show-card { background: var(--accent); color: var(--accent-ink); } .show.is-turn .show-step { color: inherit; font-size: 12px; }
+.showme.is-turn .show-card { background: var(--accent); color: var(--accent-ink); } .showme.is-turn .show-step { color: inherit; font-size: 12px; }
 @media (max-height: 400px) { .show-card { padding: 5px 10px; } .show-text { font-size: 13px; line-height: 1.25; } .show-btns .btn { min-height: 32px; } }
 .subtabs { display: flex; align-items: center; gap: 6px; } .subtabs .seg { flex: 1 1 auto; }
 .show-help { flex: none; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1.5px solid var(--accent); background: rgba(0,0,0,.25); color: var(--accent); font: 900 16px/1 var(--font-ui); cursor: pointer; }
