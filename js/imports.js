@@ -175,7 +175,7 @@
   const prodCache = new Map();
   // v5: every finished song also ships its drums on their own (tracks/drums) and a list of its real hits, so the pads play the song's own
   // kick, snare and hat (js/keys.js). If the drums cannot load, the set falls back to IM.groove and the kit's sounds.
-  IM.produced = T => ({ id: 'song:' + T.id, trackId: T.id, stem: null, name: T.title, style: T.style, sub: T.sub, bpm: T.bpm, rows: null, song: null, produced: true, audio: { id: T.id, first: T.first, gain: 0.8 },
+  IM.produced = T => ({ id: 'song:' + T.id, trackId: T.id, stem: null, name: T.title, style: T.style, sub: T.sub, bpm: T.bpm, rows: null, song: null, produced: true, audio: { id: T.id, first: T.first, gain: 0.8, open: T.open },
     bars: Math.min(T.bars, Math.max(8, Math.round(90 / (240 / T.bpm) / 4) * 4)),
     prepare: async function () {
       const [r, stem] = await Promise.all([D.decode(T.id), O.keys && O.keys.has(T.id) ? Promise.race([O.keys.load(T.id), new Promise(res => setTimeout(() => res(null), 25000))]).catch(() => null) : null]);

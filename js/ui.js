@@ -1197,7 +1197,7 @@
   // 1 of 3: the song. Rows preview on tap; nothing moves on until the player confirms.
   let tutPick = null;
   // Every song on both sites: the produced ones, the ones from the Live code deck and the practice beats, all with their own drums to play.
-  const tutGroups = () => [['PRODUCED SONGS', O.songs.produced()], ['LIVE-CODED · FROM THE LIVE CODE DECK', O.songs.liveCoded()], ['PRACTICE BEATS · MADE IN CODE', O.songs.beats()]].filter(g => g[1].length);
+  const tutGroups = () => [['PRODUCED SONGS', O.songs.produced()], ['LIVE-CODED SONGS', O.songs.liveCoded()], ['PRACTICE BEATS · MADE IN CODE', O.songs.beats()]].filter(g => g[1].length);
   const tutFind = id => { for (const g of tutGroups()) for (const c of g[1]) if (c.id === id) return c; return null; };
   let tutTimer = 0, tutBusy = '';
   function tutStopPreview() { clearTimeout(tutTimer); if (tut.preview) { tut.preview = false; M.stop(); } }
@@ -1363,8 +1363,10 @@
       $('#res-title').textContent = r.battle ? (r.battle.won ? 'YOU BEAT ' + r.battle.rival + '!' : r.battle.rival + ' WINS ' + r.battle.rivalScore.toLocaleString() + ' TO ' + r.score.toLocaleString()) : r.failed ? 'CROWD WALKED OUT AT ' + Math.round(r.progressPct * 100) + '%' : r.custom ? (r.cleared ? 'NICE SET!' : 'KEEP PRACTISING') : r.cleared ? 'VENUE CLEARED!' : 'KEEP PRACTISING';
       $('#res-score').textContent = r.score.toLocaleString();
       $('#res-pb').hidden = !r.newBest;
-      $('#res-rhythm').textContent = r.rhythmPts + ' / 700 · ' + Math.round(r.accuracy * 100) + '%';
+      const solo = r.quick && !r.ctrl; // Quick Play without the mixer: one bar, out of 1000
+      $('#res-rhythm').textContent = (solo ? r.combined + ' / 1000 · ' : r.rhythmPts + ' / 700 · ') + Math.round(r.accuracy * 100) + '%';
       $('#res-rhythm-bar').style.width = (r.rhythmPts / 7) + '%';
+      $('#res-equip').parentElement.hidden = solo;
       $('#res-equip').textContent = r.equipmentPts + ' / 300 · ' + r.ctrlGrade;
       $('#res-equip-bar').style.width = (r.equipmentPts / 3) + '%';
       const c = r.counts;

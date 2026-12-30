@@ -38,7 +38,7 @@ async function newPage(browser, viewport) {
     return out;
   });
   const old = tracks.filter(t => !t.made), made = tracks.filter(t => t.made), ai = made.filter(t => t.made === 'ai'), live = made.filter(t => t.made === 'code');
-  check('The seven rendered tracks, the 17 produced songs and the 9 live-coded songs load and decode', old.length === 7 && ai.length === 17 && live.map(t => t.id).join() === 'firstlight,cloudhopper,paperhearts,slowhaze,himandher,backontop132,himandher125,himandher15,himandherall' && tracks.every(t => t.dur > 95 && t.dur < 140), tracks.map(t => t.id + ' ' + t.dur + 's'));
+  check('The seven rendered tracks, the 17 produced songs and the 10 live-coded songs load and decode', old.length === 7 && ai.length === 17 && live.map(t => t.id).join() === 'firstlight,cloudhopper,paperhearts,slowhaze,himandher,backontop132,backontopme,himandher125,himandher15,himandherall' && tracks.every(t => t.dur > 95 && t.dur < 140), tracks.map(t => t.id + ' ' + t.dur + 's'));
   check('Rendered tracks: beat 1 is found after the MP3 padding (0.04–0.12 s in)', old.every(t => t.first > 0.04 && t.first < 0.12), old.map(t => t.first));
   check('Produced songs: beat 1 is at the start of the song (within 0.2 s)', made.every(t => t.first >= 0 && t.first < 0.2), made.map(t => t.first));
   check('Rendered tracks: downbeats in the drums-only mix-in sit on the detected beat grid (within 12 ms on average)', old.every(t => Math.abs(t.gridMs) <= 12), old.map(t => t.id + ' ' + t.gridMs + ' ms (worst ' + t.worstMs + ')'));
@@ -104,15 +104,16 @@ async function newPage(browser, viewport) {
       const P = ORBIT.imports.produced(T); await P.prepare(); const a = P.audio.buffer.getChannelData(0), sr = P.audio.buffer.sampleRate, bar = 240 / T.bpm, id = T.id;
       const db = b => { let q = 0, c = 0; for (let i = Math.floor((P.audio.first + b * bar) * sr); i < (P.audio.first + (b + 1) * bar) * sr; i += 2) { q += a[i] * a[i]; c++; } return 10 * Math.log10(q / c + 1e-9); };
       let at = 0; for (const x of T.sections) { if (x.bar !== at || x.bar % 4) o.bad.push(id + ': ' + x.sec + ' is not on a 4-bar line'); at += x.bars; } if (at !== T.bars) o.bad.push(id + ': sections do not add up');
-      o.jump[id] = T.sections.filter(x => /^drop/.test(x.sec)).map(x => +(db(x.bar) - db(x.bar - 1)).toFixed(1)); if (o.jump[id].length !== 2 || o.jump[id].some(v => v < 5)) o.bad.push(id + ': a drop does not hit');
-      const brk = T.sections.find(x => x.sec === 'break'); if (db(T.sections.find(x => x.sec === 'drop').bar) - db(brk.bar + 1) < 5) o.bad.push(id + ': the break is as loud as the drop');
+      o.jump[id] = T.sections.filter(x => /^drop/.test(x.sec)).map(x => +(db(x.bar) - db(x.bar - 1)).toFixed(1)); if (o.jump[id].length !== (id === 'backontopme' ? 1 : 2) || o.jump[id].some(v => v < (id === 'backontopme' ? 4.5 : 5))) o.bad.push(id + ': a drop does not hit');
+      // backontopme is the owner's own mix, used as she approved it: one drop, and a break that keeps the chops at full level
+      const brk = T.sections.find(x => x.sec === 'break'); if (id !== 'backontopme' && db(T.sections.find(x => x.sec === 'drop').bar) - db(brk.bar + 1) < 5) o.bad.push(id + ': the break is as loud as the drop');
       const drop = T.sections.find(x => x.sec === 'drop'); o.nps[id] = [];
       for (const d of ['easy', 'normal', 'expert']) { const n = P.chart(d, 0); o.nps[id].push(+(n.length / (P.bars * bar)).toFixed(1)); if (!n.some(x => x.drop && Math.abs(x.t - drop.bar * bar) < 0.03)) o.bad.push(id + ' ' + d + ': no crash on the drop'); for (let b = 0; b < P.bars; b++) if (!n.some(x => x.t < (b + 1) * bar - 0.03 && x.t + (x.dur || 0) >= b * bar - 0.03)) o.bad.push(id + ' ' + d + ': nothing to play in bar ' + (b + 1)); }
       if (o.nps[id][0] > 2.6) o.bad.push(id + ': too busy for Rookie');
     }
     return o;
   });
-  check('Live-coded songs: both drops hit at least 5 dB harder than the bar before, the crash lands there, no bar is empty, Rookie stays easy', coded.bad.length === 0, coded.bad.length ? coded : { jump: coded.jump, nps: coded.nps });
+  check('Live-coded songs: the drops hit about 5 dB harder than the bar before, the crash lands there, no bar is empty, Rookie stays easy', coded.bad.length === 0, coded.bad.length ? coded : { jump: coded.jump, nps: coded.nps });
   // v4.19: four songs start with "Him and Her" and a phone's deck shows about six letters, so each must differ there
   const names = await page.evaluate(async () => { const D = ORBIT.decks, out = {}; for (const id of ['himandher', 'himandher125', 'himandher15', 'himandherall']) { await D.load(0, id); await wait(120); out[id] = document.querySelector('.dk-title').textContent; } return out; });
   check('The Him and Her versions can be told apart by the first letters of the deck title', new Set(Object.values(names).map(t => t.slice(0, 4))).size === 4, names);

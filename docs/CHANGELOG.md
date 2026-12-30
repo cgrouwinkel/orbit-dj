@@ -1,5 +1,18 @@
 # ORBIT DJ — Changelog
 
+## v5.1.3 — 2026-12-30 (her own voice, and a QC pass over 5.1.2)
+
+**New song: Back On Top 132 - My Voice.** Her live-coded song from another chat, with the chops sung by her. It is the mix she picked on Dec 30, untouched (52 bars, 1:36), in Quick Play under LIVE-CODED SONGS, on the decks and in Club Night, with its real drums under the pads. ORBIT has 34 songs now. It is not in the Live code deck: her voice notes would have to be public files there.
+
+Owner: "Go thru and QC qa orbits latest update version 5.1.2". All 33 songs were started by tapping them in Quick Play and measured without touching a pad, every screen was opened by tapping at iPhone and iPad sizes in both themes, and a flawless set was played to the end. What that found, now fixed:
+
+- **A flawless Quick Play set got a B.** 300 of the 1000 points were for mixer tasks that Quick Play does not ask for, while the card said "Nothing to fix". Quick Play is graded on timing now; mixer points can only add. The career is unchanged.
+- **iPad upright:** the beat pad and the decks left the bottom third of the screen empty, and on the 12.9-inch iPad both decks were squeezed into two thirds of the width. They fill the screen now.
+- **iPhone upright:** a tempo over 99 was cut off on the beat pad ("13"), its bar counter read "1.4…", and deck titles stopped after six letters ("BACK O…"). START SET and RETRY have air around them sideways in Safari.
+- **Stoop Cypher opened almost silent** (19 dB under itself, for its first few seconds), which on an iPad speaker sounds like a song that does not play. Its first three bars are 8 dB louder in the game. Every other song opens within 13 dB of itself. The decks and the file are unchanged.
+- **A song download that hung** was waited on again by the next START SET. It is asked for again.
+- Career page: "All music is original and synthesized" had been untrue since v4.7.
+
 ## v5.1.2 — 2026-12-29 (songs that did not sound)
 
 Owner, on her iPad: "Gameplay is glitchy, sound does not play for most of the songs".

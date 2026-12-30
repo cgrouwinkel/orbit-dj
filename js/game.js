@@ -387,7 +387,7 @@
     G.drill = null; backup = false;
     await O.assets.ensure(M.assetsFor(G.styleFor(), G.songCfg()).concat(FX.map(O.assets.fxPath)), G.custom ? 6000 : 2500);
     if (stale()) return false;
-    if (song && song.prepare) { try { await Promise.race([song.prepare(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 60000))]); } catch (e) { if (stale()) return false; waiting = false; O.emit('loading', false); O.toast('“' + song.name + '” could not load. Check your connection and tap START SET again.'); return false; } }
+    if (song && song.prepare) { try { await Promise.race([song.prepare(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 60000))]); } catch (e) { if (stale()) return false; if (song.trackId) O.decks.forget(song.trackId); waiting = false; O.emit('loading', false); O.toast('“' + song.name + '” could not load. Check your connection and tap START SET again.'); return false; } }
     if (stale()) return false;
     const tk = G.track();
     if (tk) try { await Promise.race([tk.prepare(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 15000))]); }
@@ -693,14 +693,15 @@
     S.set(KEY_CTRL, G.ctrlBests);
     const ctrlGrade = ctrl === 300 ? 'A' : ctrl >= 200 ? 'B' : ctrl >= 100 ? 'C' : 'INCOMPLETE';
 
-    const rhythmPts = Math.round(accuracy * 700), equipmentPts = Math.round(ctrl / 300 * 300), combined = rhythmPts + equipmentPts;
+    // v5.1.3 Quick Play is graded on timing. A flawless set used to get a B, because 300 of the points were for mixer tasks nobody had asked for; doing them can still only help.
+    const quick = !!custom && !battle, rhythmPts = Math.round(accuracy * 700), equipmentPts = Math.round(ctrl / 300 * 300), combined = quick ? Math.max(Math.round(accuracy * 1000), rhythmPts + equipmentPts) : rhythmPts + equipmentPts;
     const grade = failed ? 'FAILED' : combined >= 900 ? 'S' : combined >= 750 ? 'A' : combined >= 550 ? 'B' : combined >= 350 ? 'C' : 'PRACTICE';
     const prevCombined = G.combinedBests[key] || 0;
     if (!failed && !custom) G.combinedBests[key] = Math.max(prevCombined, combined);
     S.set(KEY_COMBINED, G.combinedBests);
 
     G.lastResult = { custom: custom ? custom.name : '', customId: custom ? custom.id : '', battle, stage: st, difficulty: diff, score: G.score, accuracy, stars, newBest, maxCombo: G.maxCombo, counts: Object.assign({}, G.counts),
-      ctrl, ctrlBest: G.ctrlBests[key] || 0, ctrlGrade, rhythmPts, equipmentPts, combined, grade, newCombinedBest: !failed && !custom && combined > prevCombined, cleared: stars > 0,
+      ctrl, ctrlBest: G.ctrlBests[key] || 0, ctrlGrade, quick, rhythmPts, equipmentPts, combined, grade, newCombinedBest: !failed && !custom && combined > prevCombined, cleared: stars > 0,
       failed, movesDone: G.movesDone, movesTotal: G.moves.filter(m => !m.skipped).length, hypeUses: G.hypeUses, holdsDone: G.holdsDone, holdsTotal: G.holdsTotal, crowd: G.crowd, progressPct: failed ? O.clamp((G.songTime() - G.leadIn) / (G.songEnd() - G.leadIn), 0, 1) : 1 };
     G.lastResult.laneMiss = tally.miss.slice(); G.lastResult.timing = median(tally.errs); G.lastResult.taps = tally.errs.length;
     G.lastResult.tip = G.tipFor(G.lastResult);

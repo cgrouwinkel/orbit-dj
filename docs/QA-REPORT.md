@@ -1,4 +1,16 @@
-# ORBIT DJ — QA report (v5.0.1)
+# ORBIT DJ — QA report (v5.1.3)
+
+## v5.1.3 — 2026-12-30 (her own voice, and a QC pass over 5.1.2)
+
+Headless Chrome, one suite at a time: `qa.js` 114 / 114, `qa-mix.js` 93 / 93, `qa-v4.js` 62 / 62, `qa-fit.js` 54 / 54 (8 new: numbers and titles on an iPhone, the iPad upright in three sizes), `qa-show.js` 46 / 46, `qa-one.js` 38 / 38, `qa-midi.js` 34 / 34, `qa-keys.js` 18 / 18 (3 new: the Quick Play grade, Stoop Cypher's opening, a hung download), `phone-layout.js` OK.
+
+By hand on 5.1.2, before the fixes: every song in Quick Play picked and started by tapping, then left alone. All 33 started within about 1.1 s and played; eight finished ones compared with their recordings came out at the same level (8 dB down for headroom). Every screen opened by tapping at six sizes in both themes in Chrome and in Safari's engine: no errors, no missing files, nothing covered. The game draws about 29 frames a second at iPad size without a graphics chip, and removing blur, shadows and animation gains about one of them.
+
+`qa-one.js` failed one check on 5.1.2 by a pixel: it measured during the 40 ms repaint nudge. The check waits for it now; the app was right.
+
+With Back On Top 132 - My Voice in: all nine suites were run again. The upload was matched to the mix she picked by its tone (0.34 dB away from that master, 0.77 dB from the sharper one). It is used untouched apart from 0.2 dB of level, so two rules for songs arranged here do not apply to it: it has one drop, 4.9 dB over the bar before, and its break keeps the chops at full level.
+
+Not tested: a real iPad or iPhone, by ear, Bluetooth. Versions 5.0.2 to 5.1.2 are described in the changelog only. On the smallest iPhone (375 x 553) the Mix tab and the beat pad's edit buttons still need a scroll.
 
 ## v5.0.1 — 2026-12-29 (two breaks named where they happen)
 

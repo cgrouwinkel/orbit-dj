@@ -77,7 +77,7 @@ const check = (name, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'PAS
   check('Changing the theme keeps the right bar', (await lit(page)).subs === 'pads songs code*');
   await page.evaluate(() => { ORBIT.game.resetProgress(); ORBIT.school.resetProgress(); }); check('Reset career progress clears the live code ticks too', await page.evaluate(() => JSON.parse(localStorage.getItem('deck-progress')).done.length === 0 && ORBIT.code.deck.state.done.length === 0));
   // on-screen keyboard: the page is told the visible part got shorter
-  await page.evaluate(() => { document.getElementById('code-frame').focus(); const v = window.visualViewport; Object.defineProperty(v, 'height', { get: () => 380, configurable: true }); v.dispatchEvent(new Event('resize')); }); await page.waitForTimeout(200);
+  await page.evaluate(() => { document.getElementById('code-frame').focus(); const v = window.visualViewport; Object.defineProperty(v, 'height', { get: () => 380, configurable: true }); v.dispatchEvent(new Event('resize')); }); await page.waitForTimeout(200); await page.waitForFunction(() => !document.getElementById('code-frame').style.height, null, { timeout: 2000 }).catch(() => {}); // the repaint nudge makes the frame one pixel shorter for 40 ms
   const kb = await page.evaluate(() => { const r = document.getElementById('code-frame').getBoundingClientRect(); return { h: r.height, top: r.top, bar: !!document.querySelector('.topbar').offsetParent }; });
   check('With the keyboard open the deck takes exactly the space above it', kb.h === 380 && kb.top === 0 && !kb.bar, kb);
   check('No errors on the page', page._errors.length === 0, page._errors.slice(0, 4)); await ctx.close();

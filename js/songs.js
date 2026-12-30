@@ -180,7 +180,7 @@
   };
   function renderQuick() {
     const row = c => { const best = G.quickBests[c.id + ':' + G.difficulty]; const b = el('button', 'track-row', '<b></b><span>' + (c.sub || M.STYLES[c.style].label) + ' · ' + c.bpm + ' BPM</span><em>' + (best ? '★'.repeat(best.stars) + ' ' + best.score : 'NEW') + '</em>'); b.firstChild.textContent = c.name; b.addEventListener('click', () => { E.unlock(); SG.quickPlay(c); }); return b; };
-    const a = $('#quick-built'), m = $('#quick-mine'), live = SG.liveCoded ? SG.liveCoded() : []; a.replaceChildren(...(SG.produced ? SG.produced().map(row) : []), ...(live.length ? [el('div', 'eyebrow quick-sub', 'LIVE-CODED · FROM THE LIVE CODE DECK'), ...live.map(row)] : []), ...(SG.produced && SG.produced().length ? [el('div', 'eyebrow quick-sub', 'PRACTICE BEATS · MADE IN CODE')] : []), ...SG.builtin().map(row)); m.replaceChildren(...SG.list.map(s => row(SG.custom(s))));
+    const a = $('#quick-built'), m = $('#quick-mine'), live = SG.liveCoded ? SG.liveCoded() : []; a.replaceChildren(...(SG.produced ? SG.produced().map(row) : []), ...(live.length ? [el('div', 'eyebrow quick-sub', 'LIVE-CODED SONGS'), ...live.map(row)] : []), ...(SG.produced && SG.produced().length ? [el('div', 'eyebrow quick-sub', 'PRACTICE BEATS · MADE IN CODE')] : []), ...SG.builtin().map(row)); m.replaceChildren(...SG.list.map(s => row(SG.custom(s))));
     if (SG.imports) SG.imports().forEach(c => m.append(row(c)));
     a.append(el('div', 'eyebrow quick-sub', 'ECHO BATTLES · REPEAT THE RIVAL’S PHRASE'));
     G.RIVALS.forEach((r, i) => a.append(row(G.battle(i))));

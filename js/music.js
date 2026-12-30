@@ -713,6 +713,8 @@
       const src = c.createBufferSource(), g = c.createGain(), at = M.origin - M.audio.first, t = Math.max(c.currentTime + 0.02, at);
       const ag = M.audio.gain || 1.6; // imports are quiet and unlevelled; produced songs are already at deck level
       src.buffer = M.audio.buffer; g.gain.value = ag; src.connect(g);
+      // v5.1.3 A song that opens almost silent (19 dB under itself in Stoop Cypher) starts louder and is back to its own level after `bars` bars. The decks play it as it is.
+      const op = !opts.fadeIn && M.audio.open; if (op) { const bar = 240 / M.bpm, z = M.origin + op.bars * bar, y = z - bar / 2, up = ag * Math.pow(10, op.db / 20); if (t < y) { g.gain.setValueAtTime(up, t); g.gain.setValueAtTime(up, y); g.gain.linearRampToValueAtTime(ag, z); } }
       if (opts.fadeIn) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(ag, t + opts.fadeIn); } // a drill starts in the middle of a song
       let head = g;
       if (opts.keys) { // v5: the player plays the song's own drums (js/keys.js)

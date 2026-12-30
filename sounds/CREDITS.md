@@ -168,9 +168,12 @@ Rendered from code by `tools/deck-songs`, using the sounds in the owner's Live c
 | Slow Haze | Chill beat | 96 | D major | tracks/slowhaze.mp3 |
 | Him and Her | Bouncy garage | 129 | G# minor | tracks/himandher.mp3 |
 | Back On Top 132 | UK garage | 132 | C minor | tracks/backontop132.mp3 |
+| Back On Top 132 - My Voice | UK garage | 132 | C minor | tracks/backontopme.mp3 |
 | Him and Her 1.25x | Skippy garage | 161 | G# minor | tracks/himandher125.mp3 |
 | Him and Her 1.5x | Slow sway | 97 (194 on the deck) | G# minor | tracks/himandher15.mp3 |
 | Him and Her all three speeds | Bouncy garage | 129 | G# minor | tracks/himandherall.mp3 |
+
+Back On Top 132 - My Voice is the owner's own live-coded mix: the same keys, drums and bass, with chops made from single held notes of her own singing. It is her voice; it may not be reused without her permission.
 
 Back On Top 132 uses the keys, drums and bass of Back On Top, and single sung notes made from the Last Bus Home singer (both generated with ElevenLabs Music on the project owner's account). Every Him and Her version also uses two bars of the singer from Last Bus Home (generated with ElevenLabs Music on the project owner's account), cut and re-pitched into a deep and a high voice. Those parts are not CC0; use is subject to the ElevenLabs terms for the owner's plan.
 

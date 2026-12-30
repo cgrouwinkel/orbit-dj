@@ -36,5 +36,16 @@ const small = list => { const out = []; for (const [sel, w, h] of list) for (con
     if (w > h) { bad = []; for (const t of ['sounds', 'cheats']) { await f.evaluate(t => deck.openTab(t), t); await p.waitForTimeout(100); if (await f.evaluate(() => { const e = document.querySelector('#ed').getBoundingClientRect(), x = document.elementFromPoint(e.left + e.width / 2, e.top + e.height / 2); return !x || !x.closest('#ed'); })) bad.push(t + ' covers the terminal'); await shot('code-' + t); } check(name + ': the sound list and cheat sheet open beside the terminal', !bad.length, bad); }
     check(name + ': no errors', !errs.length, errs.slice(0, 3)); await c.close();
   }
+  // v5.1.3: words and numbers that did not fit, and the iPad held upright
+  for (const [name, w, h, theme] of [['iPhone upright', 395, 702, 'grunge'], ['small iPhone upright', 375, 553, 'aero'], ['iPad mini upright', 744, 1059, 'aero'], ['iPad upright', 820, 1106, 'grunge'], ['large iPad upright', 1024, 1292, 'aero']]) {
+    const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, serviceWorkers: 'block' }), p = await c.newPage(); await p.addInitScript(() => { for (const k of ['orbitV47Tour', 'orbitV2Intro', 'orbitV22Tutorial']) localStorage.setItem(k, 'true'); localStorage.setItem('orbitV42MixLevel', '"pro"'); });
+    await p.goto(BASE + '/index.html'); await p.waitForTimeout(400);
+    const r = await p.evaluate(async t => { const O = ORBIT, wait = ms => new Promise(r => setTimeout(r, ms)), q = s => document.querySelector(s).getBoundingClientRect(), wide = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }; O.ui.setTheme(t); O.engine.unlock(); await O.engine.ensureRunning(); const o = {};
+      O.beatpad.setBpm(174); O.ui.showView('pads'); await O.beatpad.play(false); await wait(300); const n = wide(document.getElementById('bp-bpm')), m = q('#bp-bpm-dn'), l = q('#bp-bpm-up'), pos = document.getElementById('lcd-pos'); o.bpm = n.left >= m.right - 1 && n.right <= l.left + 1; o.pos = pos.scrollWidth <= pos.clientWidth + 1; O.beatpad.stop(); o.pads = q('#mpc-pads').height / innerHeight; o.steps = q('#bp-clear').bottom <= innerHeight + 1;
+      O.ui.showView('mix'); await O.decks.load(0, 'backontop132'); await O.decks.load(1, 'midnightterrace'); await wait(200); o.titles = [...document.querySelectorAll('.dk-title')].every(e => e.scrollHeight <= e.clientHeight + 2 && e.scrollWidth <= e.clientWidth + 1); o.width = (q('#dk-1').right - q('#dk-0').left) / innerWidth; o.mixer = q('#mx').width / innerWidth; o.bottom = q('#mx').bottom / innerHeight; return o; }, theme);
+    check(name + ': a three-digit tempo, the bar counter and both deck titles are readable', r.bpm && r.pos && r.titles, [r]);
+    if (w > 700) check(name + ': the pads and the decks fill the screen, and everything still fits', r.pads > 0.5 && r.steps && r.width > 0.95 && r.mixer > 0.95 && r.bottom > 0.85 && r.bottom <= 1.001, [r]);
+    await c.close();
+  }
   await b.close(); console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('ERR', e.message); process.exit(1); });

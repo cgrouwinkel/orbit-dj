@@ -1168,3 +1168,17 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 .show-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 8px; } .show-row { flex-direction: column; align-items: flex-start !important; gap: 3px; text-align: left; min-height: 54px; } .show-row em { white-space: normal; text-align: left; }
 @media (max-width: 350px) { .subtabs { gap: 4px; } .subtabs .seg button { padding: 4px 3px; font-size: 10.5px; letter-spacing: .02em; } .show-help { width: 26px; height: 26px; font-size: 14px; } :root[data-view="code"] .show-help { display: none; } } /* the smallest phones: the names need the room */
 #btn-start.is-loading { opacity: .75; animation: startwait 1.1s ease-in-out infinite alternate; } @keyframes startwait { to { opacity: .45; } } @media (prefers-reduced-motion: reduce) { #btn-start.is-loading { animation: none; } }
+
+/* v5.1.3 Found in QC: a three-digit tempo was cut off on an upright phone, the screen's position readout read "1.4…", and deck titles stopped after six letters */
+.view-pads .lcd-pos { flex: none; }
+@media (orientation: portrait) and (max-width: 520px) {
+  .view-pads .bpm-box { grid-template-columns: 26px minmax(0, 1fr) 26px; } .view-pads .bpm-read b { font-size: 16px; letter-spacing: -.02em; }
+  .dk-title { font-size: 9.5px; line-height: 1.08; letter-spacing: .02em; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-decoration: none; text-align: left; }
+}
+@media (orientation: landscape) and (max-height: 400px) { .view-play .btn-start { gap: 5px; padding-left: 6px; padding-right: 6px; letter-spacing: 0; } .view-play .deck-left .btn-row .btn { gap: 4px; padding-left: 4px; padding-right: 4px; letter-spacing: 0; } }
+/* iPad upright: the beat pad and the decks use the whole screen instead of leaving the bottom third empty */
+@media (orientation: portrait) and (min-width: 700px) and (min-height: 950px) {
+  .view-pads .mpc-pads { height: min(100vw - 40px, 100svh - 470px); }
+  .view-mix { --wave-h: 90px; grid-template-rows: var(--wave-h) auto auto; } .mix-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } /* the 12.9-inch iPad got the sideways columns and squeezed both decks into two thirds of the screen */ .view-mix .dk { height: calc((100svh - 300px) * .5); } .view-mix .mx { height: calc((100svh - 300px) * .5); }
+}
+@media (orientation: portrait) and (max-width: 385px) { .view-pads .bpm-box { grid-template-columns: 23px minmax(0, 1fr) 23px; } .view-pads .bpm-read b { font-size: 14px; letter-spacing: -.04em; } }

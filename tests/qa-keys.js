@@ -14,7 +14,7 @@ const check = (name, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'PAS
   // ---------- the song list ----------
   const list = await page.evaluate(() => { const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), S = ORBIT.songs, all = [...S.produced(), ...S.liveCoded(), ...S.beats()]; return { ids: all.map(c => c.trackId), slugs: all.map(c => slug(c.name)).sort() }; });
   const deck = fs.readdirSync(path.join(ROOT, 'code/previews')).filter(f => f.endsWith('.mp3')).map(f => f.replace('.mp3', '')).sort();
-  check('The game lists every song in the Live code deck, and every one in ORBIT', list.slugs.join() === deck.join() && list.ids.length === 33 && new Set(list.ids).size === 33, { game: list.slugs.length, deck: deck.length, missing: deck.filter(x => !list.slugs.includes(x)) });
+  check('The game lists every song in the Live code deck, and every one in ORBIT (one, with the owner’s own voice, is only in ORBIT)', list.slugs.filter(x => x !== 'back-on-top-132-my-voice').join() === deck.join() && list.ids.length === 34 && new Set(list.ids).size === 34, { game: list.slugs.length, deck: deck.length, missing: deck.filter(x => !list.slugs.includes(x)) });
   const files = list.ids.filter(id => !fs.existsSync(path.join(ROOT, 'tracks/drums', id + '.mp3')));
   check('Every song ships its drums and its list of hits', files.length === 0 && await page.evaluate(ids => ids.every(id => ORBIT.keys.has(id)), list.ids), files);
 
@@ -35,14 +35,14 @@ const check = (name, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'PAS
       } }
     return { bad, nps };
   });
-  check('Every note in all 33 songs, at 3 levels, is a drum that is really there, playable and never stacked', ch.bad.length === 0, ch.bad.length ? ch.bad.slice(0, 12) : undefined);
+  check('Every note in all 34 songs, at 3 levels, is a drum that is really there, playable and never stacked', ch.bad.length === 0, ch.bad.length ? ch.bad.slice(0, 12) : undefined);
 
   const dr = await page.evaluate(() => { const O = ORBIT, KY = O.keys, bad = [], goal = { kick: 4, snare: 4, beat: 10, hold: 1, hype: 0 }, lanes = { kick: '0', snare: '1', hold: '3' };
     for (const T of O.decks.TRACKS) { const m = { id: T.id, bpm: T.bpm }, P = O.imports.produced(T), from = KY.groove(m, 8, P.bars);
       for (const k of O.game.DRILL_ORDER) { const s = KY.drillSet(m, 3, from, P.bars, k), l = [...new Set(s.notes.map(n => n.lane))].sort().join(''), runs = new Set(s.notes.filter(n => n.hype !== undefined).map(n => n.hype)).size, end = 3 + s.bars * 240 / T.bpm;
         if (s.notes.length < goal[k] + 3 || from + s.bars > P.bars || (lanes[k] && l !== lanes[k]) || (k === 'beat' && !/^01/.test(l)) || (k === 'hype' && runs < 3) || s.notes.some(n => n.t < 2.9 || n.t > end) || s.notes.some((n, i) => i && n.t - s.notes[i - 1].t < 0.16)) bad.push(T.id + ' ' + k + ': ' + s.notes.length + ' notes, lanes ' + l + ', ' + s.bars + ' bars from ' + from); } }
     return bad; });
-  check('All five tutorial drills can be finished on every one of the 33 songs', dr.length === 0, dr.slice(0, 12));
+  check('All five tutorial drills can be finished on every one of the 34 songs', dr.length === 0, dr.slice(0, 12));
 
   // ---------- the sound: render 24 s of each song three ways and compare with the original ----------
   await page.evaluate(async () => { ORBIT.engine.unlock(); await ORBIT.engine.ensureRunning(); });
@@ -66,7 +66,7 @@ const check = (name, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'PAS
   check('Hit the note and you hear the song exactly as it was made (error at least 12 dB under it; the first hit is only an accent), in all 33', rows.every(r => !r.noStem && r.whenHit < -12), rows.filter(r => r.noStem || r.whenHit >= -12));
   check('Miss it and that drum is gone from the song (median 6 dB quieter there)', rows.map(r => r.drop).sort((a, b) => a - b)[16] >= 6 && rows.every(r => r.drop > 0.9), rows.map(r => r.id + ' ' + r.drop).join(', '));
 
-  check('Only listening, or not tapping: every one of the 33 songs plays exactly as it was made', rows.every(r => r.listen < -60), rows.filter(r => !(r.listen < -60)));
+  check('Only listening, or not tapping: every one of the 34 songs plays exactly as it was made', rows.every(r => r.listen < -60), rows.filter(r => !(r.listen < -60)));
 
   // ---------- playing ----------
   const play = await page.evaluate(async () => {
@@ -98,6 +98,19 @@ const check = (name, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'PAS
   check('The next song plays, with the filter open and the low end up', quick.second && quick.right && quick.controls.join() === '20000,100,1000' && quick.running === 'PAUSE', quick.controls);
   check('Over Bluetooth the song keeps its hits until you miss one', play.slow && play.slowCuts[0] === 0 && play.slowCuts[1], play.slowCuts);
   check('Chop pads still play chops; a song whose drums cannot load still plays', play.chops && play.fallback.join() === 'true,true,true,true', play.fallback);
+
+  // ---------- v5.1.3: the grade, the quiet opening, a download that hangs ----------
+  const fair = await page.evaluate(async () => { const O = ORBIT, G = O.game, E = O.engine, D = O.decks, wait = ms => new Promise(r => setTimeout(r, ms)), o = {}, song = id => O.songs.produced().concat(O.songs.liveCoded()).find(c => c.trackId === id); O.ui.showView('play'); G.noFail = true; G.setDifficulty('expert');
+    const run = async (id, every) => { G.setCustom(song(id)); await G.start(); const n = G.notes.filter(x => !x.finale); G.notes.length = 0; G.hits = n.filter((x, i) => i % every === 0).length; G.misses = n.length - G.hits; G.counts.perfect = G.hits; G._finishForTest(); await wait(600); const r = G.lastResult, row = document.getElementById('res-equip').parentElement, x = [r.grade, r.combined, row.hidden, document.getElementById('res-rhythm').textContent]; O.ui.closeOverlay('ov-results'); return x; };
+    o.perfect = await run('backontop132', 1); o.half = await run('backontop132', 2);
+    // Stoop Cypher's first bar against the recording itself, then the same comparison after the opening, and on the decks' own copy
+    const S = song('stoopcypher'); await S.prepare(); o.open = S.audio.open; o.others = O.decks.TRACKS.filter(t => t.open).map(t => t.id);
+    G.setCustom(S); await G.start(); const c = E.ctx, an = c.createAnalyser(); an.fftSize = 32768; E.nodes.music.connect(an); const buf = S.audio.buffer.getChannelData(0), f = new Float32Array(32768), org = G.startAt + G.leadIn, at = async s => { while (c.currentTime < org + s) await wait(10); const end = c.currentTime - org; an.getFloatTimeDomainData(f); let a = 0, b = 0, j0 = Math.round((end + S.audio.first) * buf.length / S.audio.buffer.duration) - f.length; for (let i = 0; i < f.length; i++) { a += f[i] * f[i]; const v = buf[Math.max(0, j0 + i)]; b += v * v; } return 10 * Math.log10(a / b); };
+    const early = await at(2.2), late = await at(10.5); o.lift = +(early - late).toFixed(1); G.stop();
+    const real = window.fetch; let asked = 0; window.fetch = (u, x) => (String(u).includes('velvetrope') ? (asked++, asked === 1 ? new Promise(() => {}) : real(u, x)) : real(u, x)); D.forget('velvetrope'); D.fetchTrack('velvetrope'); D.forget('velvetrope'); o.again = !!(await Promise.race([D.fetchTrack('velvetrope'), wait(8000)])); o.asked = asked; window.fetch = real; G.setCustom(null); G.setDifficulty('easy'); return o; });
+  check('Quick Play is graded on timing: a flawless set is an S out of 1000 with no EQUIPMENT row, half the notes is still a C', fair.perfect.join('|') === 'S|1000|true|1000 / 1000 · 100%' && fair.half[0] === 'C', [fair.perfect, fair.half]);
+  check('Only Stoop Cypher opens louder than its recording, and it is back to normal once the beat is in', fair.others.join() === 'stoopcypher' && fair.lift > 5 && fair.lift < 12 /* 8 dB, and the bus compressor squeezes the loud part a little */, [fair.lift, fair.open, fair.others]);
+  check('A download that hung is asked for again', fair.again && fair.asked === 2, fair.asked);
 
   // ---------- the hi-hat ----------
   const hat = await page.evaluate(async () => {

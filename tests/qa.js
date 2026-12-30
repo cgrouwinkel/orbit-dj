@@ -535,7 +535,7 @@ const autoPlay = page => page.evaluate(() => new Promise(res => {
   check('First open: tutorial welcome follows the tour', await page.evaluate(() => !document.getElementById('ov-intro').hidden && /START TUTORIAL/.test(document.getElementById('intro-play').textContent)));
   await page.tap('#intro-play'); await page.waitForTimeout(2500);
   const ts = await page.evaluate(() => ({ picker: !document.getElementById('ov-tutsong').hidden, rows: document.querySelectorAll('#tutsong-list .track-row').length, drill: !!ORBIT.game.drill, music: ORBIT.music.playing, goOff: document.getElementById('tutsong-go').disabled }));
-  check('START TUTORIAL opens the song list and waits: all 33 songs from Orbit and the Live code deck, nothing playing, no drill, continue disabled', ts.picker && ts.rows === 33 && !ts.drill && !ts.music && ts.goOff, ts);
+  check('START TUTORIAL opens the song list and waits: all 34 songs from Orbit and the Live code deck, nothing playing, no drill, continue disabled', ts.picker && ts.rows === 34 && !ts.drill && !ts.music && ts.goOff, ts);
   await page.locator('#tutsong-list .track-row[data-song=groove]').tap();
   await page.waitForFunction(() => ORBIT.music.playing, null, { timeout: 12000 });
   const tp = await page.evaluate(() => ({ mode: ORBIT.music.mode, style: ORBIT.music.style, bpm: ORBIT.music.bpm, goOff: document.getElementById('tutsong-go').disabled, drill: !!ORBIT.game.drill, on: document.querySelectorAll('#tutsong-list .track-row.is-on').length }));
