@@ -261,14 +261,15 @@ async function newPage(browser, viewport) {
     await wait(16 * 60000 / D.bpm(A) + 800);
     D.set(0, 'low', 0); D.set(1, 'low', 0.5); await wait(1500);
     const p = result(); D.setXf(1); out.clean = await p;
-    await wait(700); out.cleanOverlay = !document.getElementById('ov-gig').hidden; out.cleanGrade = document.getElementById('gig-grade').textContent; ORBIT.ui.closeOverlay('ov-gig');
+    const card = () => [document.querySelector('#gig-tip').hidden ? '' : document.querySelector('#gig-tip small').textContent, document.querySelector('#gig-tip p').textContent, document.getElementById('gig-tips').textContent];
+    await wait(700); out.cleanCard = card(); out.cleanOverlay = !document.getElementById('ov-gig').hidden; out.cleanGrade = document.getElementById('gig-grade').textContent; ORBIT.ui.closeOverlay('ov-gig');
     out.fit = null;
     // a train wreck: no beatmatch, both basslines, slammed in mid-phrase
     await SC.startGig('peak');
     out.syncBlocked = D.toggleSync(B) === false && !B.sync;
     await until(() => D.where(A).phraseBar === 3 && D.where(A).beat === 2, 30000);
     D.play(B); D.setXf(0.5); await wait(9000);
-    const p2 = result(); D.setXf(1); out.wreck = await p2; await wait(700); out.fit = (r => r.top >= 0 && r.bottom <= innerHeight + 1)(document.querySelector('#ov-gig .sheet').getBoundingClientRect()) && (r => r.bottom <= innerHeight)(document.getElementById('gig-retry').getBoundingClientRect()); ORBIT.ui.closeOverlay('ov-gig');
+    const p2 = result(); D.setXf(1); out.wreck = await p2; await wait(700); out.wreckCard = card(); out.fit = (r => r.top >= 0 && r.bottom <= innerHeight + 1)(document.querySelector('#ov-gig .sheet').getBoundingClientRect()) && (r => r.bottom <= innerHeight)(document.getElementById('gig-retry').getBoundingClientRect()); ORBIT.ui.closeOverlay('ov-gig');
     // manual beatmatch (no SYNC): match tempo, nudge into phase, then mix
     await SC.startGig('peak');
     D.setTempo(B, (D.bpm(A) / B.track.bpm - 1) / D.RANGE); D.set(1, 'low', 0);
@@ -278,6 +279,12 @@ async function newPage(browser, viewport) {
     D.setXf(0.5); await wait(16 * 60000 / D.bpm(A) + 800); D.set(0, 'low', 0); D.set(1, 'low', 0.5); await wait(1200);
     const p3 = result(); D.setXf(1); out.manual = await p3; await wait(700); ORBIT.ui.closeOverlay('ov-gig');
     out.saved = JSON.parse(localStorage.getItem('orbitV3School') || '{}').gigs;
+    // v5.1.6: one thing to fix. END MIX without ever bringing B in, then every single mistake on its own.
+    await SC.startGig('closing'); await wait(600); const p4 = result(); SC.finishGig(); out.none = await p4; await wait(700); ORBIT.ui.closeOverlay('ov-gig');
+    const ok = { need: 7.7, enough: 1, inTime: 100, split: 100, phrase: 100, levels: 100, finish: 100, total: 100 }, end = { a: false, b: true, low: 0.5, filter: 0.5 }, m = { overlap: 10, inTime: 10, off: 0, clash: 0, start: 0, hot: 0 };
+    const fix = (g, dm, ds, de) => SC.gigFixes(SC.GIGS.find(x => x.id === g), Object.assign({}, m, dm), Object.assign({}, ok, ds, { end: Object.assign({}, end, de) })).map(f => f.id + ' ' + f.cost + ': ' + f.text);
+    out.each = { short: fix('peak', { overlap: 4 }, { enough: 0.5 }), sync: fix('warmup', { inTime: 2 }, { inTime: 20 }), late: fix('peak', { inTime: 2, off: 8 }, { inTime: 20 }), early: fix('peak', { inTime: 2, off: -8 }, { inTime: 20 }), drift: fix('peak', { inTime: 2, off: 1 }, { inTime: 20 }),
+      phrase: fix('peak', { start: 5 }, { phrase: 0 }), bass: fix('peak', { clash: 9 }, { split: 10 }), left: fix('peak', {}, { finish: 75 }, { a: true }), low: fix('peak', {}, { finish: 80 }, { low: 0 }), red: fix('peak', { hot: 3 }, { levels: 0 }), clean: fix('warmup'), last: fix('afterhours') };
     SC.stop();
     return out;
   });
@@ -287,6 +294,12 @@ async function newPage(browser, viewport) {
   check('No-SYNC gig refuses the SYNC button', gigs.syncBlocked);
   check('Unmatched, mid-phrase, double-bass mix scores under 50 with tips', gigs.wreck.total < 50 && gigs.wreck.tips.length >= 2, { total: gigs.wreck.total, parts: gigs.wreck.parts });
   check('Manual beatmatch (tempo fader + nudge, no SYNC) scores an A or S', gigs.manual.total >= 80, { total: gigs.manual.total, parts: gigs.manual.parts });
+  const w = gigs.wreck, costs = 0.35 * (100 - w.parts.beat) + 0.2 * (100 - w.parts.phrase) + 0.2 * (100 - w.parts.bass);
+  check('One thing to fix: the wreck card names its dearest mistake with what it cost, and the runner-up under it', w.tip.cost >= 20 && w.tip.cost <= costs && w.tip.text === w.tips[0] && gigs.wreckCard[0] === 'ONE THING TO FIX · COST YOU ' + w.tip.cost + ' POINTS' && gigs.wreckCard[1] === w.tip.text && gigs.wreckCard[2] === 'After that: ' + w.tips[1], gigs.wreckCard);
+  check('One thing to fix: a clean mix gets a verdict or a small fix, never a big one', gigs.clean.tip.cost ? gigs.clean.tip.cost <= 100 - gigs.clean.total + 1 : gigs.cleanCard[0] === 'THE VERDICT' && !gigs.cleanCard[2], gigs.cleanCard);
+  check('One thing to fix: ending without Deck B says exactly that, once', gigs.none.tip.id === 'none' && gigs.none.tips.length === 1 && gigs.none.tip.cost === 100 - gigs.none.total, gigs.none.tip);
+  const E1 = gigs.each, only = (k, re) => E1[k].length === 1 && re.test(E1[k][0]);
+  check('One thing to fix: each mistake on its own gets its own line, which way to nudge included', only('short', /^short 28: .*for 4 s.*8 s/) && only('sync', /^beat 28: .*SYNC is allowed/) && only('late', /behind.*forward/) && only('early', /ahead.*back/) && only('drift', /drifted.*BPM/) && only('phrase', /^phrase 20: .* 5 beats off/) && only('bass', /^bass 18: .*9 s of 10 s/) && only('left', /^finish 4: Deck A/) && only('low', /^finish 3: .*LOW down/) && only('red', /^levels 10: .*3 s/) && only('clean', /^clean 0: .*BACK ROOM/) && only('last', /CLUB NIGHT/), E1);
   check('Best gig scores are saved', gigs.saved && gigs.saved.warmup && gigs.saved.peak && gigs.saved.peak.score === Math.max(gigs.wreck.total, gigs.manual.total), gigs.saved);
 
   // ---------------------------------------------------------------- real touches on the controls

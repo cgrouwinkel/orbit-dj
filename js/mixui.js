@@ -285,7 +285,10 @@
       $('#gig-score').textContent = r.total + ' / 100'; $('#gig-pb').hidden = !r.best;
       const rows = r.rows || [['BEATMATCH', r.parts.beat, 35], ['PHRASING', r.parts.phrase, 20], ['BASS SWAP', r.parts.bass, 20], ['LEVELS', r.parts.levels, 10], ['FINISH', r.parts.finish, 15]];
       $('#gig-bars').innerHTML = rows.map(([n, v, w]) => '<div><span>' + n + (w ? ' <small>' + w + '%</small>' : '') + '</span><b>' + v + '</b><div class="meter"><i style="width:' + v + '%"></i></div></div>').join('');
-      $('#gig-tips').innerHTML = r.tips.slice(0, 2).map(t => '<li>' + t + '</li>').join('');
+      // A gig says the one thing that cost most, with the runner-up under it. Club Night keeps its own two lines.
+      $('#gig-tip').hidden = !r.tip;
+      if (r.tip) { $('#gig-tip small').textContent = r.tip.cost ? 'ONE THING TO FIX · COST YOU ' + r.tip.cost + ' POINTS' : 'THE VERDICT'; $('#gig-tip p').textContent = r.tip.text; }
+      $('#gig-tips').innerHTML = (r.tip ? r.tips.slice(1, 2).map(t => 'After that: ' + t) : r.tips.slice(0, 2)).map(t => '<li>' + t + '</li>').join('');
       ui.openOverlay('ov-gig');
     }, 500);
   });

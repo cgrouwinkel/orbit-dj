@@ -443,10 +443,11 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 .gig-row span, .track-row span { grid-column: 1; font: 600 11px/1.3 var(--font-ui); color: var(--muted); }
 .gig-row em, .track-row em { grid-column: 2; grid-row: 1 / span 2; font: 800 12px var(--font-ui); font-style: normal; color: var(--accent); white-space: nowrap; }
 .track-row small { grid-column: 1 / -1; font: 800 9px var(--font-ui); letter-spacing: .1em; } .track-row small.fit { color: var(--good); } .track-row small.nofit { color: var(--bad); }
-.gig-tips { margin: 8px 0 0; padding-left: 16px; font: 600 12px/1.4 var(--font-ui); color: var(--muted); }
+.gig-tips { margin: 8px 0 0; padding-left: 16px; text-align: left; font: 600 12px/1.4 var(--font-ui); color: var(--muted); }
 #gig-bars small { color: var(--dim); font-weight: 700; }
 #gig-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
 @media (max-height: 460px) { .gig-tips { font-size: 11px; margin-top: 4px; } }
+#gig-tip:not([hidden]) + .gig-tips { padding: 0; list-style: none; }
 .lcd-coach { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 5px 6px; border-radius: 4px; background: rgba(0,0,0,.45); border-left: 3px solid currentColor; font-family: var(--font-ui); }
 .lcd-coach[hidden] { display: none; }
 .lcd-coach b { font: 800 9px/1 var(--font-ui); letter-spacing: .14em; } .lcd-coach em { font: 800 10px/1 var(--font-ui); font-style: normal; white-space: nowrap; }
@@ -1180,6 +1181,10 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
   .sheet-results .res-tip small, .sheet-results .res-tip p { grid-column: 1; } .sheet-results .res-tip .btn { grid-column: 2; grid-row: 1 / 3; }
   .sheet-results .res-counts { gap: 4px; } .sheet-results .res-counts span { font-size: 9px; letter-spacing: .04em; padding: 3px 5px; }
   .sheet-results .sheet-actions { margin-top: 6px; flex-wrap: nowrap; }
+  /* a gig's five bars in two rows, and the runner-up beside the buttons: room for the tip */
+  #gig-bars:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #ov-gig .res-right:has(#gig-tip:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; } #ov-gig .res-right > :not(.gig-tips, .sheet-actions) { grid-column: 1 / -1; }
+  #gig-tip:not([hidden]) + .gig-tips { margin: 0; line-height: 1.25; } #gig-tip:not([hidden]) ~ .sheet-actions { margin-top: 0; grid-column: 2; }
 }
 @media (orientation: portrait) and (max-height: 690px) { /* upright inside another app's browser */
   .sheet-results .res-grade { font-size: 62px; } .sheet-results .res-grade.long { font-size: 36px; padding: 8px 0; }

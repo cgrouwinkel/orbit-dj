@@ -1,5 +1,13 @@
 # ORBIT DJ — Changelog
 
+## v5.1.6 — 2026-12-31 (Mix gigs say the one thing to fix)
+
+- **The Mix gig result card has a box, ONE THING TO FIX, with what that mistake cost** ("COST YOU 27 POINTS"). Before, it listed up to two general tips in a fixed order, so a small slip could be named ahead of the one that sank the mix.
+- It is worked out from what the gig already scores. The costs and the score add up to 100, and the dearest one goes in the box, with your own numbers: how many beats off the phrase Deck B came in, how long the two basslines ran together, whether B was ahead or behind and which way to nudge. Where SYNC is allowed, it says to press it.
+- The runner-up is one line under it ("After that: …"). Nothing worth 3 points or more: THE VERDICT, and the next gig.
+- Held sideways, the five bars sit in two rows and the runner-up beside the buttons, so RETRY stays on screen at 737 x 267.
+- Scores and grades are worked out exactly as before. Club Night's card keeps its own two lines.
+
 ## v5.1.5 — 2026-12-30 (her own voice, and a QC pass over 5.1.2)
 
 **New song: Back On Top 132 - My Voice.** Her live-coded song from another chat, with the chops sung by her. It is the mix she picked on Dec 30, untouched (52 bars, 1:36), in Quick Play under LIVE-CODED SONGS, on the decks and in Club Night, with its real drums under the pads. ORBIT has 34 songs now. It is not in the Live code deck: her voice notes would have to be public files there.

@@ -150,7 +150,7 @@
     const def = GIGS.find(g => g.id === id); if (!def) return false;
     SC.stop(true);
     const mine = SC.active = { kind: 'gig', def, loading: true, done: false, last: performance.now(), note: '',
-      m: { total: 0, overlap: 0, inTime: 0, clash: 0, hot: 0, start: null, plays: 0, soloB: 0 } };
+      m: { total: 0, overlap: 0, inTime: 0, off: 0, clash: 0, hot: 0, start: null, plays: 0, soloB: 0 } };
     O.emit('school', SC.active);
     const ok = await prepare({ a: def.a, b: def.b, playA: true, at: 'drop', xf: 0 });
     if (SC.active !== mine) return false;
@@ -165,7 +165,7 @@
     if (B.stats.plays !== m.plays) { m.plays = B.stats.plays; if (B.playing && A.playing) m.start = SC.phraseDist(A, B); }
     if (both) {
       m.overlap += dt;
-      const p = D.phaseMs(); if (p !== null && Math.abs(p) <= 35) m.inTime += dt;
+      const p = D.phaseMs(); if (p !== null && Math.abs(p) <= 35) m.inTime += dt; else if (p !== null) m.off += p > 0 ? dt : -dt; // which way B was off: behind counts up, ahead counts down
       if (A.ch.low > 0.35 && B.ch.low > 0.35) m.clash += dt;
     }
     if (D.level(2) > 1.35) m.hot += dt;
@@ -182,27 +182,39 @@
     if (both) return (p !== null && Math.abs(p) > 35 ? 'Beats are drifting (' + Math.round(Math.abs(p)) + ' ms). Nudge B. ' : '') + (A.ch.low > 0.35 && B.ch.low > 0.35 ? 'Two basslines are clashing: swap the LOWs.' : 'Blend, then take Deck A out.');
     return 'Finish on Deck B alone, with its EQ and filter back to normal.';
   };
+  // What each mistake cost in points, dearest first. Costs and score add up to 100, so the first one is the one thing to fix.
+  SC.gigFixes = function (def, m, s) {
+    if (!m.overlap) return [{ id: 'none', cost: 100 - s.total, text: 'Deck B never got into the mix. Start it while A is still playing, then slide the crossfader to the middle.' }];
+    const sec = x => (x > 0 && x < 1 ? 'under 1' : Math.round(x)) + ' s', e = s.end, n = Math.round(m.start), lean = m.off / Math.max(0.01, m.overlap - m.inTime), out = [];
+    const add = (id, cost, text) => { if (cost >= 3) out.push({ id, cost: Math.round(cost), text }); };
+    add('short', (0.35 * s.inTime + 0.2 * s.split) * (1 - s.enough), 'A and B only shared the floor for ' + sec(m.overlap) + '. Give them ' + Math.ceil(s.need) + ' s (4 bars) before you take A out.');
+    add('beat', 0.35 * (100 - s.inTime), def.sync ? 'In time for ' + sec(m.inTime) + ' of ' + sec(m.overlap) + '. SYNC is allowed here: press it on Deck B before you start it. No shame, it’s what the button is for.'
+      : lean > 0.7 ? 'Deck B sat behind the beat. Nudge it forward until the beat marks line up.' : lean < -0.7 ? 'Deck B ran ahead of the beat. Nudge it back until the beat marks line up.'
+      : 'The beats drifted apart: shoes in a tumble dryer. Match the two BPM readouts first, then nudge.');
+    add('phrase', 0.2 * (100 - s.phrase), m.start === null ? 'Start Deck B while A is still playing, before you bring it in.' : (n <= 16 ? 'Deck B came in ' + n + ' beat' + (n > 1 ? 's' : '') + ' off the phrase. ' : '') + 'Watch A’s bar counter roll over from 8 to 1 and press PLAY right there.');
+    add('bass', 0.2 * (100 - s.split), 'Two basslines fought for ' + sec(m.clash) + ' of ' + sec(m.overlap) + '. Bring B in with its LOW down, then swap: A’s LOW down, B’s LOW up.');
+    add('finish', 0.15 * (100 - s.finish), !e.b ? 'The mix ended without Deck B. Leave it playing, with the crossfader on its side.' : e.a ? 'Deck A was still in at the end. Slide the crossfader all the way to B.'
+      : 'Deck B finished with its LOW ' + (e.low < 0.5 ? 'down. Bring the bass back' : 'boosted. Put it back in the middle') + ' before A is gone.');
+    add('levels', 0.1 * (100 - s.levels), 'The master was in the red for ' + sec(m.hot) + '. Keep GAIN in the middle and go easy on EQ boosts.');
+    const next = GIGS[GIGS.indexOf(def) + 1];
+    return out.length ? out.sort((x, y) => y.cost - x.cost) : [{ id: 'clean', cost: 0, text: 'Nothing to fix. ' + (next ? 'Next: ' + next.name + (next.sync ? '.' : ', no SYNC.') : 'You’re allowed to be smug. Next: CLUB NIGHT.') }];
+  };
   SC.finishGig = function () {
     const a = SC.active; if (!a || a.kind !== 'gig' || a.done) return null;
     a.done = true;
     const m = a.m, need = 16 * 60 / D.bpm(A), enough = Math.min(1, m.overlap / need); // a blend should last at least 16 beats
-    const beat = m.overlap > 0 ? m.inTime / m.overlap * 100 * enough : 0;
+    const inTime = m.overlap > 0 ? m.inTime / m.overlap * 100 : 0, split = m.overlap > 0 ? (1 - m.clash / m.overlap) * 100 : 0;
+    const beat = inTime * enough, bass = split * enough;
     const phrase = m.start === null ? 0 : O.clamp(100 - Math.max(0, m.start - 0.5) * 35, 0, 100);
-    const bass = m.overlap > 0 ? (1 - m.clash / m.overlap) * 100 * enough : 0;
     const levels = 100 - Math.min(100, m.hot / Math.max(1, m.total) * 500);
-    const finish = (D.audible(B) ? 40 : 0) + (near(B.ch.low, 0.5, 0.1) ? 20 : 0) + (near(B.ch.filter, 0.5, 0.04) ? 15 : 0) + (!D.audible(A) ? 25 : 0);
+    const end = { a: D.audible(A), b: D.audible(B), low: B.ch.low, filter: B.ch.filter };
+    const finish = (end.b ? 40 : 0) + (near(end.low, 0.5, 0.1) ? 20 : 0) + (near(end.filter, 0.5, 0.04) ? 15 : 0) + (!end.a ? 25 : 0);
     const total = Math.round(0.35 * beat + 0.2 * phrase + 0.2 * bass + 0.1 * levels + 0.15 * finish);
     const grade = total >= 90 ? 'S' : total >= 80 ? 'A' : total >= 65 ? 'B' : total >= 50 ? 'C' : 'PRACTICE';
-    const tips = [];
-    if (m.overlap < need) tips.push('Let both tracks play together for at least 4 bars (16 beats) before taking A out.');
-    if (beat < 70 && m.overlap > 0) tips.push('The beats drifted apart during the blend. Match the BPM readouts first, then nudge until the waveform beat marks line up.');
-    if (phrase < 70) tips.push(m.start === null ? 'Start Deck B while A is still playing, before you bring it in.' : 'Start B on bar 1 of a phrase: watch A’s bar counter roll over from 8 to 1.');
-    if (bass < 70 && m.overlap > 0) tips.push('Two basslines played together for too long. Keep one LOW down until you swap them.');
-    if (finish < 80) tips.push('End with only Deck B in the mix, with its LOW and FILTER back in the middle.');
-    if (levels < 80) tips.push('The master was in the red. Keep GAIN in the middle and avoid boosting EQ.');
+    const fixes = SC.gigFixes(a.def, m, { need, enough, inTime, split, phrase, levels, finish, end, total }), tip = fixes[0], tips = fixes.filter(f => f.cost).map(f => f.text);
     const old = SC.progress.gigs[a.def.id], best = !old || total > old.score;
     if (best) { SC.progress.gigs[a.def.id] = { score: total, grade }; persist(); }
-    a.result = { id: a.def.id, name: a.def.name, total, grade, best, parts: { beat: Math.round(beat), phrase: Math.round(phrase), bass: Math.round(bass), levels: Math.round(levels), finish: Math.round(finish) }, overlap: m.overlap, tips };
+    a.result = { id: a.def.id, name: a.def.name, total, grade, best, parts: { beat: Math.round(beat), phrase: Math.round(phrase), bass: Math.round(bass), levels: Math.round(levels), finish: Math.round(finish) }, overlap: m.overlap, tip, tips };
     D.syncLocked = false;
     O.emit('gig-result', a.result); O.emit('school', a);
     return a.result;

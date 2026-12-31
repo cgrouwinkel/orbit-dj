@@ -1,4 +1,10 @@
-# ORBIT DJ — QA report (v5.1.5)
+# ORBIT DJ — QA report (v5.1.6)
+
+## v5.1.6 — 2026-12-31 (one thing to fix on the Mix gig card)
+
+Headless Chrome, one suite at a time, all nine on the first run: `qa.js` 114 / 114, `qa-mix.js` 97 / 97 (4 new), `qa-v4.js` 66 / 66, `qa-fit.js` 72 / 72 (6 new), `qa-show.js` 46 / 46, `qa-one.js` 38 / 38, `qa-midi.js` 34 / 34, `qa-keys.js` 18 / 18, `phone-layout.js` OK. The new checks play a clean mix, a train wreck and a gig where Deck B never comes in, and read the card; make each mistake on its own and read its line; and put every fix with every runner-up on the card in six phone sizes, with RETRY on screen each time. Looked at the bad, clean and Club Night cards in both themes at 395 x 702, 737 x 287, 667 x 280 and 375 x 553.
+
+Not tested: a real iPhone, by ear, a gig mixed by a person.
 
 ## v5.1.5 — 2026-12-30 (her own voice, and a QC pass over 5.1.2)
 
