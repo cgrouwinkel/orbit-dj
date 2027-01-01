@@ -705,6 +705,7 @@
       failed, movesDone: G.movesDone, movesTotal: G.moves.filter(m => !m.skipped).length, hypeUses: G.hypeUses, holdsDone: G.holdsDone, holdsTotal: G.holdsTotal, crowd: G.crowd, progressPct: failed ? O.clamp((G.songTime() - G.leadIn) / (G.songEnd() - G.leadIn), 0, 1) : 1 };
     G.lastResult.laneMiss = tally.miss.slice(); G.lastResult.timing = median(tally.errs); G.lastResult.taps = tally.errs.length;
     G.lastResult.tip = G.tipFor(G.lastResult);
+    if (!battle) goalAfter(G.lastResult);
     O.emit('game-state', G.state);
     O.emit('finish', G.lastResult);
   }
@@ -726,6 +727,34 @@
     return { id: 'streak', text: 'Best streak ' + r.maxCombo + '. Misses were spread out, so slow is smooth: beat that streak next time.' };
   };
 
+  // ---------- a goal before each set ----------
+  // v5.1.7 The fix from the last result of this same set (venue or song, and level), kept as a number to beat: { id, n: last time, to: aim for, lane }.
+  G.goals = S.get('orbitV5Goals', {}) || {};
+  const goalKey = () => (G.custom ? G.custom.id : G.stage) + ':' + G.difficulty, pct = r => Math.floor(r.progressPct * 100);
+  const GOALS = { // now: this set's number. to: what to aim for. up: more is better. say: [last time, aim, the aim on its own for the count-in]
+    lane: { now: (r, g) => r.laneMiss[g.lane], to: n => Math.ceil(n / 2), say: g => [g.n + ' ' + LANES[g.lane].name + ' misses', g.to + ' or fewer', g.to + ' ' + LANES[g.lane].name + (g.to === 1 ? ' miss' : ' misses') + ' or fewer'] },
+    timing: { now: r => Math.abs(Math.round(r.timing * 1000)), to: () => 44, say: g => ['about ' + g.n + ' ms ' + (g.late ? 'late' : 'early'), 'under 45 ms', 'under 45 ms off the beat'] },
+    extra: { now: r => r.counts.off, to: n => Math.ceil(n / 2), say: g => [g.n + ' extra taps', g.to + ' or fewer', g.to + ' extra taps or fewer'] },
+    holds: { up: 1, now: r => r.holdsDone, to: (n, r) => Math.ceil(r.holdsTotal / 2), say: g => [g.n + ' of ' + g.of + ' holds finished', g.to, g.to + ' finished hold' + (g.to === 1 ? '' : 's')] },
+    equipment: { up: 1, now: r => r.ctrl, to: n => n + 100, say: g => ['EQUIPMENT ' + g.n + ' of 300', g.to, 'EQUIPMENT ' + g.to + ' of 300'] },
+    streak: { up: 1, now: r => r.maxCombo, to: (n, r) => Math.min(Math.floor(n / 10) * 10 + 10, r.counts.perfect + r.counts.great + r.counts.good + r.counts.miss), say: g => ['best streak ' + g.n, g.to, 'a streak of ' + g.to] },
+    crowd: { up: 1, now: pct, to: n => Math.min(100, Math.floor(n / 10) * 10 + 20), say: g => ['the crowd left at ' + g.n + '%', g.to === 100 ? 'the end' : g.to + '%', g.to === 100 ? 'the end, with a crowd' : 'a crowd at ' + g.to + '%'] }
+  };
+  function goalAfter(r) {
+    const key = goalKey(), old = G.goals[key], was = old && GOALS[old.id];
+    if (was) { const v = was.now(r, old); r.goalMet = (old.id === 'crowd' || (!r.failed && r.accuracy >= 0.5)) && (was.up ? v >= old.to : v <= old.to); }
+    if (r.tip.id === 'none') return; // nobody played: the old goal stands
+    const id = r.failed && r.tip.id !== 'timing' ? 'crowd' : r.tip.id, k = GOALS[id];
+    if (!k) delete G.goals[key];
+    else { const g = { id, lane: r.tip.lane, late: r.timing > 0, of: r.holdsTotal }; g.n = k.now(r, g); g.to = k.to(g.n, r); G.goals[key] = g; }
+    S.set('orbitV5Goals', G.goals);
+  }
+  // The goal for the set that START SET would play, in words, or null.
+  G.goal = function () {
+    const g = !G.drill && !(G.custom && G.custom.battle) && G.goals[goalKey()], k = g && GOALS[g.id]; if (!k) return null;
+    const [last, aim, alone] = k.say(g); return { last: 'Last time: ' + last + '. Aim for ' + aim + '.', aim: 'Aim for ' + alone + '.' };
+  };
+
   // ---------- career stats ----------
   G.totals = function () {
     const recs = Object.values(G.progress);
@@ -736,7 +765,7 @@
     };
   };
   G.resetProgress = function () {
-    G.progress = {}; G.ctrlBests = {}; G.combinedBests = {};
+    G.progress = {}; G.ctrlBests = {}; G.combinedBests = {}; G.goals = {}; S.remove('orbitV5Goals');
     S.remove(KEY_PROGRESS); S.remove(KEY_CTRL); S.remove(KEY_COMBINED);
     O.emit('progress-reset');
   };

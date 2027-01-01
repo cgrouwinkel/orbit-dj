@@ -256,6 +256,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 30px; border-radius: 
 .stage-msg .title { font: var(--display-style) var(--display-weight) 28px/1 var(--font-display); text-transform: uppercase; text-shadow: 0 3px 0 #000; }
 .stage-msg .sub { margin-top: 8px; font: 700 12px/1.4 var(--font-ui); color: var(--ink); background: rgba(0,0,0,.55); padding: 6px 10px; border-radius: 6px; max-width: 280px; }
 .theme-aero .stage-msg .sub { border-radius: 12px; background: rgba(0,25,60,.55); }
+.stage-msg .goal { margin-top: 6px; max-width: 100%; text-wrap: balance; border: 1px solid var(--accent); }
 
 /* v4: imported audio */
 .imp-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: -2px 0 4px; font: 700 10px var(--font-ui); color: var(--muted); } .imp-fix .btn { min-height: 28px; padding: 2px 8px; font-size: 9.5px; }

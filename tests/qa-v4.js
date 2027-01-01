@@ -361,6 +361,23 @@ function check(name, ok, detail) { results.push({ group: current, name, ok: !!ok
   check('One tip per result: clean, late, early, no taps, extra taps, worst lane, holds, equipment, streak', tp.ids === 'clean,timing,timing,none,extra,lane,holds,equipment,streak', tp.ids);
   check('The lane tip names the lane and the count', /SNARE cost you 9 of 14/.test(tp.lane), tp.lane);
   check('A set tapped 120 ms late says late and offers the tap test', tp.timing > 90 && tp.timing < 160 && /late/.test(tp.shown) && tp.btn && tp.opens, tp);
+  const gl = await page.evaluate(async () => {
+    const O = ORBIT, G = O.game, wait = ms => new Promise(r => setTimeout(r, ms)), o = {}, msg = () => document.getElementById('stage-msg').textContent, nf = G.noFail; G.noFail = true;
+    // a player who never touches `skip`, until `done` says stop
+    const play = async (skip, done) => { const p = G.start(); let count = ''; const auto = setInterval(() => { if (G.state !== 'running') return; const now = G.songTime(); if (/^[1-4]/.test(msg())) count = msg(); for (const n of G.notes) { if (n.t > now) break; if (!n.done && n.lane !== skip) G.tap(n.lane); } }, 8); await p;
+      const t0 = performance.now(); while (!done() && performance.now() - t0 < 30000) await wait(50); clearInterval(auto); G._finishForTest(false); await wait(700);
+      const head = document.querySelector('#res-tip small').textContent; O.ui.closeOverlay('ov-results'); return { count, head, met: G.lastResult.goalMet, tip: G.lastResult.tip.id, after: msg() }; };
+    O.ui.showView('play'); G.setCustom(null); G.setDifficulty('easy'); G.goals = {}; G.select(1); o.none = [G.goal(), msg()];
+    o.first = await play(1, () => G.counts.miss >= 5 && G.hits >= 6); G.select(1); o.idle = msg(); o.saved = JSON.parse(localStorage.getItem('orbitV5Goals'))['1:easy'];
+    G.setDifficulty('normal'); o.level = msg(); G.setDifficulty('easy'); o.back = msg(); G.select(0); o.venue = msg(); G.select(1);
+    o.second = await play(-1, () => G.hits >= 14);
+    const song = O.songs.produced()[0]; G.setCustom(song); G.goals[song.id + ':easy'] = { id: 'lane', lane: 2, n: 8, to: 4 }; G.setCustom(song); o.quick = msg(); o.clean = await play(-1, () => G.hits >= 14); o.gone = G.goal();
+    G.goals[song.id + ':easy'] = { id: 'extra', n: 20, to: 10 }; G.start(); await wait(600); G._finishForTest(false); await wait(700); O.ui.closeOverlay('ov-results'); o.away = [G.lastResult.tip.id, G.lastResult.goalMet, G.goal().last];
+    G.setCustom(null); G.resetProgress(); G.select(1); o.reset = [msg(), localStorage.getItem('orbitV5Goals')]; G.noFail = nf; G.stop(); return o;
+  });
+  check('The idle screen has the last result of this set as a goal, and only for this venue and level', gl.none[0] === null && !/Last time/.test(gl.none[1]) && gl.saved.id === 'lane' && gl.saved.n >= 5 && gl.saved.to === Math.ceil(gl.saved.n / 2) && gl.idle.includes('Last time: ' + gl.saved.n + ' SNARE misses. Aim for ' + gl.saved.to + ' or fewer.') && /Tap START SET/.test(gl.idle) && gl.back === gl.idle && !/Last time/.test(gl.level + gl.venue) && /SET COMPLETELast time/.test(gl.first.after), gl);
+  check('The count-in says the goal, and the card says when it is met', /Count it in/.test(gl.first.count) && !/GOAL/.test(gl.first.head) && gl.second.count.includes('Aim for ' + gl.saved.to + ' SNARE misses or fewer.') && gl.second.met && gl.second.head === 'GOAL MET · ONE THING TO FIX', [gl.first, gl.second]);
+  check('Quick Play songs have goals too: a clean set clears one, a set nobody played keeps it, a career reset clears all', /QUICK PLAY.*Last time: 8 HAT misses/.test(gl.quick) && gl.clean.head === 'GOAL MET · THE VERDICT' && gl.gone === null && gl.away[0] === 'none' && !gl.away[1] && /20 extra taps/.test(gl.away[2]) && !/Last time/.test(gl.reset[0]) && gl.reset[1] === null, [gl.quick, gl.clean, gl.gone, gl.away, gl.reset]);
   const crowds = await page.evaluate(() => { const O = ORBIT, G = O.game, S = O.scene.state, seen = []; for (const st of [0, 1, 2, 3]) { G.select(st); G.crowd = 1; S.bubble = null; O.emit('streak', 50); seen.push(S.bubble && S.bubble.text); } G.crowd = 0.5; S.bubble = null; return seen; });
   check('Each venue’s crowd has its own lines', new Set(crowds).size === 4 && crowds.every(Boolean), crowds);
 

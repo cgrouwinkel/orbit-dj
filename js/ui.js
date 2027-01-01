@@ -532,16 +532,16 @@
   let stageKey = '';
   function setStage(key, html) { if (key === stageKey) return; stageKey = key; $('#stage-msg').innerHTML = html; }
   function updateStageMsg() {
-    const v = G.VENUES[G.stage], first = !S.get('orbitV2FirstSetDone', false);
+    const v = G.VENUES[G.stage], first = !S.get('orbitV2FirstSetDone', false), goal = tut.on ? null : G.goal(), goalLine = goal ? '<div class="sub goal">' + goal.last + '</div>' : '';
     if (songLoading && G.state !== 'running' && G.state !== 'paused' && !tut.on) {
       setStage('loading', '<div class="title">LOADING</div><div class="sub">' + (G.custom ? G.custom.name.replace(/[<&]/g, '') : v.name) + ' starts by itself in a moment.</div>');
     } else if (G.state === 'idle') {
-      setStage('idle' + G.stage + tut.on + (G.custom ? G.custom.id : ''), tut.on ? '' : G.custom ? '<div class="title">QUICK PLAY</div><div class="sub">Tap START SET.</div>' : '<div class="title">' + v.name + '</div><div class="sub">' + (first ? 'Tap START SET. When a note hits the line, tap its lane or pad.' : v.tag + ' Tap START SET.') + '</div>');
+      setStage('idle' + G.stage + tut.on + (G.custom ? G.custom.id : '') + goalLine, tut.on ? '' : G.custom ? '<div class="title">QUICK PLAY</div><div class="sub">Tap START SET.</div>' + goalLine : '<div class="title">' + v.name + '</div><div class="sub">' + (first ? 'Tap START SET. When a note hits the line, tap its lane or pad.' : v.tag + ' Tap START SET.') + '</div>' + goalLine);
     } else if (G.state === 'running') {
       const now = G.songTime(), beat = 60 / G.bpm();
       if (now < G.leadIn) {
         const n = Math.ceil((G.leadIn - now) / beat - 0.02);
-        if (n <= 4 && n >= 1) setStage('cd' + n + !!G.drill, '<div class="big">' + n + '</div>' + (G.drill ? '' : '<div class="sub">' + (first ? 'Notes are coming. Tap when they touch the line.' : 'Count it in…') + '</div>'));
+        if (n <= 4 && n >= 1) setStage('cd' + n + !!G.drill, '<div class="big">' + n + '</div>' + (G.drill ? '' : '<div class="sub">' + (first ? 'Notes are coming. Tap when they touch the line.' : goal ? goal.aim : 'Count it in…') + '</div>'));
         else setStage('pre', '<div class="title">GET READY</div>');
       } else if (now < G.leadIn + beat) setStage('go', '<div class="big">GO!</div>');
       else if (G.custom && G.custom.battle) { // echo battle: whose turn, and the running score
@@ -554,7 +554,7 @@
     } else if (G.state === 'paused') {
       const why = { background: 'Paused when you left the app.', audio: 'Sound was interrupted by your phone.', user: 'Press RESUME when you’re ready.' }[G.pauseReason] || 'Press RESUME when you’re ready.';
       setStage('paused' + G.pauseReason, '<div class="title">PAUSED</div><div class="sub">' + why + '</div>');
-    } else if (G.state === 'finished') setStage('done' + G.failed, '<div class="title">' + (G.failed ? 'THE CROWD WALKED OUT' : 'SET COMPLETE') + '</div>');
+    } else if (G.state === 'finished') setStage('done' + G.failed + goalLine, '<div class="title">' + (G.failed ? 'THE CROWD WALKED OUT' : 'SET COMPLETE') + '</div>' + goalLine);
   }
 
   // ---------- judgement popup ----------
@@ -1371,7 +1371,7 @@
       $('#res-equip-bar').style.width = (r.equipmentPts / 3) + '%';
       const c = r.counts;
       $('#res-counts').innerHTML = '<span>PERFECT <b>' + c.perfect + '</b></span><span>GREAT <b>' + c.great + '</b></span><span>GOOD <b>' + c.good + '</b></span><span>MISS <b>' + c.miss + '</b></span><span>BEST STREAK <b>' + r.maxCombo + '</b></span><span>HOLDS <b>' + r.holdsDone + '/' + r.holdsTotal + '</b></span>' + (r.movesTotal ? '<span>DJ MOVES <b>' + r.movesDone + '/' + r.movesTotal + '</b></span>' : '') + '<span>HYPE <b>×' + r.hypeUses + '</b></span><span>TOTAL <b>' + r.combined + '/1000</b></span>';
-      $('#res-tip').querySelector('small').textContent = r.tip.id === 'clean' ? 'THE VERDICT' : 'ONE THING TO FIX';
+      $('#res-tip').querySelector('small').textContent = (r.goalMet ? 'GOAL MET · ' : '') + (r.tip.id === 'clean' ? 'THE VERDICT' : 'ONE THING TO FIX');
       $('#res-tip-text').textContent = r.tip.text; $('#res-calib').hidden = r.tip.id !== 'timing';
       const next = $('#res-next');
       next.querySelector('span').textContent = r.failed ? 'TRY AGAIN' : r.custom ? 'PLAY AGAIN' : r.stage < 3 ? 'NEXT VENUE' : 'PLAY AGAIN';
@@ -1483,7 +1483,7 @@
   O.on('song', renderNowPlaying); O.on('style', renderNowPlaying);
   O.on('controls', syncFaders);
   O.on('stage', () => { renderNowPlaying(); renderMixer(); renderHUD(); syncFaders(); stageKey = ''; updateStageMsg(); if (view === 'career') renderCareer(); wake(); });
-  O.on('difficulty', () => { renderDifficulty(); if (view === 'career') renderCareer(); });
+  O.on('difficulty', () => { renderDifficulty(); updateStageMsg(); if (view === 'career') renderCareer(); });
   O.on('style', renderStyle);
   O.on('levels', renderLevels);
   O.on('pad', () => wake());

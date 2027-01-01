@@ -1,5 +1,13 @@
 # ORBIT DJ — Changelog
 
+## v5.1.7 — 2027-01-01 (a goal before each set)
+
+- **The Play screen remembers what went wrong last time and gives you a number to beat**, in a box under START SET's line: "Last time: 9 SNARE misses. Aim for 5 or fewer." It comes from the same one thing to fix as the results card, and it belongs to that venue or Quick Play song at that level, so Club never nags about Rookie.
+- The count-in says the goal too, in place of "Count it in…", because RETRY skips the idle screen.
+- Reach it and the results card opens its tip with **GOAL MET**. Then the next goal takes over. A clean set clears it.
+- The goal is half the misses, half the extra taps, half the holds finished, under 45 ms off the beat, 100 more EQUIPMENT points, the next ten on your streak, or the crowd staying for longer if it walked out.
+- A set nobody touched leaves the goal alone. Echo battles have none: beating the rival is the goal. Resetting career progress clears all goals.
+
 ## v5.1.6 — 2026-12-31 (Mix gigs say the one thing to fix)
 
 - **The Mix gig result card has a box, ONE THING TO FIX, with what that mistake cost** ("COST YOU 27 POINTS"). Before, it listed up to two general tips in a fixed order, so a small slip could be named ahead of the one that sank the mix.

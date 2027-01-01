@@ -1,4 +1,10 @@
-# ORBIT DJ — QA report (v5.1.6)
+# ORBIT DJ — QA report (v5.1.7)
+
+## v5.1.7 — 2027-01-01 (a goal before each set)
+
+Headless Chrome, one suite at a time, all nine on the first run: `qa.js` 114 / 114, `qa-mix.js` 97 / 97, `qa-v4.js` 69 / 69 (3 new), `qa-fit.js` 78 / 78 (6 new), `qa-show.js` 46 / 46, `qa-one.js` 38 / 38, `qa-midi.js` 34 / 34, `qa-keys.js` 18 / 18, `phone-layout.js` OK. The new checks play House Party without touching the snare, read the goal on the idle screen, change level and venue and back, then play it again with the snare and read the count-in and the card; do the same with a clean Quick Play set and one nobody played; and put each of the seven kinds of goal in all four venues at six phone sizes. Looked at the idle screen and the count-in in both themes at 395 x 702, 737 x 287, 667 x 280 and 375 x 553, and the sideways results card with GOAL MET in Cyber Aero.
+
+Not tested: a real iPhone, by ear, a person playing for a goal (half the misses is a guess at what feels fair).
 
 ## v5.1.6 — 2026-12-31 (one thing to fix on the Mix gig card)
 

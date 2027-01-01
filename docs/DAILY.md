@@ -20,14 +20,13 @@ finished, tested change a day. This file is the queue and the log.
    - Midnight Terrace: quiet from bar 33 to 42, full again on bar 43, also off the 4-bar line. Leave with Sweat Equity.
    - Glitter Riot, After Dark, Laser Heart: the level is nearly flat, so level alone will not find the drop.
    - Not a nightly job: Smoke and Sax gets its kick and bass back on bar 53, its one real drop, but Quick Play stops at bar 48. Playing on needs a longer drums track (`tools/song-drums/`).
-2. **A goal before each set:** one line on the idle Play screen from the last result ("Last time: snare cost you 9. Aim for 5.").
-3. **The crowd in Mix gigs:** the same per-venue shouts when a blend lands or trainwrecks. First step towards giving two-deck mixing the live-show scene.
-4. **Venue twist, one venue per day:** something only that venue does in a set (House Party: a friend shouts a request; Club: lights drop for the break; Main Stage: a call and response bar).
-5. **Bigger step buttons** on the upright beat pad (known gap; she wants to learn the beat pad herself).
-6. **Practise the lane that cost you:** a button beside the lane tip that opens the matching drill.
-7. **Standalone build** (`tools/build.py`): `JS_ORDER` leaves out `scene.js` and `midi.js`. Add them in page order and check that the single file opens.
-8. **Colour-blind lanes:** a shape per lane as well as a colour, as a Setup switch.
-9. **Club Night's card, the rest of v5.1.6:** the same single fix with its cost, over the three mixes (`transition` in `js/night.js` already has the numbers per mix; `SC.gigFixes` in `js/school.js` has the wording).
+2. **The crowd in Mix gigs:** the same per-venue shouts when a blend lands or trainwrecks. First step towards giving two-deck mixing the live-show scene.
+3. **Venue twist, one venue per day:** something only that venue does in a set (House Party: a friend shouts a request; Club: lights drop for the break; Main Stage: a call and response bar).
+4. **Bigger step buttons** on the upright beat pad (known gap; she wants to learn the beat pad herself).
+5. **Practise the lane that cost you:** a button beside the lane tip that opens the matching drill.
+6. **Standalone build** (`tools/build.py`): `JS_ORDER` leaves out `scene.js` and `midi.js`. Add them in page order and check that the single file opens.
+7. **Colour-blind lanes:** a shape per lane as well as a colour, as a Setup switch.
+8. **Club Night's card, the rest of v5.1.6:** the same single fix with its cost, over the three mixes (`transition` in `js/night.js` already has the numbers per mix; `SC.gigFixes` in `js/school.js` has the wording).
 
 Needs the owner first, so not for a daily run: produced songs in the other three venues (House Party has one since v4.16.0; waiting for her verdict); adding the new ElevenLabs takes (she has to download and attach them); anything about how a song sounds; which license to use.
 
@@ -46,4 +45,5 @@ Needs the owner first, so not for a daily run: produced songs in the other three
 - 2026-12-29 · v5.0.1 · Mix tab: BREAK sits where the kick and bass really leave in Bucharest Nights (bar 29, was 33) and Smoke and Sax (bar 45, was 41). Quick Play's notes did not change: since v5 they follow the real drums.
 - 2026-12-30 · v5.1.3 · Sideways phone: the crowd's shout and the streak callout no longer print over each other, and the whole results card, NEXT VENUE included, fits on one screen. Also fixed on the way: on the shortest sideways screen callouts landed in the top bar. (Queue item 1 says to take this one first.)
 - 2026-12-30 · v5.1.4 · The old drawn crowd and DJ no longer flash up before a venue picture has loaded (asked for in chat, not a nightly item).
-- 2026-12-31 · v5.1.6 · The Mix gig result card says the one thing to fix, what it cost in points, and the runner-up under it. (Queue item 1 says to take this one first. Club Night's card is still to do: item 9.)
+- 2026-12-31 · v5.1.6 · The Mix gig result card says the one thing to fix, what it cost in points, and the runner-up under it. (Queue item 1 says to take this one first. Club Night's card is still to do: item 8.)
+- 2027-01-01 · v5.1.7 · A goal before each set: the last result of the same venue or song, at the same level, as a number to beat on the idle Play screen and in the count-in; the results card says GOAL MET. (Queue item 1 says to take this one first.)
