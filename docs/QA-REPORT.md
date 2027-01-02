@@ -1,4 +1,10 @@
-# ORBIT DJ — QA report (v5.1.7)
+# ORBIT DJ — QA report (v5.1.8)
+
+## v5.1.8 — 2027-01-02 (the room has opinions about your mix)
+
+Headless Chrome, one suite at a time, all nine on the first run: `qa.js` 114 / 114, `qa-mix.js` 101 / 101 (4 new), `qa-v4.js` 69 / 69, `qa-fit.js` 84 / 84 (6 new), `qa-show.js` 46 / 46, `qa-one.js` 38 / 38, `qa-midi.js` 34 / 34, `qa-keys.js` 18 / 18, `phone-layout.js` OK. The new checks listen to the room during a synced mix, a mix matched by hand, a train wreck and a gig where Deck B never comes in; compare each gig's venue with the career map; and put every line of every venue on the waveforms in six phone sizes. Looked at a heckle and a cheer in both themes at 395 x 702 and 737 x 287. The first screenshots showed the bubble on Deck A's buttons instead of the waveforms; fixed before the suites ran.
+
+Not tested: a real iPhone, by ear, a gig mixed by a person. The 2.5 seconds before a heckle is a guess at what feels fair.
 
 ## v5.1.7 — 2027-01-01 (a goal before each set)
 

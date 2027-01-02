@@ -216,6 +216,13 @@
     if (p !== null) { const ok = Math.abs(p) <= 35, x = cx + clamp(p, -200, 200) * pps / 1000; c.fillStyle = ok ? P.good : P.bad; c.beginPath(); c.arc(x, half, 4.5, 0, Math.PI * 2); c.fill(); c.font = '800 9px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(ok ? 'IN TIME' : 'B ' + Math.round(Math.abs(p)) + ' ms ' + (p > 0 ? 'LATE' : 'EARLY'), cx + 210 * pps / 1000 + 4, half); }
   }
 
+  // The room's shout during a gig: a speech bubble on the part of the waveforms that has already played, clear of the playhead and every control.
+  const shoutEl = el('div', 'mix-shout'); let shoutT = 0;
+  shoutEl.hidden = true; shoutEl.setAttribute('aria-hidden', 'true'); wv.cv.after(shoutEl);
+  const hush = () => { clearTimeout(shoutT); shoutEl.hidden = true; };
+  O.on('gig-shout', s => { hush(); shoutEl.textContent = s.text; shoutEl.classList.toggle('is-wreck', s.kind === 'wreck'); shoutEl.hidden = false; shoutT = setTimeout(hush, 2600); });
+  O.on('school', hush); // a gig that starts, ends or is left
+
   // ---------- track picker ----------
   let pickFor = 0;
   function openTracks(i) {

@@ -1,5 +1,12 @@
 # ORBIT DJ — Changelog
 
+## v5.1.8 — 2027-01-02 (the room has opinions about your mix)
+
+- **The crowd shouts during Mix gigs**, in a speech bubble on the waveforms. Four bars in time with one bassline at a time gets a cheer ("TUNE!"). About 2.5 seconds of two beats fighting gets a heckle ("is that two songs?"), at most one every 8 seconds or so. When Deck A is gone the room gives its verdict, just before the result card opens. A so-so blend gets silence.
+- Each gig has the crowd of its venue on the career map: BACK ROOM is House Party, WARM-UP SLOT and PEAK TIME are the Club, CLOSING SET and AFTER HOURS are the Main Stage. The cheers are the ones from the live sets; the trainwreck lines are new.
+- The bubble covers only the part of the waveforms that has already played, never the playhead, the drift readout or a button, and taps go through it.
+- Scores and grades are worked out exactly as before. Club Night keeps its own crowd meter and does not shout yet.
+
 ## v5.1.7 — 2027-01-01 (a goal before each set)
 
 - **The Play screen remembers what went wrong last time and gives you a number to beat**, in a box under START SET's line: "Last time: 9 SNARE misses. Aim for 5 or fewer." It comes from the same one thing to fix as the results card, and it belongs to that venue or Quick Play song at that level, so Club never nags about Rookie.

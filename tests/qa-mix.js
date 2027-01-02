@@ -253,6 +253,9 @@ async function newPage(browser, viewport) {
   const gigs = await page.evaluate(async () => {
     const D = ORBIT.decks, SC = ORBIT.school, [A, B] = D.decks, out = {};
     const result = () => new Promise(r => { const off = ORBIT.on('gig-result', x => { off(); r(x); }); });
+    // v5.1.8: what the room shouts during each gig, and whether the bubble really showed it
+    let said = []; const bub = document.querySelector('.mix-shout'), heard = k => { out.said = Object.assign(out.said || {}, { [k]: said }); said = []; }; out.hushed = [];
+    ORBIT.on('gig-shout', s => { const d = ORBIT.school.active.def; setTimeout(() => said.push([s.kind, ORBIT.scene.QUIPS[d.venue][s.kind].includes(s.text), !bub.hidden && bub.textContent === s.text]), 0); }); ORBIT.on('gig-result', () => setTimeout(() => out.hushed.push(bub.hidden), 50));
     // a clean transition with SYNC
     await SC.startGig('warmup');
     D.toggleSync(B); D.set(1, 'low', 0);
@@ -262,14 +265,14 @@ async function newPage(browser, viewport) {
     D.set(0, 'low', 0); D.set(1, 'low', 0.5); await wait(1500);
     const p = result(); D.setXf(1); out.clean = await p;
     const card = () => [document.querySelector('#gig-tip').hidden ? '' : document.querySelector('#gig-tip small').textContent, document.querySelector('#gig-tip p').textContent, document.getElementById('gig-tips').textContent];
-    await wait(700); out.cleanCard = card(); out.cleanOverlay = !document.getElementById('ov-gig').hidden; out.cleanGrade = document.getElementById('gig-grade').textContent; ORBIT.ui.closeOverlay('ov-gig');
+    await wait(700); out.cleanCard = card(); out.cleanOverlay = !document.getElementById('ov-gig').hidden; out.cleanGrade = document.getElementById('gig-grade').textContent; ORBIT.ui.closeOverlay('ov-gig'); heard('clean');
     out.fit = null;
     // a train wreck: no beatmatch, both basslines, slammed in mid-phrase
     await SC.startGig('peak');
     out.syncBlocked = D.toggleSync(B) === false && !B.sync;
     await until(() => D.where(A).phraseBar === 3 && D.where(A).beat === 2, 30000);
     D.play(B); D.setXf(0.5); await wait(9000);
-    const p2 = result(); D.setXf(1); out.wreck = await p2; await wait(700); out.wreckCard = card(); out.fit = (r => r.top >= 0 && r.bottom <= innerHeight + 1)(document.querySelector('#ov-gig .sheet').getBoundingClientRect()) && (r => r.bottom <= innerHeight)(document.getElementById('gig-retry').getBoundingClientRect()); ORBIT.ui.closeOverlay('ov-gig');
+    const p2 = result(); D.setXf(1); out.wreck = await p2; await wait(700); out.wreckCard = card(); out.fit = (r => r.top >= 0 && r.bottom <= innerHeight + 1)(document.querySelector('#ov-gig .sheet').getBoundingClientRect()) && (r => r.bottom <= innerHeight)(document.getElementById('gig-retry').getBoundingClientRect()); ORBIT.ui.closeOverlay('ov-gig'); heard('wreck');
     // manual beatmatch (no SYNC): match tempo, nudge into phase, then mix
     await SC.startGig('peak');
     D.setTempo(B, (D.bpm(A) / B.track.bpm - 1) / D.RANGE); D.set(1, 'low', 0);
@@ -277,10 +280,10 @@ async function newPage(browser, viewport) {
     D.play(B); await wait(150);
     for (let i = 0; i < 120 && Math.abs(D.phaseMs()) > 10; i++) { D.nudge(B, D.phaseMs() > 0 ? 1 : -1); await wait(30); } D.nudge(B, 0);
     D.setXf(0.5); await wait(16 * 60000 / D.bpm(A) + 800); D.set(0, 'low', 0); D.set(1, 'low', 0.5); await wait(1200);
-    const p3 = result(); D.setXf(1); out.manual = await p3; await wait(700); ORBIT.ui.closeOverlay('ov-gig');
+    const p3 = result(); D.setXf(1); out.manual = await p3; await wait(700); ORBIT.ui.closeOverlay('ov-gig'); heard('manual');
     out.saved = JSON.parse(localStorage.getItem('orbitV3School') || '{}').gigs;
     // v5.1.6: one thing to fix. END MIX without ever bringing B in, then every single mistake on its own.
-    await SC.startGig('closing'); await wait(600); const p4 = result(); SC.finishGig(); out.none = await p4; await wait(700); ORBIT.ui.closeOverlay('ov-gig');
+    await SC.startGig('closing'); await wait(600); const p4 = result(); SC.finishGig(); out.none = await p4; await wait(700); ORBIT.ui.closeOverlay('ov-gig'); heard('none');
     const ok = { need: 7.7, enough: 1, inTime: 100, split: 100, phrase: 100, levels: 100, finish: 100, total: 100 }, end = { a: false, b: true, low: 0.5, filter: 0.5 }, m = { overlap: 10, inTime: 10, off: 0, clash: 0, start: 0, hot: 0 };
     const fix = (g, dm, ds, de) => SC.gigFixes(SC.GIGS.find(x => x.id === g), Object.assign({}, m, dm), Object.assign({}, ok, ds, { end: Object.assign({}, end, de) })).map(f => f.id + ' ' + f.cost + ': ' + f.text);
     out.each = { short: fix('peak', { overlap: 4 }, { enough: 0.5 }), sync: fix('warmup', { inTime: 2 }, { inTime: 20 }), late: fix('peak', { inTime: 2, off: 8 }, { inTime: 20 }), early: fix('peak', { inTime: 2, off: -8 }, { inTime: 20 }), drift: fix('peak', { inTime: 2, off: 1 }, { inTime: 20 }),
@@ -289,6 +292,11 @@ async function newPage(browser, viewport) {
     return out;
   });
   check('Clean synced transition scores an A or S', gigs.clean.total >= 80, { total: gigs.clean.total, parts: gigs.clean.parts });
+  const sd = gigs.said, kinds = k => sd[k].map(x => x[0]).join();
+  check('The room in a Mix gig: a cheer after four bars in time and one when the blend lands, by SYNC or by hand', kinds('clean') === 'streak,hype' && kinds('manual') === 'streak,hype', sd);
+  check('The room in a Mix gig: a trainwreck is heckled while it happens and again when Deck A is gone; no Deck B, no shout', /^wreck(,wreck)+$/.test(kinds('wreck')) && !sd.none.length, sd);
+  check('The room in a Mix gig: the words are the venue\'s own, the bubble shows them, and it is gone when the card opens', [].concat(...Object.values(sd)).every(x => x[1] && x[2]) && gigs.hushed.length >= 4 && gigs.hushed.every(Boolean), [sd, gigs.hushed]);
+  check('Every gig is played at the venue where the career map has it', await page.evaluate(() => ORBIT.school.GIGS.every(g => ORBIT.ui.career.CAREER[ORBIT.scene.ROOMS.findIndex(r => r.id === g.venue)].some(n => n.t === 'gig' && n.id === g.id))));
   check('Results sheet opens with the grade', gigs.cleanOverlay && gigs.cleanGrade === gigs.clean.grade, gigs.cleanGrade);
   check('Results sheet with tips fits on an iPhone landscape screen, buttons included', gigs.fit === true);
   check('No-SYNC gig refuses the SYNC button', gigs.syncBlocked);

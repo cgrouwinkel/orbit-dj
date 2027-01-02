@@ -29,14 +29,15 @@
   const HOODIES_AERO = ['#35c8f0', '#a98cf0', '#5fe0a4', '#4a8fe8', '#f07ccc', '#7fd8f0'];
   // What the room shouts, per venue. Lines have to work in both themes and stay under about 20 characters (one bubble on an upright phone).
   const QUIPS = {
-    crib: { rough: ['bro. what is this', 'is it plugged in?', 'pass the aux', '…you good?'], hype: ['RUN IT BACK!', 'AYOOO'], streak: ['wait, you can DJ?', 'who taught you that'], fail: ['we’re getting food'], win: ['one more. ONE MORE.'] },
-    party: { rough: ['who invited the DJ', 'my cousin DJs too', 'is this the intro?', 'got any bangers?'], hype: ['WHO IS THIS?!', 'TURN IT UP!'], streak: ['drink DOWN. dancing.', 'neighbours can wait'], fail: ['anyone got a speaker?'], win: ['nobody’s going home'] },
-    club: { rough: ['I’ll be at the bar', 'checking coats…', 'still soundcheck?', 'BOOO'], hype: ['LET’S GO!', 'HANDS UP!'], streak: ['TUNE!', 'RELOAD!'], fail: ['*lights come on*'], win: ['ONE MORE TUNE!'] },
-    stage: { rough: ['we queued for this?', 'which stage is this?', 'next DJ!', 'BOOO'], hype: ['OPEN IT UP!', 'AYOOO'], streak: ['I’M FILMING THIS', 'BEST SET ALL DAY'], fail: ['*finds other stage*'], win: ['ONE MORE TUNE!'] }
+    crib: { rough: ['bro. what is this', 'is it plugged in?', 'pass the aux', '…you good?'], hype: ['RUN IT BACK!', 'AYOOO'], streak: ['wait, you can DJ?', 'who taught you that'], fail: ['we’re getting food'], win: ['one more. ONE MORE.'], wreck: ['that’s TWO songs', 'pass the headphones'] },
+    party: { rough: ['who invited the DJ', 'my cousin DJs too', 'is this the intro?', 'got any bangers?'], hype: ['WHO IS THIS?!', 'TURN IT UP!'], streak: ['drink DOWN. dancing.', 'neighbours can wait'], fail: ['anyone got a speaker?'], win: ['nobody’s going home'], wreck: ['is that two songs?', 'pick ONE song', 'the dog just left'] },
+    club: { rough: ['I’ll be at the bar', 'checking coats…', 'still soundcheck?', 'BOOO'], hype: ['LET’S GO!', 'HANDS UP!'], streak: ['TUNE!', 'RELOAD!'], fail: ['*lights come on*'], win: ['ONE MORE TUNE!'], wreck: ['ONE AT A TIME!', 'was that on purpose?', 'my drink is shaking'] },
+    stage: { rough: ['we queued for this?', 'which stage is this?', 'next DJ!', 'BOOO'], hype: ['OPEN IT UP!', 'AYOOO'], streak: ['I’M FILMING THIS', 'BEST SET ALL DAY'], fail: ['*finds other stage*'], win: ['ONE MORE TUNE!'], wreck: ['MIND THE GAP!', 'is that both stages?', 'blame the monitors'] }
   };
   const DIAL = 68; // px kept clear on the right for the HYPE dial over the venue pictures
   const SHORT = 70; // px. In a strip this low (a phone held sideways) a shout sits at the very top, so the streak callout has the room under it (ui.js, .short-band)
   const quips = () => QUIPS[roomFor(O.game).id];
+  const quip = (room, kind) => pick(QUIPS[room][kind]); // one line for a Mix gig, where there is no set running (js/school.js)
   const S = { set: null, aha: false, ahaAt: -1e9, flashAt: -1e9, bubble: null, missRun: 0, quipAt: -1e9, n: 0 };
   const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a.toFixed(3) + ')'; };
   const pick = arr => arr[(S.n++) % arr.length];
@@ -479,5 +480,5 @@
     return S.bubble || ahaK > 0;
   }
 
-  O.scene = { SHORT, draw, aha, say, roomFor, level: G => ROOMS.indexOf(roomFor(G)), drawArt, artState, warm, state: S, ROOMS, AERO };
+  O.scene = { SHORT, draw, aha, say, quip, QUIPS, roomFor, level: G => ROOMS.indexOf(roomFor(G)), drawArt, artState, warm, state: S, ROOMS, AERO };
 })();

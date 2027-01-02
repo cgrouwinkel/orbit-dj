@@ -138,18 +138,18 @@
 
   // ================= gigs: scored transitions =================
   const GIGS = [
-    { id: 'warmup', name: 'WARM-UP SLOT', a: L1, b: L0, sync: true, blurb: 'Bass house into tech house, 126 to 124 BPM. SYNC allowed.' },
-    { id: 'backroom', name: 'BACK ROOM', a: T_BOOM, b: T_SOUL, sync: true, blurb: 'NY boom bap into soul boom bap, both around 90 BPM. Swung beats, SYNC allowed.' },
-    { id: 'peak', name: 'PEAK TIME', a: L0, b: T_GARAGE, sync: false, blurb: 'Tech house into UK garage, 124 to 132 BPM. No SYNC: tempo fader and jog only.' },
-    { id: 'closing', name: 'CLOSING SET', a: T_GARAGE, b: T_GRIME, sync: false, blurb: 'UK garage into grime, 132 to 140 BPM. No SYNC, a big tempo jump.' },
-    { id: 'afterhours', name: 'AFTER HOURS', a: T_GRIME, b: T_TRAP, sync: true, blurb: 'Grime into trap, both at 140 BPM. The tempo is easy; the phrasing is the test.' }
+    { id: 'warmup', venue: 'club', name: 'WARM-UP SLOT', a: L1, b: L0, sync: true, blurb: 'Bass house into tech house, 126 to 124 BPM. SYNC allowed.' },
+    { id: 'backroom', venue: 'party', name: 'BACK ROOM', a: T_BOOM, b: T_SOUL, sync: true, blurb: 'NY boom bap into soul boom bap, both around 90 BPM. Swung beats, SYNC allowed.' },
+    { id: 'peak', venue: 'club', name: 'PEAK TIME', a: L0, b: T_GARAGE, sync: false, blurb: 'Tech house into UK garage, 124 to 132 BPM. No SYNC: tempo fader and jog only.' },
+    { id: 'closing', venue: 'stage', name: 'CLOSING SET', a: T_GARAGE, b: T_GRIME, sync: false, blurb: 'UK garage into grime, 132 to 140 BPM. No SYNC, a big tempo jump.' },
+    { id: 'afterhours', venue: 'stage', name: 'AFTER HOURS', a: T_GRIME, b: T_TRAP, sync: true, blurb: 'Grime into trap, both at 140 BPM. The tempo is easy; the phrasing is the test.' }
   ];
 
   SC.GIGS = GIGS;
   SC.startGig = async function (id) {
     const def = GIGS.find(g => g.id === id); if (!def) return false;
     SC.stop(true);
-    const mine = SC.active = { kind: 'gig', def, loading: true, done: false, last: performance.now(), note: '',
+    const mine = SC.active = { kind: 'gig', def, loading: true, done: false, last: performance.now(), note: '', room: { good: 0, bad: 0, cheered: false },
       m: { total: 0, overlap: 0, inTime: 0, off: 0, clash: 0, hot: 0, start: null, plays: 0, soloB: 0 } };
     O.emit('school', SC.active);
     const ok = await prepare({ a: def.a, b: def.b, playA: true, at: 'drop', xf: 0 });
@@ -159,6 +159,21 @@
     SC.active.loading = false; O.emit('school', SC.active);
     return true;
   };
+  // The room reacts while you mix, in the words of the venue the gig is at on the career map: a cheer after four bars in time,
+  // a heckle after 2.5 s of two drummers arguing, and a verdict when Deck A is gone. In between it says nothing.
+  const gigShout = (a, kind) => { if (O.scene) O.emit('gig-shout', { kind, text: O.scene.quip(a.def.venue, kind) }); };
+  function gigRoom(a, dt, both, landed) {
+    const r = a.room, m = a.m, need = 16 * 60 / D.bpm(A), p = both ? D.phaseMs() : null, split = !(A.ch.low > 0.35 && B.ch.low > 0.35);
+    if (landed) {
+      const t = m.inTime / m.overlap;
+      if (t < 0.4) gigShout(a, 'wreck'); else if (t >= 0.7 && m.overlap >= need * 0.75 && m.clash < m.overlap * 0.6) gigShout(a, 'hype');
+    } else if (p !== null) { // a tempo that does not match slides through "in time" now and then, so both counts leak instead of starting over
+      r.good = Math.abs(p) <= 35 && split ? r.good + dt : Math.max(0, r.good - 2 * dt);
+      r.bad = Math.abs(p) > 60 ? r.bad + dt : Math.max(Math.min(0, r.bad), r.bad - dt);
+      if (r.bad > 2.5) { r.bad = -6; r.good = 0; gigShout(a, 'wreck'); } // the next heckle is at least 8.5 s away
+      else if (r.good > need && !r.cheered) { r.cheered = true; gigShout(a, 'streak'); }
+    }
+  }
   function gigTick(a, dt) {
     const m = a.m, both = D.audible(A) && D.audible(B);
     m.total += dt;
@@ -169,8 +184,9 @@
       if (A.ch.low > 0.35 && B.ch.low > 0.35) m.clash += dt;
     }
     if (D.level(2) > 1.35) m.hot += dt;
-    const aGone = !D.audible(A), bOn = D.audible(B);
-    m.soloB = aGone && bOn && m.overlap > 1.5 ? m.soloB + dt : 0;
+    const aGone = !D.audible(A), bOn = D.audible(B), solo = aGone && bOn && m.overlap > 1.5;
+    gigRoom(a, dt, both, solo && !m.soloB);
+    m.soloB = solo ? m.soloB + dt : 0;
     const ended = !A.playing && D.posOf(A) >= A.buf.duration - 0.3;
     if (m.soloB > 1.6 || (ended && m.total > 2)) SC.finishGig();
   }
